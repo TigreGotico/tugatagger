@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.0a1](https://github.com/TigreGotico/tugatagger/tree/0.6.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.5.0a1...0.6.0a1)
+
+**Merged pull requests:**
+
+- feat: readers for the gated Portuguese POS corpora, CORDIAL-SIN score, verb-only FEATS tables [\#37](https://github.com/TigreGotico/tugatagger/pull/37) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.5.0a1](https://github.com/TigreGotico/tugatagger/tree/0.5.0a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.4.0a1...0.5.0a1)
