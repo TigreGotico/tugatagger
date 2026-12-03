@@ -8,9 +8,9 @@
  "variety_evidence": "Literary portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.2.0a1",
+  "tugatagger": "0.3.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a1",
+  "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1527,
@@ -18,27 +18,197 @@
  "engines": {
   "dummy": {
    "accuracy": 71.85,
-   "unaligned_tokens": 0
+   "unaligned_tokens": 0,
+   "feats": null
   },
   "dummy+tugamorph": {
    "accuracy": 75.8,
-   "unaligned_tokens": 0
+   "unaligned_tokens": 0,
+   "feats": null
   },
   "lexicon": {
    "accuracy": 74.33,
-   "unaligned_tokens": 222
+   "unaligned_tokens": 222,
+   "feats": null
   },
   "brill": {
    "accuracy": 84.18,
-   "unaligned_tokens": 542
+   "unaligned_tokens": 542,
+   "feats": null
   },
   "rules": {
    "accuracy": 75.53,
-   "unaligned_tokens": 222
+   "unaligned_tokens": 222,
+   "feats": null
   },
   "rules+extras": {
    "accuracy": 81.91,
-   "unaligned_tokens": 222
+   "unaligned_tokens": 222,
+   "feats": {
+    "full": {
+     "tokens": 10008,
+     "correct": 1766,
+     "accuracy": 17.65
+    },
+    "core": {
+     "tokens": 9543,
+     "correct": 1797,
+     "accuracy": 18.83
+    },
+    "alltags": {
+     "tokens": 16800,
+     "correct": 7610,
+     "accuracy": 45.3
+    },
+    "features": {
+     "Mood": {
+      "tokens": 2253,
+      "correct": 1723,
+      "accuracy": 76.48
+     },
+     "Tense": {
+      "tokens": 2178,
+      "correct": 1638,
+      "accuracy": 75.21
+     },
+     "VerbForm": {
+      "tokens": 2925,
+      "correct": 2328,
+      "accuracy": 79.59
+     },
+     "Person": {
+      "tokens": 3518,
+      "correct": 1332,
+      "accuracy": 37.86
+     },
+     "Number": {
+      "tokens": 8842,
+      "correct": 1934,
+      "accuracy": 21.87
+     },
+     "Gender": {
+      "tokens": 5688,
+      "correct": 209,
+      "accuracy": 3.67
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 2212,
+      "predicted": 76,
+      "correct": 73
+     },
+     "Gender=Masc": {
+      "gold": 3476,
+      "predicted": 138,
+      "correct": 136
+     },
+     "Mood=Cnd": {
+      "gold": 38,
+      "predicted": 59,
+      "correct": 34
+     },
+     "Mood=Imp": {
+      "gold": 37,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 2062,
+      "predicted": 1713,
+      "correct": 1629
+     },
+     "Mood=Sub": {
+      "gold": 116,
+      "predicted": 92,
+      "correct": 60
+     },
+     "Number=Plur": {
+      "gold": 1494,
+      "predicted": 297,
+      "correct": 287
+     },
+     "Number=Sing": {
+      "gold": 7348,
+      "predicted": 1675,
+      "correct": 1647
+     },
+     "Person=1": {
+      "gold": 997,
+      "predicted": 725,
+      "correct": 338
+     },
+     "Person=2": {
+      "gold": 387,
+      "predicted": 107,
+      "correct": 82
+     },
+     "Person=3": {
+      "gold": 2134,
+      "predicted": 926,
+      "correct": 912
+     },
+     "Tense=Fut": {
+      "gold": 139,
+      "predicted": 140,
+      "correct": 118
+     },
+     "Tense=Imp": {
+      "gold": 312,
+      "predicted": 323,
+      "correct": 260
+     },
+     "Tense=Past": {
+      "gold": 699,
+      "predicted": 647,
+      "correct": 604
+     },
+     "Tense=Pqp": {
+      "gold": 39,
+      "predicted": 1,
+      "correct": 1
+     },
+     "Tense=Pres": {
+      "gold": 989,
+      "predicted": 694,
+      "correct": 655
+     },
+     "VerbForm=Fin": {
+      "gold": 2253,
+      "predicted": 1864,
+      "correct": 1797
+     },
+     "VerbForm=Ger": {
+      "gold": 58,
+      "predicted": 51,
+      "correct": 50
+     },
+     "VerbForm=Inf": {
+      "gold": 420,
+      "predicted": 408,
+      "correct": 333
+     },
+     "VerbForm=Part": {
+      "gold": 194,
+      "predicted": 214,
+      "correct": 148
+     }
+    }
+   }
+  }
+ },
+ "feats_gold": {
+  "tokens_with_feats": 10008,
+  "tokens_with_core_feats": 9543,
+  "verb_tokens": 2825,
+  "verb_tokens_with_feats": 2825,
+  "by_feature": {
+   "Mood": 2253,
+   "Tense": 2178,
+   "VerbForm": 2925,
+   "Person": 3518,
+   "Number": 8842,
+   "Gender": 5688
   }
  }
 }

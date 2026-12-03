@@ -15,6 +15,9 @@ ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "benchmarks" / "results"
 PAGE = ROOT / "docs" / "benchmarks.md"
 FIGURE = "docs/img/benchmarks"
+FIGURE_FEATS = "docs/img/benchmarks-feats"
+FEATURES = ("Mood", "Tense", "VerbForm", "Person", "Number", "Gender")
+METRICS = {"full": "FEATS exact match", "core": "Exact match on the six features", "alltags": "AllTags (UPOS and FEATS)"}
 
 
 def read_results():
@@ -43,6 +46,85 @@ def figure_data(results):
     return {"engines": engines,
             "datasets": [name for name, _, _, _ in table],
             "accuracy": {name: [acc[e] for e in engines] for name, _, _, acc in table}}
+
+
+def feats_results(results):
+    """The scored datasets whose gold has FEATS."""
+    return [r for r in scored(results) if r["feats_gold"]["tokens_with_feats"]]
+
+
+def feats_engines(results):
+    """The engines that read FEATS on at least one dataset."""
+    return [e for e in scored(results)[0]["engines"]
+            if any(r["engines"][e]["feats"] for r in feats_results(results))]
+
+
+def feats_figure_data(results):
+    engines = feats_engines(results)
+    data = feats_results(results)
+    return {"engines": engines, "features": list(FEATURES),
+            "datasets": [r["dataset"] for r in data],
+            **{metric: {r["dataset"]: [r["engines"][e]["feats"][metric]["accuracy"] if r["engines"][e]["feats"] else None
+                                       for e in engines] for r in data} for metric in METRICS},
+            "by_feature": {r["dataset"]: {e: [r["engines"][e]["feats"]["features"][f]["accuracy"] if r["engines"][e]["feats"] else None
+                                              for f in FEATURES] for e in engines} for r in data}}
+
+
+def cell(value):
+    return "–" if value is None else f"{value:.2f}"
+
+
+def feats_tables(results):
+    engines = list(scored(results)[0]["engines"])
+    data = feats_results(results)
+    blocks = []
+    for metric, title in METRICS.items():
+        lines = [f"| {title} | " + " | ".join(engines) + " |", "|" + " :--- |" + " ---: |" * len(engines)]
+        for r in data:
+            cells = " | ".join(cell(r["engines"][e]["feats"][metric]["accuracy"] if r["engines"][e]["feats"] else None)
+                               for e in engines)
+            lines.append(f"| {r['dataset']} | {cells} |")
+        blocks.append("\n".join(lines))
+    return "\n\n".join(blocks)
+
+
+def feature_table(results):
+    lines = ["| Dataset | Engine | " + " | ".join(FEATURES) + " |", "|" + " :--- |" * 2 + " ---: |" * len(FEATURES)]
+    for r in feats_results(results):
+        for e in feats_engines(results):
+            feats = r["engines"][e]["feats"]
+            cells = " | ".join("–" if not feats or not feats["features"][f]["tokens"]
+                               else f"{feats['features'][f]['accuracy']:.2f} ({feats['features'][f]['tokens']})"
+                               for f in FEATURES)
+            lines.append(f"| {r['dataset']} | {e} | {cells} |")
+    return "\n".join(lines)
+
+
+def coverage_table(results):
+    lines = ["| Dataset | Tokens | With FEATS | Verbs and auxiliaries | With FEATS | " + " | ".join(FEATURES) + " |",
+             "|" + " :--- |" + " ---: |" * (4 + len(FEATURES))]
+    for r in scored(results):
+        g = r["feats_gold"]
+        verbs = f"{g['verb_tokens_with_feats']} ({100 * g['verb_tokens_with_feats'] / g['verb_tokens']:.1f}%)" if g["verb_tokens"] else "0"
+        lines.append(f"| {r['dataset']} | {r['tokens']} | {g['tokens_with_feats']} | {g['verb_tokens']} | {verbs} | "
+                     + " | ".join(str(g["by_feature"][f]) for f in FEATURES) + " |")
+    return "\n".join(lines)
+
+
+def never_emitted(results):
+    """For each engine that reads FEATS, the gold values it never predicts on any dataset."""
+    lines = []
+    for e in feats_engines(results):
+        gold, predicted = {}, set()
+        for r in feats_results(results):
+            feats = r["engines"][e]["feats"]
+            for value, n in (feats["values"] if feats else {}).items():
+                gold[value] = gold.get(value, 0) + n["gold"]
+                if n["predicted"]:
+                    predicted.add(value)
+        missing = sorted(((v, n) for v, n in gold.items() if n and v not in predicted), key=lambda kv: (-kv[1], kv[0]))
+        lines.append(f"- {e}: " + (", ".join(f"{v} ({n} gold tokens)" for v, n in missing) or "none") + ".")
+    return "\n".join(lines)
 
 
 def tag_classes(counts, top=8):
@@ -91,7 +173,11 @@ def render(results):
     alt = ", ".join(f"{n} {max(a):.1f}%" for n, a in figure_data(results)["accuracy"].items())
     return PAGE_TEMPLATE.format(
         table="\n".join(lines), sources="\n".join(sources), missing="\n".join(missing), alt=alt,
-        exclusions=exclusions(results),
+        exclusions=exclusions(results), feats_tables=feats_tables(results),
+        feature_table=feature_table(results), coverage=coverage_table(results),
+        never_emitted=never_emitted(results), feats_engines=", ".join(f"`{e}`" for e in feats_engines(results)),
+        feats_alt=", ".join(f"{r['dataset']} {r['engines'][feats_engines(results)[-1]]['feats']['core']['accuracy']:.1f}%"
+                            for r in feats_results(results) if r["engines"][feats_engines(results)[-1]]["feats"]),
         tugatagger=first["versions"]["tugatagger"])
 
 
@@ -123,6 +209,37 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache.
 - Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page.
 - Tagger version: tugatagger {tugatagger}.
+
+## FEATS
+
+The engines that read UD features are {feats_engines}. They take the verb features (Mood, Tense, VerbForm, Person, Number) and the participle Gender and Number from tugamorph, through the table `tugatagger/tagsets/tugamorph_ud.json`. The other engines give no FEATS, so their cells hold "–" and not 0. `rules` runs with tugamorph blocked and reads none either.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-feats-dark.svg">
+  <img alt="Accuracy on each of the six features per dataset, and the exact match on the six features: {feats_alt}" src="img/benchmarks-feats.svg">
+</picture>
+
+`img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/benchmarks-feats.json`.
+
+Three scores, each in percent, over the scored tokens of the gold:
+
+- FEATS exact match: the predicted features equal all gold features, on tokens where the gold has any feature. The engine reads six features only, so a token with a gold feature outside them (PronType, Definite, Degree) never matches.
+- Exact match on the six features: the same test with both sides cut to Mood, Tense, VerbForm, Person, Number and Gender, on tokens where the gold has any of them.
+- AllTags: the UPOS is correct and the predicted features equal the gold features, on every scored token. A token with no features on both sides counts as correct.
+
+{feats_tables}
+
+The next table gives the accuracy on each feature separately. A feature is scored on the tokens where the gold has it, and the engine counts as wrong when it predicts another value or none. The cell shows the accuracy and, in brackets, the number of gold tokens. The engine reads Number and Gender on verbs and participles only, so a nominal token with a gold Number or Gender counts as wrong.
+
+{feature_table}
+
+A treebank can give FEATS to some tokens only. This table counts what the gold itself gives, before any engine runs. A dataset with 0 tokens with FEATS has no FEATS score.
+
+{coverage}
+
+UD values that the gold has and the engine never predicts on any dataset:
+
+{never_emitted}
 
 ## Excluded and lenient tokens
 

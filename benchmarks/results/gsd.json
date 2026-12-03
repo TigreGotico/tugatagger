@@ -8,9 +8,9 @@
  "variety_evidence": "README: 'The Brazilian Portuguese UD is converted from the Google Universal Dependency Treebanks'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.2.0a1",
+  "tugatagger": "0.3.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a1",
+  "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1200,
@@ -18,27 +18,187 @@
  "engines": {
   "dummy": {
    "accuracy": 75.59,
-   "unaligned_tokens": 0
+   "unaligned_tokens": 0,
+   "feats": null
   },
   "dummy+tugamorph": {
    "accuracy": 72.44,
-   "unaligned_tokens": 0
+   "unaligned_tokens": 0,
+   "feats": null
   },
   "lexicon": {
    "accuracy": 67.26,
-   "unaligned_tokens": 54
+   "unaligned_tokens": 54,
+   "feats": null
   },
   "brill": {
    "accuracy": 71.64,
-   "unaligned_tokens": 5080
+   "unaligned_tokens": 5080,
+   "feats": null
   },
   "rules": {
    "accuracy": 80.28,
-   "unaligned_tokens": 177
+   "unaligned_tokens": 177,
+   "feats": null
   },
   "rules+extras": {
    "accuracy": 81.15,
-   "unaligned_tokens": 177
+   "unaligned_tokens": 177,
+   "feats": {
+    "full": {
+     "tokens": 7025,
+     "correct": 301,
+     "accuracy": 4.28
+    },
+    "core": {
+     "tokens": 5988,
+     "correct": 373,
+     "accuracy": 6.23
+    },
+    "alltags": {
+     "tokens": 31477,
+     "correct": 17784,
+     "accuracy": 56.5
+    },
+    "features": {
+     "Mood": {
+      "tokens": 300,
+      "correct": 235,
+      "accuracy": 78.33
+     },
+     "Tense": {
+      "tokens": 273,
+      "correct": 208,
+      "accuracy": 76.19
+     },
+     "VerbForm": {
+      "tokens": 554,
+      "correct": 430,
+      "accuracy": 77.62
+     },
+     "Person": {
+      "tokens": 348,
+      "correct": 215,
+      "accuracy": 61.78
+     },
+     "Number": {
+      "tokens": 5831,
+      "correct": 378,
+      "accuracy": 6.48
+     },
+     "Gender": {
+      "tokens": 5265,
+      "correct": 108,
+      "accuracy": 2.05
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 2402,
+      "predicted": 327,
+      "correct": 37
+     },
+     "Gender=Masc": {
+      "gold": 2863,
+      "predicted": 530,
+      "correct": 71
+     },
+     "Mood=Cnd": {
+      "gold": 11,
+      "predicted": 109,
+      "correct": 10
+     },
+     "Mood=Ind": {
+      "gold": 277,
+      "predicted": 1874,
+      "correct": 221
+     },
+     "Mood=Sub": {
+      "gold": 12,
+      "predicted": 109,
+      "correct": 4
+     },
+     "Number=Plur": {
+      "gold": 902,
+      "predicted": 786,
+      "correct": 98
+     },
+     "Number=Sing": {
+      "gold": 4929,
+      "predicted": 2075,
+      "correct": 280
+     },
+     "Person=1": {
+      "gold": 20,
+      "predicted": 427,
+      "correct": 13
+     },
+     "Person=2": {
+      "gold": 0,
+      "predicted": 75,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 328,
+      "predicted": 1502,
+      "correct": 202
+     },
+     "Tense=Fut": {
+      "gold": 16,
+      "predicted": 137,
+      "correct": 14
+     },
+     "Tense=Imp": {
+      "gold": 25,
+      "predicted": 246,
+      "correct": 18
+     },
+     "Tense=Past": {
+      "gold": 101,
+      "predicted": 845,
+      "correct": 95
+     },
+     "Tense=Pres": {
+      "gold": 131,
+      "predicted": 755,
+      "correct": 81
+     },
+     "VerbForm=Fin": {
+      "gold": 300,
+      "predicted": 2092,
+      "correct": 240
+     },
+     "VerbForm=Ger": {
+      "gold": 31,
+      "predicted": 137,
+      "correct": 22
+     },
+     "VerbForm=Inf": {
+      "gold": 121,
+      "predicted": 617,
+      "correct": 86
+     },
+     "VerbForm=Part": {
+      "gold": 102,
+      "predicted": 857,
+      "correct": 82
+     }
+    }
+   }
+  }
+ },
+ "feats_gold": {
+  "tokens_with_feats": 7025,
+  "tokens_with_core_feats": 5988,
+  "verb_tokens": 3466,
+  "verb_tokens_with_feats": 555,
+  "by_feature": {
+   "Mood": 300,
+   "Tense": 273,
+   "VerbForm": 554,
+   "Person": 348,
+   "Number": 5831,
+   "Gender": 5265
   }
  }
 }

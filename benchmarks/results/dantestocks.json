@@ -8,9 +8,9 @@
  "variety_evidence": "README: 'a collection of Brazilian Portuguese tweets on the stock market domain'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.2.0a1",
+  "tugatagger": "0.3.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a1",
+  "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 501,
@@ -18,27 +18,192 @@
  "engines": {
   "dummy": {
    "accuracy": 56.17,
-   "unaligned_tokens": 0
+   "unaligned_tokens": 0,
+   "feats": null
   },
   "dummy+tugamorph": {
    "accuracy": 55.42,
-   "unaligned_tokens": 0
+   "unaligned_tokens": 0,
+   "feats": null
   },
   "lexicon": {
    "accuracy": 53.16,
-   "unaligned_tokens": 393
+   "unaligned_tokens": 393,
+   "feats": null
   },
   "brill": {
    "accuracy": 66.03,
-   "unaligned_tokens": 851
+   "unaligned_tokens": 851,
+   "feats": null
   },
   "rules": {
    "accuracy": 61.68,
-   "unaligned_tokens": 1758
+   "unaligned_tokens": 1758,
+   "feats": null
   },
   "rules+extras": {
    "accuracy": 62.56,
-   "unaligned_tokens": 1758
+   "unaligned_tokens": 1758,
+   "feats": {
+    "full": {
+     "tokens": 4572,
+     "correct": 527,
+     "accuracy": 11.53
+    },
+    "core": {
+     "tokens": 3827,
+     "correct": 546,
+     "accuracy": 14.27
+    },
+    "alltags": {
+     "tokens": 10061,
+     "correct": 3670,
+     "accuracy": 36.48
+    },
+    "features": {
+     "Mood": {
+      "tokens": 715,
+      "correct": 355,
+      "accuracy": 49.65
+     },
+     "Tense": {
+      "tokens": 593,
+      "correct": 336,
+      "accuracy": 56.66
+     },
+     "VerbForm": {
+      "tokens": 1006,
+      "correct": 620,
+      "accuracy": 61.63
+     },
+     "Person": {
+      "tokens": 799,
+      "correct": 345,
+      "accuracy": 43.18
+     },
+     "Number": {
+      "tokens": 3579,
+      "correct": 522,
+      "accuracy": 14.59
+     },
+     "Gender": {
+      "tokens": 2659,
+      "correct": 123,
+      "accuracy": 4.63
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 1305,
+      "predicted": 50,
+      "correct": 48
+     },
+     "Gender=Masc": {
+      "gold": 1354,
+      "predicted": 76,
+      "correct": 75
+     },
+     "Mood=Cnd": {
+      "gold": 7,
+      "predicted": 18,
+      "correct": 6
+     },
+     "Mood=Imp": {
+      "gold": 116,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 540,
+      "predicted": 433,
+      "correct": 345
+     },
+     "Mood=Sub": {
+      "gold": 52,
+      "predicted": 32,
+      "correct": 4
+     },
+     "Number=Plur": {
+      "gold": 653,
+      "predicted": 108,
+      "correct": 103
+     },
+     "Number=Sing": {
+      "gold": 2926,
+      "predicted": 459,
+      "correct": 419
+     },
+     "Person=1": {
+      "gold": 108,
+      "predicted": 111,
+      "correct": 48
+     },
+     "Person=2": {
+      "gold": 26,
+      "predicted": 25,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 665,
+      "predicted": 305,
+      "correct": 297
+     },
+     "Tense=Fut": {
+      "gold": 69,
+      "predicted": 38,
+      "correct": 24
+     },
+     "Tense=Imp": {
+      "gold": 16,
+      "predicted": 47,
+      "correct": 12
+     },
+     "Tense=Past": {
+      "gold": 146,
+      "predicted": 164,
+      "correct": 122
+     },
+     "Tense=Pres": {
+      "gold": 362,
+      "predicted": 216,
+      "correct": 178
+     },
+     "VerbForm=Fin": {
+      "gold": 715,
+      "predicted": 483,
+      "correct": 396
+     },
+     "VerbForm=Ger": {
+      "gold": 66,
+      "predicted": 58,
+      "correct": 55
+     },
+     "VerbForm=Inf": {
+      "gold": 148,
+      "predicted": 199,
+      "correct": 113
+     },
+     "VerbForm=Part": {
+      "gold": 77,
+      "predicted": 126,
+      "correct": 56
+     }
+    }
+   }
+  }
+ },
+ "feats_gold": {
+  "tokens_with_feats": 4572,
+  "tokens_with_core_feats": 3827,
+  "verb_tokens": 1000,
+  "verb_tokens_with_feats": 1000,
+  "by_feature": {
+   "Mood": 715,
+   "Tense": 593,
+   "VerbForm": 1006,
+   "Person": 799,
+   "Number": 3579,
+   "Gender": 2659
   }
  }
 }

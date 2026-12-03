@@ -12,6 +12,7 @@ from tugatagger._data import (_CLOSED, _CLOSED_VERB_ALT, _CONTRACTIONS, _ENCLITI
                               _RULES_EXTRA, _SUBJECT_PRONOUNS, _SUFFIX_CAT_TO_POS, _SUFFIX_RULES,
                               _TENSE_MOOD_TO_POS)
 from tugatagger.span import Span, tokenize
+from tugatagger.tagsets import verb_feats
 
 _RULES_CLOSED = {**_CLOSED, **_RULES_EXTRA}
 _SENTENCE_END = frozenset(".!?")
@@ -194,6 +195,19 @@ CONTEXT_RULES: List[tuple] = [
 ]
 
 
+def _ud_feats(span: Span) -> Dict[str, str]:
+    """UD FEATS of a verb, an auxiliary or a participle, from the tugamorph analysis."""
+    reading = span.features
+    if "tense_mood" not in reading:
+        if span.upos not in ("VERB", "AUX"):
+            return {}
+        verbal = _data._get_morph().analyze(span.text.lower()).verbal
+        if verbal is None:
+            return {}
+        return verb_feats(verbal.tense_mood, verbal.person, verbal.number)
+    return verb_feats(reading["tense_mood"], reading.get("person"), reading.get("number"))
+
+
 def analyze_text(text: str, lexicon=None) -> List[Span]:
     """Tag `text`. `lexicon` is a loaded tugalex lexicon or None."""
     spans: List[Span] = []
@@ -213,4 +227,6 @@ def analyze_text(text: str, lexicon=None) -> List[Span]:
                     features, lemma = old.features, old.lemma
                 spans[i] = replace(old, upos=upos, source="context", lemma=lemma,
                                    features={**features, "rule": name})
+    if _data.HAS_TUGAMORPH:
+        spans = [replace(s, feats=_ud_feats(s)) for s in spans]
     return spans
