@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.1a1](https://github.com/TigreGotico/tugatagger/tree/0.2.1a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.2.0a1...0.2.1a1)
+
+**Merged pull requests:**
+
+- fix: rules engine context defects and tugamorph config [\#28](https://github.com/TigreGotico/tugatagger/pull/28) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.0a1](https://github.com/TigreGotico/tugatagger/tree/0.2.0a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.2a1...0.2.0a1)
