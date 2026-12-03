@@ -14,7 +14,7 @@ TugaTagger is a wrapper for Portuguese part-of-speech (POS) tagging. It gives yo
 Install the backend you plan to use.
 
 ```bash
-pip install tugatagger[brill]
+pip install tugatagger[brill,lexicon,tugamorph]
 
 # To use spaCy
 pip install tugatagger[spacy]
@@ -28,7 +28,7 @@ pip install tugatagger[stanza]
 
 ### Quick start
 
-The `auto` engine is the default. It tries spaCy or Brill first, then falls back to a heuristic tagger if neither is installed.
+The `auto` engine is the default. It uses the first loaded backend in the order Brill, spaCy, lexicon, then falls back to a heuristic tagger if none is installed.
 
 ```python
 from tugatagger import TugaTagger

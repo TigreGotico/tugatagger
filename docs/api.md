@@ -48,7 +48,7 @@ Each method returns the same `List[Tuple[str, str]]` shape.
 
 ### `tag_auto(sentence)`
 
-Tries `tag_brill`, then `tag_spacy`, then `tag_lexicon`, and returns the first result that succeeds. If all three raise, it returns `tag_dummy(sentence)`. Backend exceptions are caught silently, so this method never fails on a missing dependency.
+Uses the first loaded backend in the order Brill, spaCy, lexicon. If none loaded, it returns `tag_dummy(sentence)`, so this method never fails on a missing dependency.
 
 ### `tag_brill(sentence)`
 
