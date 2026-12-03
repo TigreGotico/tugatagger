@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.0a1](https://github.com/TigreGotico/tugatagger/tree/0.2.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.2a1...0.2.0a1)
+
+**Merged pull requests:**
+
+- feat: Span dataclass, analyze\(\) and a rule-based engine [\#24](https://github.com/TigreGotico/tugatagger/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.2a1](https://github.com/TigreGotico/tugatagger/tree/0.1.2a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.1a3...0.1.2a1)
