@@ -46,8 +46,18 @@ Span(text='.', start=25, end=26, upos='PUNCT', lemma=None, features={}, source='
 | `lemma` | The lemma when tugamorph gives one, else `None`. |
 | `features` | A dict. See below. |
 | `source` | The evidence that set `upos`. |
+| `feats` | The UD FEATS of the token as a dict of strings, such as `{"Mood": "Ind", "Tense": "Past", "VerbForm": "Fin", "Person": "3", "Number": "Sing"}`. `{}` when the engine reads none for this token, and `None` when tugamorph is not installed, because it is the only source. |
 
 `features` can hold `tense_mood`, `person` and `number` (from tugamorph), `clitics` (a list of the pronoun forms in a hyphenated verb) and `rule` (the name of the context rule that set the tag).
+
+## UD features
+
+With tugamorph installed, a verb, an auxiliary or a participle gets `feats` from the tugamorph analysis (`tense_mood`, `person`, `number`) through the table `tugatagger/tagsets/tugamorph_ud.json`. Each row of the table cites its UD feature page. A participle gets VerbForm=Part, and Gender and Number from the form (`cantadas` is Fem and Plur). A token that is not verbal gets `{}`: tugamorph reads no gender or number of a noun. It also reads no imperative, so Mood=Imp is never produced. [Benchmarks](benchmarks.md) scores `feats` on every treebank whose gold has features.
+
+```python
+TugaTagger(engine="rules").analyze("Ele comeu.")[1].feats
+# {'Mood': 'Ind', 'Tense': 'Past', 'VerbForm': 'Fin', 'Person': '3', 'Number': 'Sing'}
+```
 
 ## Tag convention
 

@@ -15,7 +15,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple, Union
 
-__all__ = ["TAGSETS", "load", "to_ud", "from_ud", "upos_set"]
+__all__ = ["TAGSETS", "load", "to_ud", "from_ud", "upos_set", "verb_feats"]
 
 TAGSETS = ("eagles", "cintil", "visl_floresta", "macmorpho", "tycho")
 Upos = Union[str, List[str]]
@@ -159,3 +159,17 @@ def _eagles_from_ud(upos: str, feats: Dict[str, str]) -> Optional[str]:
             chars.append(best)
         return (letter + "".join(chars)).ljust(spec["length"][letter], "0")
     return None
+
+
+@lru_cache(maxsize=None)
+def _verb_tables() -> dict:
+    spec = load("tugamorph_ud")
+    return {key: {row[key]: row["feats"] for row in spec[key]}
+            for key in ("tense_mood", "person", "number")}
+
+
+def verb_feats(tense_mood: Optional[str], person: Optional[int], number: Optional[str]) -> Dict[str, str]:
+    """UD FEATS of a tugamorph verbal analysis. A value with no row (such as tense_mood "none") adds nothing."""
+    tables = _verb_tables()
+    return {**tables["tense_mood"].get(tense_mood, {}), **tables["person"].get(person, {}),
+            **tables["number"].get(number, {})}

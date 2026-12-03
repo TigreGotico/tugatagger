@@ -33,6 +33,17 @@ to_ud("tycho", "Q")
 
 Each row of a JSON file names the documentation page or table that supports it. A tag that the documentation does not cover is listed under `gaps` in the file, with the reason. The `lossy` list of each file names what cannot return to the native tagset.
 
+## From tugamorph to FEATS
+
+`tugatagger/tagsets/tugamorph_ud.json` maps the verbal analysis of tugamorph (`tense_mood`, `person`, `number`) to UD FEATS. `verb_feats(tense_mood, person, number)` applies it, and the `rules` engine fills `Span.feats` with it. Each row cites its UD feature page.
+
+```python
+from tugatagger.tagsets import verb_feats
+
+verb_feats("participle", None, "fpl")
+# {'VerbForm': 'Part', 'Gender': 'Fem', 'Number': 'Plur'}
+```
+
 ## Add a tagset
 
 1. Save the documentation of the tagset in the papers library.

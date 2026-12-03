@@ -6,6 +6,9 @@ Each engine runs in its own process, because "bare" engines run with the optiona
 packages blocked. Input to every engine is the gold syntactic words joined by one space
 (a contraction such as "do" is the two words "de o"), and every engine is scored on
 the same gold tokens through `align`.
+
+An engine that reads UD FEATS (the `rules` engine with tugamorph installed) is also scored on
+FEATS. An engine that reads none gets null, never 0.
 """
 import argparse
 import importlib.metadata
@@ -19,6 +22,8 @@ from benchmarks.datasets import DATASETS, UD_RELEASE, load
 
 RESULTS = Path(__file__).parent / "results"
 OPTIONAL = ("tugamorph", "tugalex")
+FEATURES = ("Mood", "Tense", "VerbForm", "Person", "Number", "Gender")
+VERBAL_UPOS = {"VERB", "AUX"}
 
 # engine name -> (TugaTagger engine, optional packages blocked)
 ENGINES = {
@@ -56,8 +61,42 @@ def accepts(gold_upos, tag):
     return tag == gold_upos or (isinstance(gold_upos, list) and tag in gold_upos)
 
 
+def tag(tagger, text):
+    """(form, (UPOS, FEATS)) per engine token. FEATS is None for an engine that reads none."""
+    if tagger.engine == "rules":
+        return [(span.text, (span.upos, span.feats)) for span in tagger.analyze(text)]
+    return [(form, (upos, None)) for form, upos in tagger.tag(text)]
+
+
+def feats_stats(stats, gold_upos, gold_feats, pred):
+    """Add one token to `stats`. `pred` is None for an unaligned token, else (UPOS, FEATS or None)."""
+    upos, feats = pred if pred else (None, None)
+    pred_feats = feats or {}
+    stats["seen"] += feats is not None
+    if VERBAL_UPOS & set([gold_upos] if isinstance(gold_upos, str) else gold_upos):
+        stats["verb"] += 1
+        stats["verb_feats"] += bool(gold_feats)
+    stats["all"] += 1
+    stats["alltags"] += accepts(gold_upos, upos) and pred_feats == gold_feats
+    if gold_feats:
+        stats["full_tokens"] += 1
+        stats["full"] += pred_feats == gold_feats
+    gold_core = {k: v for k, v in gold_feats.items() if k in FEATURES}
+    if gold_core:
+        stats["core_tokens"] += 1
+        stats["core"] += {k: v for k, v in pred_feats.items() if k in FEATURES} == gold_core
+    for name in FEATURES:
+        if name in gold_feats:
+            stats[f"n:{name}"] += 1
+            stats[f"c:{name}"] += pred_feats.get(name) == gold_feats[name]
+            stats[f"g:{name}={gold_feats[name]}"] += 1
+        if name in pred_feats:
+            stats[f"p:{name}={pred_feats[name]}"] += 1
+            stats[f"t:{name}={pred_feats[name]}"] += gold_feats.get(name) == pred_feats[name]
+
+
 def score(tagger, sentences, variety_of):
-    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded, excluded by tag, open by tag]}.
+    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded, excluded by tag, open by tag, FEATS counts]}.
 
     A gold token with no UPOS (a tag the tagset documentation does not cover) is excluded.
     "open by tag" counts the scored tokens whose gold UPOS is a list of accepted values.
@@ -65,21 +104,23 @@ def score(tagger, sentences, variety_of):
     totals = {}
     for sent in sentences:
         forms = [t[0] for t in sent.tokens]
-        tags = align(forms, tagger.tag(" ".join(forms)))
+        tags = align(forms, tag(tagger, " ".join(forms)))
         keys = ["all"] + ([variety_of(sent.sent_id)] if variety_of else [])
-        scored = [(tag, gold[1]) for tag, gold in zip(tags, sent.tokens) if gold[1] is not None]
+        scored = [(pred, gold) for pred, gold in zip(tags, sent.tokens) if gold[1] is not None]
         native = sent.tags or ("",) * len(forms)
         excluded = Counter(n for n, gold in zip(native, sent.tokens) if gold[1] is None)
         lenient = Counter(n for n, gold in zip(native, sent.tokens) if isinstance(gold[1], list))
         for key in keys:
-            row = totals.setdefault(key, [0, 0, 0, 0, 0, Counter(), Counter()])
+            row = totals.setdefault(key, [0, 0, 0, 0, 0, Counter(), Counter(), Counter()])
             row[5].update(excluded)
             row[6].update(lenient)
             row[0] += 1
             row[1] += len(scored)
-            row[2] += sum(accepts(gold, tag) for tag, gold in scored)
-            row[3] += sum(tag is None for tag, _ in scored)
+            row[2] += sum(accepts(gold[1], pred and pred[0]) for pred, gold in scored)
+            row[3] += sum(pred is None for pred, _ in scored)
             row[4] += len(forms) - len(scored)
+            for pred, gold in scored:
+                feats_stats(row[7], gold[1], gold[2], pred)
     return totals
 
 
@@ -96,6 +137,33 @@ def worker(engine, names):
         ds = DATASETS[name]
         result[name] = score(tagger, load(ds), ds.variety_of)
     print(json.dumps(result))
+
+
+def feats_result(stats):
+    """The FEATS scores of one engine, or None when the engine reads no FEATS or the gold has none."""
+    stats = Counter(stats)  # the worker sends it as JSON
+    if not stats["seen"] or not stats["full_tokens"]:
+        return None
+
+    def share(correct, tokens):
+        return {"tokens": tokens, "correct": correct, "accuracy": round(100 * correct / tokens, 2) if tokens else None}
+
+    values = sorted({k[2:] for k in stats if k[:2] in ("g:", "p:")})
+    return {
+        "full": share(stats["full"], stats["full_tokens"]),
+        "core": share(stats["core"], stats["core_tokens"]),
+        "alltags": share(stats["alltags"], stats["all"]),
+        "features": {f: share(stats[f"c:{f}"], stats[f"n:{f}"]) for f in FEATURES},
+        "values": {v: {"gold": stats[f"g:{v}"], "predicted": stats[f"p:{v}"], "correct": stats[f"t:{v}"]}
+                   for v in values}}
+
+
+def feats_gold(stats):
+    """What the gold gives: tokens with any FEATS, and how many verbs and auxiliaries carry FEATS."""
+    stats = Counter(stats)
+    return {"tokens_with_feats": stats["full_tokens"], "tokens_with_core_feats": stats["core_tokens"],
+            "verb_tokens": stats["verb"], "verb_tokens_with_feats": stats["verb_feats"],
+            "by_feature": {f: stats[f"n:{f}"] for f in FEATURES}}
 
 
 def versions():
@@ -135,8 +203,10 @@ def write(name, scores):
         result["open_class_by_tag"] = dict(sorted(first["all"][6].items(), key=lambda kv: (-kv[1], kv[0])))
     result["engines"] = {
         engine: {"accuracy": round(100 * s["all"][2] / s["all"][1], 2),
-                 "unaligned_tokens": s["all"][3]}
+                 "unaligned_tokens": s["all"][3],
+                 "feats": feats_result(s["all"][7])}
         for engine, s in scores.items()}
+    result["feats_gold"] = feats_gold(first["all"][7])
     if ds.variety_of:
         result["by_variety"] = {
             v: {"sentences": first[v][0], "tokens": first[v][1],

@@ -17,7 +17,8 @@ class Span:
     """One token. `text` equals `input[start:end]`.
 
     `source` names the evidence that set `upos`: "closed", "lexicon", "morph",
-    "context", "suffix" or "default".
+    "context", "suffix" or "default". `feats` holds the UD FEATS the engine reads
+    ({} when it reads none) and is None when the engine cannot read any.
     """
 
     text: str
@@ -27,6 +28,7 @@ class Span:
     lemma: Optional[str] = None
     features: Dict[str, object] = field(default_factory=dict)
     source: str = "default"
+    feats: Optional[Dict[str, str]] = None
 
 
 def tokenize(text: str) -> List[re.Match]:

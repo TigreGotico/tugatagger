@@ -8,9 +8,9 @@
  "variety_evidence": "Linguateca page: CP is Público (Portugal) and CF is Folha (Brazil). Sent_id prefix CP or CF gives the variety",
  "words": "the words of the corpus, tags converted from visl_floresta by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.2.0a1",
+  "tugatagger": "0.3.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a1",
+  "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 9367,
@@ -36,27 +36,192 @@
  "engines": {
   "dummy": {
    "accuracy": 76.2,
-   "unaligned_tokens": 1005
+   "unaligned_tokens": 1005,
+   "feats": null
   },
   "dummy+tugamorph": {
    "accuracy": 76.75,
-   "unaligned_tokens": 1005
+   "unaligned_tokens": 1005,
+   "feats": null
   },
   "lexicon": {
    "accuracy": 75.35,
-   "unaligned_tokens": 1368
+   "unaligned_tokens": 1368,
+   "feats": null
   },
   "brill": {
    "accuracy": 92.83,
-   "unaligned_tokens": 2553
+   "unaligned_tokens": 2553,
+   "feats": null
   },
   "rules": {
    "accuracy": 80.67,
-   "unaligned_tokens": 3565
+   "unaligned_tokens": 3565,
+   "feats": null
   },
   "rules+extras": {
    "accuracy": 84.61,
-   "unaligned_tokens": 3565
+   "unaligned_tokens": 3565,
+   "feats": {
+    "full": {
+     "tokens": 59113,
+     "correct": 4113,
+     "accuracy": 6.96
+    },
+    "core": {
+     "tokens": 26537,
+     "correct": 4113,
+     "accuracy": 15.5
+    },
+    "alltags": {
+     "tokens": 206508,
+     "correct": 125311,
+     "accuracy": 60.68
+    },
+    "features": {
+     "Mood": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Tense": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "VerbForm": {
+      "tokens": 26537,
+      "correct": 19426,
+      "accuracy": 73.2
+     },
+     "Person": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Number": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Gender": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 0,
+      "predicted": 2007,
+      "correct": 0
+     },
+     "Gender=Masc": {
+      "gold": 0,
+      "predicted": 3364,
+      "correct": 0
+     },
+     "Mood=Cnd": {
+      "gold": 0,
+      "predicted": 657,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 0,
+      "predicted": 12160,
+      "correct": 0
+     },
+     "Mood=Sub": {
+      "gold": 0,
+      "predicted": 900,
+      "correct": 0
+     },
+     "Number=Plur": {
+      "gold": 0,
+      "predicted": 5356,
+      "correct": 0
+     },
+     "Number=Sing": {
+      "gold": 0,
+      "predicted": 13146,
+      "correct": 0
+     },
+     "Person=1": {
+      "gold": 0,
+      "predicted": 2790,
+      "correct": 0
+     },
+     "Person=2": {
+      "gold": 0,
+      "predicted": 595,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 0,
+      "predicted": 9746,
+      "correct": 0
+     },
+     "Tense=Fut": {
+      "gold": 0,
+      "predicted": 1099,
+      "correct": 0
+     },
+     "Tense=Imp": {
+      "gold": 0,
+      "predicted": 1820,
+      "correct": 0
+     },
+     "Tense=Past": {
+      "gold": 0,
+      "predicted": 4693,
+      "correct": 0
+     },
+     "Tense=Pqp": {
+      "gold": 0,
+      "predicted": 1,
+      "correct": 0
+     },
+     "Tense=Pres": {
+      "gold": 0,
+      "predicted": 5447,
+      "correct": 0
+     },
+     "VerbForm=Fin": {
+      "gold": 15877,
+      "predicted": 13717,
+      "correct": 11628
+     },
+     "VerbForm=Ger": {
+      "gold": 863,
+      "predicted": 672,
+      "correct": 646
+     },
+     "VerbForm=Inf": {
+      "gold": 5067,
+      "predicted": 4467,
+      "correct": 3467
+     },
+     "VerbForm=Part": {
+      "gold": 4730,
+      "predicted": 5371,
+      "correct": 3685
+     }
+    }
+   }
+  }
+ },
+ "feats_gold": {
+  "tokens_with_feats": 59113,
+  "tokens_with_core_feats": 26537,
+  "verb_tokens": 26537,
+  "verb_tokens_with_feats": 26537,
+  "by_feature": {
+   "Mood": 0,
+   "Tense": 0,
+   "VerbForm": 26537,
+   "Person": 0,
+   "Number": 0,
+   "Gender": 0
   }
  },
  "by_variety": {

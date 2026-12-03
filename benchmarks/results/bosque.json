@@ -8,9 +8,9 @@
  "variety_evidence": "README: 'contains both European (CETEMPúblico) and Brazilian (CETENFolha) variants'. Sent_id prefix CP is European, CF is Brazilian",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.2.0a1",
+  "tugatagger": "0.3.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a1",
+  "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1167,
@@ -18,27 +18,192 @@
  "engines": {
   "dummy": {
    "accuracy": 74.7,
-   "unaligned_tokens": 0
+   "unaligned_tokens": 0,
+   "feats": null
   },
   "dummy+tugamorph": {
    "accuracy": 72.01,
-   "unaligned_tokens": 0
+   "unaligned_tokens": 0,
+   "feats": null
   },
   "lexicon": {
    "accuracy": 68.32,
-   "unaligned_tokens": 50
+   "unaligned_tokens": 50,
+   "feats": null
   },
   "brill": {
    "accuracy": 91.15,
-   "unaligned_tokens": 41
+   "unaligned_tokens": 41,
+   "feats": null
   },
   "rules": {
    "accuracy": 78.76,
-   "unaligned_tokens": 222
+   "unaligned_tokens": 222,
+   "feats": null
   },
   "rules+extras": {
    "accuracy": 80.06,
-   "unaligned_tokens": 222
+   "unaligned_tokens": 222,
+   "feats": {
+    "full": {
+     "tokens": 17738,
+     "correct": 1872,
+     "accuracy": 10.55
+    },
+    "core": {
+     "tokens": 16900,
+     "correct": 2103,
+     "accuracy": 12.44
+    },
+    "alltags": {
+     "tokens": 27604,
+     "correct": 10054,
+     "accuracy": 36.42
+    },
+    "features": {
+     "Mood": {
+      "tokens": 1960,
+      "correct": 1448,
+      "accuracy": 73.88
+     },
+     "Tense": {
+      "tokens": 1859,
+      "correct": 1327,
+      "accuracy": 71.38
+     },
+     "VerbForm": {
+      "tokens": 3207,
+      "correct": 2435,
+      "accuracy": 75.93
+     },
+     "Person": {
+      "tokens": 2307,
+      "correct": 1313,
+      "accuracy": 56.91
+     },
+     "Number": {
+      "tokens": 16145,
+      "correct": 2308,
+      "accuracy": 14.3
+     },
+     "Gender": {
+      "tokens": 13256,
+      "correct": 653,
+      "accuracy": 4.93
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 5825,
+      "predicted": 259,
+      "correct": 249
+     },
+     "Gender=Masc": {
+      "gold": 7431,
+      "predicted": 453,
+      "correct": 404
+     },
+     "Mood=Cnd": {
+      "gold": 51,
+      "predicted": 88,
+      "correct": 47
+     },
+     "Mood=Ind": {
+      "gold": 1806,
+      "predicted": 1631,
+      "correct": 1357
+     },
+     "Mood=Sub": {
+      "gold": 103,
+      "predicted": 108,
+      "correct": 44
+     },
+     "Number=Plur": {
+      "gold": 3834,
+      "predicted": 801,
+      "correct": 759
+     },
+     "Number=Sing": {
+      "gold": 12311,
+      "predicted": 1666,
+      "correct": 1549
+     },
+     "Person=1": {
+      "gold": 152,
+      "predicted": 382,
+      "correct": 83
+     },
+     "Person=2": {
+      "gold": 0,
+      "predicted": 74,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 2155,
+      "predicted": 1299,
+      "correct": 1230
+     },
+     "Tense=Fut": {
+      "gold": 95,
+      "predicted": 116,
+      "correct": 75
+     },
+     "Tense=Imp": {
+      "gold": 161,
+      "predicted": 228,
+      "correct": 119
+     },
+     "Tense=Past": {
+      "gold": 491,
+      "predicted": 618,
+      "correct": 446
+     },
+     "Tense=Pqp": {
+      "gold": 3,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Tense=Pres": {
+      "gold": 1109,
+      "predicted": 777,
+      "correct": 687
+     },
+     "VerbForm=Fin": {
+      "gold": 1960,
+      "predicted": 1827,
+      "correct": 1495
+     },
+     "VerbForm=Ger": {
+      "gold": 100,
+      "predicted": 86,
+      "correct": 77
+     },
+     "VerbForm=Inf": {
+      "gold": 643,
+      "predicted": 628,
+      "correct": 464
+     },
+     "VerbForm=Part": {
+      "gold": 504,
+      "predicted": 712,
+      "correct": 399
+     }
+    }
+   }
+  }
+ },
+ "feats_gold": {
+  "tokens_with_feats": 17738,
+  "tokens_with_core_feats": 16900,
+  "verb_tokens": 3216,
+  "verb_tokens_with_feats": 3214,
+  "by_feature": {
+   "Mood": 1960,
+   "Tense": 1859,
+   "VerbForm": 3207,
+   "Person": 2307,
+   "Number": 16145,
+   "Gender": 13256
   }
  },
  "by_variety": {

@@ -43,7 +43,108 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file.
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache.
 - Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page.
-- Tagger version: tugatagger 0.2.0a1.
+- Tagger version: tugatagger 0.3.0a1.
+
+## FEATS
+
+The engines that read UD features are `rules+extras`. They take the verb features (Mood, Tense, VerbForm, Person, Number) and the participle Gender and Number from tugamorph, through the table `tugatagger/tagsets/tugamorph_ud.json`. The other engines give no FEATS, so their cells hold "–" and not 0. `rules` runs with tugamorph blocked and reads none either.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-feats-dark.svg">
+  <img alt="Accuracy on each of the six features per dataset, and the exact match on the six features: bosque 12.4%, gsd 6.2%, pud 0.0%, cintil 14.5%, petrogold 14.1%, porttinari 16.9%, dantestocks 14.3%, portjur 11.5%, pprincipe 18.8%, alienista 14.2%, floresta-bosque 15.5%, tycho 9.9%" src="img/benchmarks-feats.svg">
+</picture>
+
+`img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/benchmarks-feats.json`.
+
+Three scores, each in percent, over the scored tokens of the gold:
+
+- FEATS exact match: the predicted features equal all gold features, on tokens where the gold has any feature. The engine reads six features only, so a token with a gold feature outside them (PronType, Definite, Degree) never matches.
+- Exact match on the six features: the same test with both sides cut to Mood, Tense, VerbForm, Person, Number and Gender, on tokens where the gold has any of them.
+- AllTags: the UPOS is correct and the predicted features equal the gold features, on every scored token. A token with no features on both sides counts as correct.
+
+| FEATS exact match | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | – | – | – | – | – | 10.55 |
+| gsd | – | – | – | – | – | 4.28 |
+| pud | – | – | – | – | – | 0.04 |
+| cintil | – | – | – | – | – | 13.82 |
+| petrogold | – | – | – | – | – | 10.59 |
+| porttinari | – | – | – | – | – | 14.43 |
+| dantestocks | – | – | – | – | – | 11.53 |
+| portjur | – | – | – | – | – | 7.92 |
+| pprincipe | – | – | – | – | – | 17.65 |
+| alienista | – | – | – | – | – | 12.97 |
+| floresta-bosque | – | – | – | – | – | 6.96 |
+| tycho | – | – | – | – | – | 9.92 |
+
+| Exact match on the six features | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | – | – | – | – | – | 12.44 |
+| gsd | – | – | – | – | – | 6.23 |
+| pud | – | – | – | – | – | 0.04 |
+| cintil | – | – | – | – | – | 14.49 |
+| petrogold | – | – | – | – | – | 14.13 |
+| porttinari | – | – | – | – | – | 16.94 |
+| dantestocks | – | – | – | – | – | 14.27 |
+| portjur | – | – | – | – | – | 11.52 |
+| pprincipe | – | – | – | – | – | 18.83 |
+| alienista | – | – | – | – | – | 14.16 |
+| floresta-bosque | – | – | – | – | – | 15.50 |
+| tycho | – | – | – | – | – | 9.92 |
+
+| AllTags (UPOS and FEATS) | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | – | – | – | – | – | 36.42 |
+| gsd | – | – | – | – | – | 56.50 |
+| pud | – | – | – | – | – | 32.49 |
+| cintil | – | – | – | – | – | 38.65 |
+| petrogold | – | – | – | – | – | 35.78 |
+| porttinari | – | – | – | – | – | 45.19 |
+| dantestocks | – | – | – | – | – | 36.48 |
+| portjur | – | – | – | – | – | 39.67 |
+| pprincipe | – | – | – | – | – | 45.30 |
+| alienista | – | – | – | – | – | 42.70 |
+| floresta-bosque | – | – | – | – | – | 60.68 |
+| tycho | – | – | – | – | – | 58.54 |
+
+The next table gives the accuracy on each feature separately. A feature is scored on the tokens where the gold has it, and the engine counts as wrong when it predicts another value or none. The cell shows the accuracy and, in brackets, the number of gold tokens. The engine reads Number and Gender on verbs and participles only, so a nominal token with a gold Number or Gender counts as wrong.
+
+| Dataset | Engine | Mood | Tense | VerbForm | Person | Number | Gender |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | rules+extras | 73.88 (1960) | 71.38 (1859) | 75.93 (3207) | 56.91 (2307) | 14.30 (16145) | 4.93 (13256) |
+| gsd | rules+extras | 78.33 (300) | 76.19 (273) | 77.62 (554) | 61.78 (348) | 6.48 (5831) | 2.05 (5265) |
+| pud | rules+extras | 82.61 (1765) | 73.12 (1704) | 77.78 (9) | 54.72 (2416) | 16.28 (13912) | 5.01 (12281) |
+| cintil | rules+extras | 76.14 (6122) | 74.14 (5951) | 77.31 (9713) | 56.96 (7333) | 16.17 (41986) | 5.24 (34780) |
+| petrogold | rules+extras | 72.99 (1644) | 72.15 (1569) | 79.41 (3511) | 69.01 (1746) | 18.13 (17450) | 11.75 (15613) |
+| porttinari | rules+extras | 73.97 (2900) | 71.95 (2827) | 77.41 (4524) | 50.33 (3775) | 17.63 (16911) | 5.59 (12909) |
+| dantestocks | rules+extras | 49.65 (715) | 56.66 (593) | 61.63 (1006) | 43.18 (799) | 14.59 (3579) | 4.63 (2659) |
+| portjur | rules+extras | 68.03 (804) | 66.88 (779) | 76.63 (1900) | 41.05 (1218) | 12.16 (10798) | 7.44 (9019) |
+| pprincipe | rules+extras | 76.48 (2253) | 75.21 (2178) | 79.59 (2925) | 37.86 (3518) | 21.87 (8842) | 3.67 (5688) |
+| alienista | rules+extras | 77.01 (996) | 71.40 (972) | 78.85 (1428) | 34.56 (1441) | 18.07 (5319) | 4.16 (3942) |
+| floresta-bosque | rules+extras | – | – | 73.20 (26537) | – | – | – |
+| tycho | rules+extras | 62.05 (10357) | 53.29 (10194) | 69.43 (15641) | – | 6.49 (8747) | 6.43 (6535) |
+
+A treebank can give FEATS to some tokens only. This table counts what the gold itself gives, before any engine runs. A dataset with 0 tokens with FEATS has no FEATS score.
+
+| Dataset | Tokens | With FEATS | Verbs and auxiliaries | With FEATS | Mood | Tense | VerbForm | Person | Number | Gender |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | 27604 | 17738 | 3216 | 3214 (99.9%) | 1960 | 1859 | 3207 | 2307 | 16145 | 13256 |
+| gsd | 31477 | 7025 | 3466 | 555 (16.0%) | 300 | 273 | 554 | 348 | 5831 | 5265 |
+| pud | 23407 | 14389 | 2839 | 2156 (75.9%) | 1765 | 1704 | 9 | 2416 | 13912 | 12281 |
+| cintil | 82298 | 46160 | 9841 | 9835 (99.9%) | 6122 | 5951 | 9713 | 7333 | 41986 | 34780 |
+| petrogold | 29623 | 19506 | 3512 | 3511 (100.0%) | 1644 | 1569 | 3511 | 1746 | 17450 | 15613 |
+| porttinari | 33580 | 19362 | 4336 | 4336 (100.0%) | 2900 | 2827 | 4524 | 3775 | 16911 | 12909 |
+| dantestocks | 10061 | 4572 | 1000 | 1000 (100.0%) | 715 | 593 | 1006 | 799 | 3579 | 2659 |
+| portjur | 20345 | 12103 | 1784 | 1784 (100.0%) | 804 | 779 | 1900 | 1218 | 10798 | 9019 |
+| pprincipe | 16800 | 10008 | 2825 | 2825 (100.0%) | 2253 | 2178 | 2925 | 3518 | 8842 | 5688 |
+| alienista | 10099 | 5997 | 1358 | 1358 (100.0%) | 996 | 972 | 1428 | 1441 | 5319 | 3942 |
+| floresta-bosque | 206508 | 59113 | 26537 | 26537 (100.0%) | 0 | 0 | 26537 | 0 | 0 | 0 |
+| macmorpho | 121657 | 0 | 14082 | 0 (0.0%) | 0 | 0 | 0 | 0 | 0 | 0 |
+| tycho | 93641 | 28649 | 15642 | 15641 (100.0%) | 10357 | 10194 | 15641 | 0 | 8747 | 6535 |
+
+UD values that the gold has and the engine never predicts on any dataset:
+
+- rules+extras: Mood=Imp (340 gold tokens).
 
 ## Excluded and lenient tokens
 

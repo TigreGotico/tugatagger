@@ -12,7 +12,7 @@ One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is 
 - `tests/gold_pud.py`: 20 UD pt_pud sentences with verbatim UPOS, and the tokens each engine gets wrong.
 - `tests/test_gold_pud.py`: one test per token per engine.
 - `benchmarks/`: `datasets.py` (one `Dataset` entry per treebank), `run.py` (scores every engine, writes `results/<dataset>.json`), `report.py` (writes `docs/benchmarks.md` and the figure data). `docs/img/plot_benchmarks.py` draws the figure.
-- `tugatagger/tagsets/`: one JSON file per tagset, each row with its documentation source, and `to_ud`/`from_ud` in `__init__.py`.
+- `tugatagger/tagsets/`: one JSON file per tagset, each row with its documentation source, and `to_ud`/`from_ud` in `__init__.py`. `tugamorph_ud.json` maps the tugamorph verbal analysis to UD FEATS (`verb_feats`), and fills `Span.feats`.
 - `docs/`: user documentation. `docs/index.md` is the entry point.
 
 ## Engines
