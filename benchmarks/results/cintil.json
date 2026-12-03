@@ -1,0 +1,44 @@
+{
+ "dataset": "cintil",
+ "treebank": "UD_Portuguese-CINTIL",
+ "release": "r2.19",
+ "split": "test",
+ "license": "CC BY-NC-ND 4.0",
+ "variety": "pt-PT (inferred)",
+ "variety_evidence": "README names no variety. It credits PORTULAN CLARIN and Portuguese FCT projects and describes 'mostly newspaper text'",
+ "words": "syntactic words (multiword tokens split)",
+ "versions": {
+  "tugatagger": "0.2.0a1",
+  "tugalex": "3.1.0a1",
+  "tugamorph": "0.0.7a1",
+  "brill-postagger": "0.1.3a6"
+ },
+ "sentences": 3840,
+ "tokens": 82298,
+ "engines": {
+  "dummy": {
+   "accuracy": 68.94,
+   "unaligned_tokens": 0
+  },
+  "dummy+tugamorph": {
+   "accuracy": 66.29,
+   "unaligned_tokens": 0
+  },
+  "lexicon": {
+   "accuracy": 62.36,
+   "unaligned_tokens": 240
+  },
+  "brill": {
+   "accuracy": 79.16,
+   "unaligned_tokens": 85
+  },
+  "rules": {
+   "accuracy": 74.64,
+   "unaligned_tokens": 6024
+  },
+  "rules+extras": {
+   "accuracy": 76.75,
+   "unaligned_tokens": 6024
+  }
+ }
+}

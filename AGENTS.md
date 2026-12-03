@@ -11,6 +11,7 @@ One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is 
 - `tugatagger/version.py`: version source. Never edit it by hand. The release workflow bumps it.
 - `tests/gold_pud.py`: 20 UD pt_pud sentences with verbatim UPOS, and the tokens each engine gets wrong.
 - `tests/test_gold_pud.py`: one test per token per engine.
+- `benchmarks/`: `datasets.py` (one `Dataset` entry per treebank), `run.py` (scores every engine, writes `results/<dataset>.json`), `report.py` (writes `docs/benchmarks.md` and the figure data). `docs/img/plot_benchmarks.py` draws the figure.
 - `docs/`: user documentation. `docs/index.md` is the entry point.
 
 ## Engines

@@ -1,0 +1,44 @@
+{
+ "dataset": "portjur",
+ "treebank": "UD_Portuguese-PortJur",
+ "release": "r2.19",
+ "split": "test",
+ "license": "CC BY-SA 4.0",
+ "variety": "pt-BR (inferred)",
+ "variety_evidence": "Legal portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
+ "words": "syntactic words (multiword tokens split)",
+ "versions": {
+  "tugatagger": "0.2.0a1",
+  "tugalex": "3.1.0a1",
+  "tugamorph": "0.0.7a1",
+  "brill-postagger": "0.1.3a6"
+ },
+ "sentences": 401,
+ "tokens": 20345,
+ "engines": {
+  "dummy": {
+   "accuracy": 76.07,
+   "unaligned_tokens": 0
+  },
+  "dummy+tugamorph": {
+   "accuracy": 74.06,
+   "unaligned_tokens": 0
+  },
+  "lexicon": {
+   "accuracy": 72.71,
+   "unaligned_tokens": 140
+  },
+  "brill": {
+   "accuracy": 79.13,
+   "unaligned_tokens": 2147
+  },
+  "rules": {
+   "accuracy": 79.78,
+   "unaligned_tokens": 218
+  },
+  "rules+extras": {
+   "accuracy": 80.97,
+   "unaligned_tokens": 218
+  }
+ }
+}
