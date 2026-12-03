@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.2.0a1](https://github.com/TigreGotico/tugatagger/tree/0.2.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.2a1...0.2.0a1)
+
+**Merged pull requests:**
+
+- feat: Span dataclass, analyze\(\) and a rule-based engine [\#24](https://github.com/TigreGotico/tugatagger/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.2a1](https://github.com/TigreGotico/tugatagger/tree/0.1.2a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.1a3...0.1.2a1)
+
+**Merged pull requests:**
+
+- fix: closed-word duplicates, pyproject, UD gold tests [\#23](https://github.com/TigreGotico/tugatagger/pull/23) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.1.1a3](https://github.com/TigreGotico/tugatagger/tree/0.1.1a3) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.1a2...0.1.1a3)
@@ -63,10 +79,6 @@
 **Merged pull requests:**
 
 - docs: add docs/ and examples/ [\#2](https://github.com/TigreGotico/tugatagger/pull/2) ([JarbasAl](https://github.com/JarbasAl))
-
-## [0.0.1](https://github.com/TigreGotico/tugatagger/tree/0.0.1) (2026-02-25)
-
-[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/d48a3bf305a2a8372b3741e9f4fcaf0636dd360f...0.0.1)
 
 
 
