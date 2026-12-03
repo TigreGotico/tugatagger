@@ -1,0 +1,44 @@
+{
+ "dataset": "gsd",
+ "treebank": "UD_Portuguese-GSD",
+ "release": "r2.19",
+ "split": "test",
+ "license": "CC BY-SA 4.0",
+ "variety": "pt-BR",
+ "variety_evidence": "README: 'The Brazilian Portuguese UD is converted from the Google Universal Dependency Treebanks'",
+ "words": "syntactic words (multiword tokens split)",
+ "versions": {
+  "tugatagger": "0.2.0a1",
+  "tugalex": "3.1.0a1",
+  "tugamorph": "0.0.7a1",
+  "brill-postagger": "0.1.3a6"
+ },
+ "sentences": 1200,
+ "tokens": 31477,
+ "engines": {
+  "dummy": {
+   "accuracy": 75.59,
+   "unaligned_tokens": 0
+  },
+  "dummy+tugamorph": {
+   "accuracy": 72.44,
+   "unaligned_tokens": 0
+  },
+  "lexicon": {
+   "accuracy": 67.26,
+   "unaligned_tokens": 54
+  },
+  "brill": {
+   "accuracy": 71.64,
+   "unaligned_tokens": 5080
+  },
+  "rules": {
+   "accuracy": 80.28,
+   "unaligned_tokens": 177
+  },
+  "rules+extras": {
+   "accuracy": 81.15,
+   "unaligned_tokens": 177
+  }
+ }
+}

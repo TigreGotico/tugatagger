@@ -1,0 +1,44 @@
+{
+ "dataset": "pud",
+ "treebank": "UD_Portuguese-PUD",
+ "release": "r2.19",
+ "split": "test",
+ "license": "CC BY-SA 3.0",
+ "variety": "unspecified",
+ "variety_evidence": "README names no variety. It is the 1000-sentence parallel PUD set",
+ "words": "syntactic words (multiword tokens split)",
+ "versions": {
+  "tugatagger": "0.2.0a1",
+  "tugalex": "3.1.0a1",
+  "tugamorph": "0.0.7a1",
+  "brill-postagger": "0.1.3a6"
+ },
+ "sentences": 1000,
+ "tokens": 23407,
+ "engines": {
+  "dummy": {
+   "accuracy": 74.38,
+   "unaligned_tokens": 0
+  },
+  "dummy+tugamorph": {
+   "accuracy": 72.66,
+   "unaligned_tokens": 0
+  },
+  "lexicon": {
+   "accuracy": 69.43,
+   "unaligned_tokens": 56
+  },
+  "brill": {
+   "accuracy": 79.69,
+   "unaligned_tokens": 1721
+  },
+  "rules": {
+   "accuracy": 79.31,
+   "unaligned_tokens": 54
+  },
+  "rules+extras": {
+   "accuracy": 81.42,
+   "unaligned_tokens": 54
+  }
+ }
+}
