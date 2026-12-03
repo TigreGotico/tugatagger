@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0a1](https://github.com/TigreGotico/tugatagger/tree/0.3.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.2.1a1...0.3.0a1)
+
+**Merged pull requests:**
+
+- feat: benchmark every engine on the open UD Portuguese treebanks [\#29](https://github.com/TigreGotico/tugatagger/pull/29) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.1a1](https://github.com/TigreGotico/tugatagger/tree/0.2.1a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.2.0a1...0.2.1a1)
