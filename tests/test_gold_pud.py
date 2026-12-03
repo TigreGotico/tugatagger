@@ -8,7 +8,7 @@ import pytest
 from gold_pud import GOLD, WRONG
 from tugatagger import TugaTagger
 
-ENGINES = ("dummy", "lexicon", "brill")
+ENGINES = ("dummy", "lexicon", "brill", "rules")
 
 
 @pytest.fixture(scope="module")

@@ -5,6 +5,9 @@ One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is 
 ## Map
 
 - `tugatagger/__init__.py`: the `TugaTagger` class, the closed-class table `_CLOSED`, the suffix table `_SUFFIX_RULES`, and `get_verb_tense`.
+- `tugatagger/span.py`: the `Span` dataclass and the tokenizer.
+- `tugatagger/rules.py`: the `rules` engine behind `analyze()`: readers in evidence order, then `CONTEXT_RULES`.
+- `tugatagger/_data.py`: constant tables and the tugamorph loader.
 - `tugatagger/version.py`: version source. Never edit it by hand. The release workflow bumps it.
 - `tests/gold_pud.py`: 20 UD pt_pud sentences with verbatim UPOS, and the tokens each engine gets wrong.
 - `tests/test_gold_pud.py`: one test per token per engine.
@@ -12,7 +15,7 @@ One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is 
 
 ## Engines
 
-`dummy` (heuristic, no dependency), `lexicon` (tugalex), `brill` (brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, and `auto`. `auto` uses the first loaded backend in the order Brill, spaCy, lexicon, then `dummy`. tugamorph, when installed, improves only the `dummy` and `lexicon` heuristics.
+`dummy` (heuristic, no dependency), `rules` (spans through `analyze()`), `lexicon` (tugalex), `brill` (brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, and `auto`. `auto` uses the first loaded backend in the order Brill, spaCy, lexicon, then `dummy`. tugamorph, when installed, improves only the `dummy` and `lexicon` heuristics.
 
 ## Setup and test
 

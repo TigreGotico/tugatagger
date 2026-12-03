@@ -42,6 +42,15 @@ for word, pos in tags:
 
 ```
 
+### Spans with offsets
+
+`analyze()` returns one `Span` per token. Each span has its character offsets, UPOS, lemma, features and the evidence that set the tag. See [docs/spans.md](docs/spans.md).
+
+```python
+span = TugaTagger(engine="rules").analyze("Eu como pão")[1]
+print(span.text, span.upos, span.source, span.start, span.end)  # como VERB context 3 7
+```
+
 ### Choosing a specific engine
 
 Force a specific backend for benchmarking or for production stability.
@@ -52,6 +61,7 @@ Force a specific backend for benchmarking or for production stability.
 | `stanza` | Stanford neural pipeline (downloads pt models). | Highest accuracy; heavier and slower.      |
 | `brill` | Transformation-based learning tagger.          | Fast performance with good accuracy.       |
 | `lexicon` | Dictionary lookup from `tugalex`.              | Word-lookup tagging.                       |
+| `rules` | Closed-class table, tugalex, tugamorph and context rules; gives `Span` objects. | Offsets and the evidence for each tag. |
 | `dummy` | Heuristics based on suffixes and common words. | Low-resource or no-dependency environments. |
 
 ```python

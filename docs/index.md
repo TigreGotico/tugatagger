@@ -6,4 +6,5 @@ TugaTagger is a wrapper for Portuguese part-of-speech (POS) tagging that gives y
 | :--- | :--- |
 | [Quickstart](quickstart.md) | One `TugaTagger` interface over several swappable backends, from install to the first `tag()` call. |
 | [API reference](api.md) | The `TugaTagger` class, importable from the package root. |
+| [Spans](spans.md) | `analyze()`, the `Span` fields, tokenization rules and the `rules` engine. |
 | [Advanced](advanced.md) | How to choose an engine by accuracy, speed and what you can install. |
