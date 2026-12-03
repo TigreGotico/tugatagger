@@ -1,39 +1,36 @@
 from typing import List, Optional, Tuple
 
 try:
-    from tugamorph import PortugueseMorphAnalyzer as _MorphAnalyzer
-    _morph: Optional[_MorphAnalyzer] = None
-
-    def _get_morph() -> _MorphAnalyzer:
-        global _morph
-        if _morph is None:
-            from tugamorph import AnalysisConfig
-            _morph = _MorphAnalyzer(config=AnalysisConfig(use_pos_tagger=False))
-        return _morph
-
-    _HAS_TUGAMORPH = True
+    from tugamorph import AnalysisConfig, PortugueseMorphAnalyzer, SuffixCategory
 except ImportError:
     _HAS_TUGAMORPH = False
+    _SUFFIX_CAT_TO_POS = {}
+else:
+    _HAS_TUGAMORPH = True
+    _SUFFIX_CAT_TO_POS = {
+        SuffixCategory.NOUN_ABSTRACT: "NOUN",
+        SuffixCategory.NOUN_ACTION: "NOUN",
+        SuffixCategory.NOUN_AGENT: "NOUN",
+        SuffixCategory.NOUN_PLACE: "NOUN",
+        SuffixCategory.COLLECTIVE: "NOUN",
+        SuffixCategory.DIMINUTIVE: "NOUN",
+        SuffixCategory.AUGMENTATIVE: "NOUN",
+        SuffixCategory.PEJORATIVE: "NOUN",
+        SuffixCategory.ADJECTIVE: "ADJ",
+        SuffixCategory.ADVERB: "ADV",
+        SuffixCategory.SCIENTIFIC: "NOUN",
+        SuffixCategory.GENTILICO: "ADJ",
+    }
 
-    def _get_morph():  # type: ignore[misc]
-        return None
+_morph = None
 
 
-# UPOS tags returned by tugamorph suffix categories → tugatagger UPOS labels
-_SUFFIX_CAT_TO_POS = {
-    "SuffixCategory.NOUN_ABSTRACT": "NOUN",
-    "SuffixCategory.NOUN_ACTION": "NOUN",
-    "SuffixCategory.NOUN_AGENT": "NOUN",
-    "SuffixCategory.NOUN_PLACE": "NOUN",
-    "SuffixCategory.COLLECTIVE": "NOUN",
-    "SuffixCategory.DIMINUTIVE": "NOUN",
-    "SuffixCategory.AUGMENTATIVE": "NOUN",
-    "SuffixCategory.PEJORATIVE": "NOUN",
-    "SuffixCategory.ADJECTIVE": "ADJ",
-    "SuffixCategory.ADVERB": "ADV",
-    "SuffixCategory.SCIENTIFIC": "NOUN",
-    "SuffixCategory.GENTILICO": "ADJ",
-}
+def _get_morph():
+    global _morph
+    if _morph is None:
+        _morph = PortugueseMorphAnalyzer(config=AnalysisConfig(use_pos_tagger=False))
+    return _morph
+
 
 _TENSE_MOOD_TO_POS = {
     "pres_ind": "VERB",
@@ -51,6 +48,49 @@ _TENSE_MOOD_TO_POS = {
     "inf_pessoal": "VERB",
     "none": "VERB",
 }
+
+
+# Closed-class function words. A homograph gets one tag: UD pt_pud tags "se" PRON
+# 95 times and SCONJ 23 times; "nos" is PRON (em+os is a contraction).
+_CLOSED = {
+    "o": "DET", "a": "DET", "os": "DET", "as": "DET",
+    "um": "DET", "uma": "DET", "uns": "DET", "umas": "DET",
+    "de": "ADP", "do": "ADP", "da": "ADP", "dos": "ADP", "das": "ADP",
+    "em": "ADP", "no": "ADP", "na": "ADP", "nas": "ADP",
+    "por": "ADP", "pelo": "ADP", "pela": "ADP", "pelos": "ADP", "pelas": "ADP",
+    "para": "ADP", "com": "ADP", "sem": "ADP", "sob": "ADP", "sobre": "ADP",
+    "entre": "ADP", "até": "ADP", "após": "ADP", "ante": "ADP",
+    "e": "CCONJ", "mas": "CCONJ", "ou": "CCONJ", "nem": "CCONJ", "porém": "CCONJ",
+    "que": "SCONJ", "porque": "SCONJ", "embora": "SCONJ",
+    "quando": "SCONJ", "como": "SCONJ",
+    "eu": "PRON", "tu": "PRON", "ele": "PRON", "ela": "PRON",
+    "nós": "PRON", "vós": "PRON", "eles": "PRON", "elas": "PRON",
+    "me": "PRON", "te": "PRON", "se": "PRON", "lhe": "PRON",
+    "nos": "PRON", "vos": "PRON", "lhes": "PRON",
+    "isso": "PRON", "isto": "PRON", "aquilo": "PRON",
+    "este": "PRON", "essa": "PRON", "esse": "PRON", "aquele": "PRON", "aquela": "PRON",
+    "é": "AUX", "foi": "AUX", "são": "AUX", "eram": "AUX",
+    "está": "AUX", "estar": "AUX", "ser": "AUX",
+    "ter": "AUX", "tem": "AUX", "tinha": "AUX", "tido": "AUX",
+    "haver": "AUX", "há": "AUX",
+    "não": "ADV", "sim": "ADV", "muito": "ADV", "mais": "ADV",
+    "já": "ADV", "ainda": "ADV", "sempre": "ADV", "nunca": "ADV",
+    "aqui": "ADV", "aí": "ADV", "ali": "ADV", "lá": "ADV",
+    "hoje": "ADV", "ontem": "ADV", "amanhã": "ADV",
+}
+
+# Fallback suffix table, used when tugamorph is absent. First match wins.
+_SUFFIX_RULES = [
+    ("mente", "ADV"),
+    ("ando", "VERB"), ("endo", "VERB"), ("indo", "VERB"),
+    ("aram", "VERB"), ("eram", "VERB"), ("iram", "VERB"),
+    ("avam", "VERB"), ("iam", "VERB"),
+    ("ava", "VERB"), ("ria", "VERB"),
+    ("ção", "NOUN"), ("são", "NOUN"), ("dade", "NOUN"),
+    ("dor", "NOUN"), ("ismo", "NOUN"), ("ista", "NOUN"),
+    ("oso", "ADJ"), ("osa", "ADJ"), ("vel", "ADJ"), ("al", "ADJ"),
+    ("ar", "VERB"), ("er", "VERB"), ("ir", "VERB"),
+]
 
 
 class TugaTagger:
@@ -99,9 +139,9 @@ class TugaTagger:
         try:
             from tugalex import TugaLexicon
             self._lexicon = TugaLexicon()
-        except Exception as e:
+        except ImportError:
             if strict:
-                raise e
+                raise
 
     def tag_stanza(self, sentence: str) -> List[Tuple[str, str]]:
         """
@@ -132,9 +172,9 @@ class TugaTagger:
         try:
             import spacy
             self._spacy = spacy.load(spacy_model, disable=["ner", "parser"])
-        except Exception as e:
+        except (ImportError, OSError):
             if strict:
-                raise e
+                raise
 
     def load_stanza(self, lang: str = "pt", strict: bool = True):
         """
@@ -157,9 +197,9 @@ class TugaTagger:
             self._stanza = stanza.Pipeline(
                 lang, processors="tokenize,pos", verbose=False
             )
-        except Exception as e:
+        except (ImportError, OSError):
             if strict:
-                raise e
+                raise
 
     def load_brill(self, strict: bool = True):
         """
@@ -172,9 +212,9 @@ class TugaTagger:
         try:
             from brill_postaggers import BrillPostagger
             self._brill = BrillPostagger.from_pretrained("pt")
-        except Exception as e:
+        except (ImportError, OSError):
             if strict:
-                raise e
+                raise
 
     def tag(self, sentence: str) -> List[Tuple[str, str]]:
         """
@@ -201,16 +241,16 @@ class TugaTagger:
 
     def tag_auto(self, sentence: str) -> List[Tuple[str, str]]:
         """
-        Tag a sentence by trying spaCy then Brill and using the dummy tagger if both fail.
+        Tag a sentence with the first loaded backend, in the order Brill, spaCy, lexicon.
 
-        Returns:
-            List[Tuple[str, str]]: A list of (word, POS-tag) tuples produced by the first successful tagger; if both spaCy and Brill raise exceptions, returns the dummy tagger's output.
+        Falls back to the dummy tagger when no backend loaded.
         """
-        for method in [self.tag_brill, self.tag_spacy, self.tag_lexicon]:
-            try:
-                return method(sentence)
-            except:
-                continue
+        if self._brill is not None:
+            return self.tag_brill(sentence)
+        if self._spacy is not None:
+            return self.tag_spacy(sentence)
+        if self._lexicon is not None:
+            return self.tag_lexicon(sentence)
         return self.tag_dummy(sentence)
 
     def tag_brill(self, sentence: str) -> List[Tuple[str, str]]:
@@ -242,6 +282,9 @@ class TugaTagger:
         return [(tok.text, tok.pos_) for tok in doc]
 
     def tag_lexicon(self, sentence: str) -> List[Tuple[str, str]]:
+        """Tag each token with the first tugalex tag of the word; unknown words use the heuristic."""
+        if self._lexicon is None:
+            self.load_lexicon(strict=True)
         tagged = []
 
         # TODO: improve this
@@ -258,10 +301,10 @@ class TugaTagger:
     @classmethod
     def tag_dummy(cls, sentence: str) -> List[Tuple[str, str]]:
         """
-        Split the sentence on whitespace and tag each token as the noun "NOUN".
+        Split the sentence on whitespace and tag each token with the heuristic.
 
-        Returns:
-            List[Tuple[str, str]]: A list of (word, tag) tuples where each whitespace-separated token from the input is paired with the tag "NOUN".
+        Closed-class words, digits and punctuation come from tables. Other words use
+        tugamorph when installed, then a suffix table, then NOUN or PROPN.
         """
         return [(word, cls._guess_pos(word)) for word in sentence.split()]
 
@@ -281,69 +324,21 @@ class TugaTagger:
         if word.isdigit():
             return "NUM"
 
-        # Closed-class function words — highest confidence, check first
-        _CLOSED = {
-            "o": "DET", "a": "DET", "os": "DET", "as": "DET",
-            "um": "DET", "uma": "DET", "uns": "DET", "umas": "DET",
-            "de": "ADP", "do": "ADP", "da": "ADP", "dos": "ADP", "das": "ADP",
-            "em": "ADP", "no": "ADP", "na": "ADP", "nos": "ADP", "nas": "ADP",
-            "por": "ADP", "pelo": "ADP", "pela": "ADP", "pelos": "ADP", "pelas": "ADP",
-            "para": "ADP", "com": "ADP", "sem": "ADP", "sob": "ADP", "sobre": "ADP",
-            "entre": "ADP", "até": "ADP", "após": "ADP", "ante": "ADP",
-            "e": "CCONJ", "mas": "CCONJ", "ou": "CCONJ", "nem": "CCONJ", "porém": "CCONJ",
-            "que": "SCONJ", "se": "SCONJ", "porque": "SCONJ", "embora": "SCONJ",
-            "quando": "SCONJ", "como": "SCONJ",
-            "eu": "PRON", "tu": "PRON", "ele": "PRON", "ela": "PRON",
-            "nós": "PRON", "vós": "PRON", "eles": "PRON", "elas": "PRON",
-            "me": "PRON", "te": "PRON", "se": "PRON", "lhe": "PRON",
-            "nos": "PRON", "vos": "PRON", "lhes": "PRON",
-            "isso": "PRON", "isto": "PRON", "aquilo": "PRON",
-            "este": "PRON", "essa": "PRON", "esse": "PRON", "aquele": "PRON", "aquela": "PRON",
-            "é": "AUX", "foi": "AUX", "são": "AUX", "eram": "AUX",
-            "está": "AUX", "estar": "AUX", "ser": "AUX",
-            "ter": "AUX", "tem": "AUX", "tinha": "AUX", "tido": "AUX",
-            "haver": "AUX", "há": "AUX",
-            "não": "ADV", "sim": "ADV", "muito": "ADV", "mais": "ADV",
-            "já": "ADV", "ainda": "ADV", "sempre": "ADV", "nunca": "ADV",
-            "aqui": "ADV", "aí": "ADV", "ali": "ADV", "lá": "ADV",
-            "hoje": "ADV", "ontem": "ADV", "amanhã": "ADV",
-        }
         if lower_word in _CLOSED:
             return _CLOSED[lower_word]
 
-        # Morphological analysis via tugamorph when available
         if _HAS_TUGAMORPH:
-            try:
-                morph = _get_morph()
-                result = morph.analyze(lower_word)
-                if result.verbal is not None:
-                    tm = result.verbal.tense_mood or ""
-                    # Distinguish auxiliaries / participles used as adjectives
-                    if tm == "participle":
-                        return "ADJ"
-                    if tm in _TENSE_MOOD_TO_POS:
-                        return _TENSE_MOOD_TO_POS[tm]
-                    return "VERB"
-                if result.suffix is not None:
-                    sfx_str = str(result.suffix[1])
-                    pos = _SUFFIX_CAT_TO_POS.get(sfx_str)
-                    if pos:
-                        return pos
-            except Exception:
-                pass  # never let analysis errors break tagging
+            result = _get_morph().analyze(lower_word)
+            if result.verbal is not None:
+                tm = result.verbal.tense_mood or ""
+                if tm == "participle":
+                    return "ADJ"
+                return _TENSE_MOOD_TO_POS.get(tm, "VERB")
+            if result.suffix is not None:
+                pos = _SUFFIX_CAT_TO_POS.get(result.suffix[1])
+                if pos:
+                    return pos
 
-        # Fallback suffix table — same coverage as before, used when tugamorph absent
-        _SUFFIX_RULES = [
-            ("mente", "ADV"),
-            ("ando", "VERB"), ("endo", "VERB"), ("indo", "VERB"),
-            ("aram", "VERB"), ("eram", "VERB"), ("iram", "VERB"),
-            ("aram", "VERB"), ("avam", "VERB"), ("iam", "VERB"),
-            ("ava", "VERB"), ("ria", "VERB"),
-            ("ção", "NOUN"), ("são", "NOUN"), ("dade", "NOUN"),
-            ("dor", "NOUN"), ("ismo", "NOUN"), ("ista", "NOUN"),
-            ("oso", "ADJ"), ("osa", "ADJ"), ("vel", "ADJ"), ("al", "ADJ"),
-            ("ar", "VERB"), ("er", "VERB"), ("ir", "VERB"),
-        ]
         for suffix, tag in _SUFFIX_RULES:
             if lower_word.endswith(suffix) and len(lower_word) > len(suffix):
                 return tag
@@ -372,7 +367,6 @@ def get_verb_tense(word: str) -> Optional[dict]:
     Returns None when:
         - tugamorph is not installed
         - the word is not recognised as a verbal form
-        - analysis raises an exception
 
     Example::
 
@@ -386,23 +380,19 @@ def get_verb_tense(word: str) -> Optional[dict]:
     """
     if not _HAS_TUGAMORPH:
         return None
-    try:
-        morph = _get_morph()
-        result = morph.analyze(word.lower())
-        v = result.verbal
-        if v is None:
-            return None
-        return {
-            "tense_mood": v.tense_mood,
-            "person": v.person,
-            "number": v.number,
-            "conjugation": v.conjugation_class,
-            "is_past_participle": v.is_past_participle,
-            "lemma": result.lemma_guess,
-            "is_irregular": v.is_irregular,
-        }
-    except Exception:
+    result = _get_morph().analyze(word.lower())
+    v = result.verbal
+    if v is None:
         return None
+    return {
+        "tense_mood": v.tense_mood,
+        "person": v.person,
+        "number": v.number,
+        "conjugation": v.conjugation_class,
+        "is_past_participle": v.is_past_participle,
+        "lemma": result.lemma_guess,
+        "is_irregular": v.is_irregular,
+    }
 
 
 if __name__ == "__main__":

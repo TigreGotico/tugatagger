@@ -1,0 +1,31 @@
+# tugatagger
+
+One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is a list of `(token, UPOS)` tuples.
+
+## Map
+
+- `tugatagger/__init__.py`: the `TugaTagger` class, the closed-class table `_CLOSED`, the suffix table `_SUFFIX_RULES`, and `get_verb_tense`.
+- `tugatagger/version.py`: version source. Never edit it by hand. The release workflow bumps it.
+- `tests/gold_pud.py`: 20 UD pt_pud sentences with verbatim UPOS, and the tokens each engine gets wrong.
+- `tests/test_gold_pud.py`: one test per token per engine.
+- `docs/`: user documentation. `docs/index.md` is the entry point.
+
+## Engines
+
+`dummy` (heuristic, no dependency), `lexicon` (tugalex), `brill` (brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, and `auto`. `auto` uses the first loaded backend in the order Brill, spaCy, lexicon, then `dummy`. tugamorph, when installed, improves only the `dummy` and `lexicon` heuristics.
+
+## Setup and test
+
+```bash
+uv venv && uv pip install -p .venv/bin/python --prerelease=allow -e ".[lexicon,tugamorph,brill]" pytest
+.venv/bin/python -m pytest tests
+```
+
+## Rules
+
+- All metadata is in `pyproject.toml`. Extras use floor pins on alphas.
+- A homograph in `_CLOSED` has one tag. Choose it from UD counts and cite them in the comment.
+- Expected values in tests come from the UD gold, never from the tagger tables.
+- A token that an engine tags wrong is a strict xfail with its reason. Remove the mark when the engine is fixed.
+- No bare `except`. Catch `ImportError` only where an optional backend loads.
+- Do not change engine behaviour in a cleanup commit.

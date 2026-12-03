@@ -26,7 +26,7 @@ print(TugaTagger(engine="brill").tag(s))
 
 ## How `auto` falls back
 
-`auto` loads spaCy, Brill, and tugalex non-strictly at construction. At tag time it tries `brill`, then `spacy`, then `lexicon`, then `dummy`, and returns the first result that does not raise. One code path runs in every environment:
+`auto` loads spaCy, Brill, and tugalex non-strictly at construction. At tag time it tries `brill`, then `spacy`, then `lexicon`, then `dummy`, and uses the first backend that loaded. One code path runs in every environment:
 
 ```python
 tagger = TugaTagger()                 # engine="auto"
