@@ -26,7 +26,7 @@ _morph = None
 def _get_morph():
     global _morph
     if _morph is None:
-        _morph = PortugueseMorphAnalyzer(config=AnalysisConfig(use_pos_tagger=False))
+        _morph = PortugueseMorphAnalyzer(config=AnalysisConfig())
     return _morph
 
 
