@@ -3,8 +3,13 @@
 Universal Dependencies treebanks are downloaded on demand from the pinned release tag
 into the cache directory (`TUGATAGGER_BENCH_CACHE`, default `~/.cache/tugatagger/bench`)
 and are never committed.
+
+A corpus behind a registration or a click-through licence is never downloaded. Its reader
+takes the directory from `TUGATAGGER_BENCH_<NAME>_DIR`, and the dataset is "data not
+available" while that variable is unset.
 """
 import gzip
+import html
 import io
 import os
 import re
@@ -44,11 +49,36 @@ class Dataset:
     tagset: Optional[str] = None  # tugatagger.tagsets name of the native tags
     urls: Tuple[str, ...] = ()
     every: int = 1  # keep every n-th sentence
-    unavailable: str = ""  # why the data cannot be downloaded
+    unavailable: str = ""  # why the data cannot be read and no reader exists
+    access: str = ""  # how to get data that the benchmark does not download
+    gap: str = ""  # what the saved documentation of the format or the tagset lacks
+    documented: bool = True  # False: the layout or the tagset is not documented
 
     @property
     def treebank(self) -> str:
         return self.repo or self.name
+
+    @property
+    def env_var(self) -> str:
+        return f"TUGATAGGER_BENCH_{self.name.upper().replace('-', '_')}_DIR"
+
+    def data_dir(self) -> Optional[Path]:
+        value = os.environ.get(self.env_var)
+        return Path(value) if value else None
+
+    def missing(self) -> str:
+        """Why the data cannot be read now, or "" when it can."""
+        if self.unavailable:
+            return self.unavailable
+        if self.access and not self.data_dir():
+            return f"Set {self.env_var} to the directory of the corpus. Access: {self.access}"
+        return ""
+
+    @property
+    def status(self) -> str:
+        if not self.documented:
+            return "format undocumented"
+        return "reader ready, data not available" if self.access else "scored"
 
 
 def cache_dir() -> Path:
@@ -100,8 +130,8 @@ class DataNotAvailable(Exception):
 
 
 def load(ds: Dataset) -> List[Sentence]:
-    if ds.unavailable:
-        raise DataNotAvailable(ds.unavailable)
+    if ds.missing():
+        raise DataNotAvailable(ds.missing())
     if ds.reader:
         return ds.reader(ds)[:: ds.every]
     license_text = _fetch(ds, "LICENSE.txt").read_text(encoding="utf-8").lower()
@@ -190,6 +220,99 @@ def read_floresta_ad(ds: Dataset) -> List[Sentence]:
     return sentences
 
 
+def _files(ds: Dataset, *patterns: str) -> List[Path]:
+    root = ds.data_dir()
+    return sorted({p for pattern in patterns for p in root.rglob(pattern) if p.is_file()})
+
+
+_TOK = re.compile(r"<tok\b([^>]*)>([^<]*)</tok>")
+_CTAG = re.compile(r'\bctag="([^"]*)"')
+_SENT_XML = re.compile(r'<s(?: id="([^"]*)")?>(.*?)</s>', re.S)
+
+
+def read_cintil_definitions(ds: Dataset) -> List[Sentence]:
+    """XCES variant: `<s id=..>` holds `<tok base= ctag= msd=>form</tok>`, and `markedTerm` elements wrap some of them."""
+    sentences = []
+    for path in _files(ds, "*.xml"):
+        for n, (sid, body) in enumerate(_SENT_XML.findall(path.read_text(encoding="utf-8"))):
+            pairs = [(html.unescape(form), _CTAG.search(attrs).group(1)) for attrs, form in _TOK.findall(body)]
+            sentences.append(_sentence(ds, f"{path.stem}-{sid or n}", pairs))
+    return sentences
+
+
+def read_cintil_corpus(ds: Dataset) -> List[Sentence]:
+    """XML files with one `<s>` per sentence and tab-separated columns token, lemma, POS#inflection, entity tag.
+
+    The '#' between POS and inflection and the tab separator are not in the saved format notes.
+    """
+    sentences, pairs = [], []
+    for path in _files(ds, "*.xml", "*.txt"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.startswith("</s>"):
+                if pairs:
+                    sentences.append(_sentence(ds, f"{path.stem}-{len(sentences)}", pairs))
+                pairs = []
+            elif not line.startswith("<"):
+                cols = line.split("\t")
+                if len(cols) >= 3:
+                    pairs.append((cols[0], cols[2].split("#")[0]))
+    return sentences
+
+
+def read_cintil_upos(ds: Dataset) -> List[Sentence]:
+    """The notes name no file layout. The CINTIL-UD paper names the UD format, so the files are read as CoNLL-U."""
+    sentences = []
+    for path in _files(ds, "*.conllu"):
+        with open(path, encoding="utf-8") as handle:
+            sentences += parse_conllu(handle)
+    return sentences
+
+
+def read_palavras(ds: Dataset) -> List[Sentence]:
+    """AC/DC vertical text: `<s>` and `</s>` lines and one token per line, tab-separated word, lemma, pos (CWB attribute order)."""
+    sentences, pairs = [], []
+    for path in _files(ds, "*.vrt", "*.txt"):
+        for line in path.read_text(encoding="latin-1").splitlines():
+            if line.startswith("</s>"):
+                if pairs:
+                    sentences.append(_sentence(ds, f"{path.stem}-{len(sentences)}", pairs))
+                pairs = []
+            elif not line.startswith("<"):
+                cols = line.split("\t")
+                if len(cols) >= 3:
+                    pairs.append((cols[0], cols[2]))
+    return sentences
+
+
+def read_colonia(ds: Dataset) -> List[Sentence]:
+    """TreeTagger output: tab-separated token, tag, lemma. A SENT tag ends a sentence."""
+    sentences, pairs = [], []
+    for path in _files(ds, "*.txt"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            cols = line.split("\t")
+            if len(cols) >= 2 and not line.startswith("<"):
+                pairs.append((cols[0], cols[1]))
+                if cols[1] == "SENT":
+                    sentences.append(_sentence(ds, f"{path.stem}-{len(sentences)}", pairs))
+                    pairs = []
+    return sentences
+
+
+def read_cordial_sin(ds: Dataset) -> List[Sentence]:
+    """annotation_corpus.txt: tab-separated location, token, POS, lemma, phonetic form. A final stop or a blank line (end of an excerpt) ends a sentence."""
+    sentences, pairs = [], []
+    with zipfile.ZipFile(io.BytesIO(_download(ds, ds.urls[0]))) as archive:
+        lines = archive.read("annotation_corpus.txt").decode("utf-8").split("\n")
+    for line in lines:
+        cols = line.split("\t")
+        if len(cols) >= 3 and cols[1]:
+            pairs.append((cols[1], cols[2]))
+        if pairs and (len(cols) < 3 or (cols[2] == "." and cols[1] in (".", "?", "!", "…"))):
+            sentences.append(_sentence(ds, f"{cols[0] or 'end'}-{len(sentences)}", pairs))
+            pairs = []
+    return sentences
+
+
 def _bosque_variety(sent_id: str) -> str:
     # CETEMPúblico ("CP") is European, CETENFolha ("CF") is Brazilian (Bosque README).
     return {"CP": "pt-PT", "CF": "pt-BR"}[sent_id[:2]]
@@ -251,24 +374,43 @@ DATASETS: Dict[str, Dataset] = {d.name: d for d in [
             split="every 20th sentence of pos.zip (no split in the corpus)", reader=read_tycho,
             tagset="tycho", every=20,
             urls=("https://www.tycho.iel.unicamp.br/corpus/texts/pos.zip",)),
-    *[Dataset(name, "", "", license, "", variety, evidence, unavailable=why)
-      for name, license, variety, evidence, why in [
-          ("cintil-definitions", "CC BY", "pt-PT", "PORTULAN CLARIN page: geographic coverage Portugal",
-           "PORTULAN CLARIN download page. The format is not documented in the saved pages"),
+    Dataset("cordial-sin", "", "", "CC BY-NC-ND 4.0 (stated in the XML of the corpus). Evaluate only, never redistribute",
+            "", "pt-PT dialects",
+            "CORDIAL-SIN is the Syntax-oriented Corpus of Portuguese Dialects: spoken dialectal European Portuguese from 42 locations",
+            split="every 10th sentence of annotation_corpus.txt (no split in the corpus)", reader=read_cordial_sin,
+            tagset="cordial_sin", every=10,
+            urls=("http://teitok.clul.ul.pt/synapse/PDF/annotation_corpus.zip",)),
+    *[Dataset(name, "", "", license, "", variety, evidence, reader=reader, tagset=tagset, access=access, gap=gap,
+              documented=documented, split="all", unavailable=gap if reader is None else "")
+      for name, license, variety, evidence, reader, tagset, access, gap, documented in [
+          ("cintil-definitions", "CC BY 3.0", "pt-PT", "PORTULAN CLARIN page: geographic coverage Portugal",
+           read_cintil_definitions, "cintil",
+           "PORTULAN CLARIN, CC BY click-through licence, no account: https://portulanclarin.net/repository/download/2f2a00e4b92f11e1a404080027e73ea2eccd095ad8b0407989b2adb143ab6095/",
+           "The ctag set is the CINTIL set of the concordancer tables. No standalone tagset document is saved", True),
           ("cintil-upos", "CC BY-NC-ND", "pt-PT", "PORTULAN CLARIN page: geographic coverage Portugal",
-           "PORTULAN CLARIN access is not verified"),
+           read_cintil_upos, "",
+           "PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/",
+           "The page has no format document or sample. The reader assumes CoNLL-U", False),
           ("cintil-corpus", "ELRA end-user licence, academic non-commercial use", "pt-PT",
            "PORTULAN CLARIN page: geographic coverage Portugal",
-           "Click-through licence page on PORTULAN CLARIN"),
-          ("cetempublico", "Free to registered users, conditions in the Linguateca page", "pt-PT",
-           "Linguateca page: European Portuguese, Público", "Registration form, no direct URL"),
-          ("cetenfolha", "Registration form, licence text not read", "pt-BR",
-           "Linguateca page: Folha de S. Paulo 1994", "Registration form, no direct URL"),
-          ("cordial-sin", "CC BY-NC-ND", "pt-PT dialects",
-           "PORTULAN CLARIN page: spoken dialectal European Portuguese", "PORTULAN CLARIN access is not verified"),
+           read_cintil_corpus, "cintil",
+           "PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/",
+           "The notes give four columns and no sample: the tab separator and the '#' between POS and inflection are assumed", True),
+          ("cetempublico", "Free to registered users, research use only (Leia-me)", "pt-PT",
+           "Linguateca page: European Portuguese, Público", read_palavras, "acdc_palavras",
+           "Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version",
+           "No raw vertical sample is saved: the column order word, lemma, pos follows the CWB attribute list of the AC/DC page", True),
+          ("cetenfolha", "Free text by FTP, licence text not found", "pt-BR",
+           "Linguateca page: Folha de S. Paulo 1994", read_palavras, "acdc_palavras",
+           "FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version",
+           "No annotated vertical documentation for CETENFolha is saved: the layout of CETEMPúblico is assumed", True),
           ("c-oral-rom", "Academic non-commercial use", "pt-PT",
-           "PORTULAN CLARIN page: geographic coverage Portugal", "Download location is hidden on the PORTULAN CLARIN page"),
+           "PORTULAN CLARIN page: geographic coverage Portugal", None, "",
+           "PORTULAN CLARIN, click-through licence, no account (C-ORAL-ROM_EXM): https://portulanclarin.net/repository/download/362a2020cf5711e1a404080027e73ea28eaaf998e9aa47739841451ea4e16f51/",
+           "No sample lines or file names, and no tagset document (Mendes, Amaro and Nascimento 2004 is not saved)", False),
           ("colonia", "Not verified", "historical, mixed",
-           "Zampieri and Becker 2013: 52 Brazilian texts and 48 European texts", "The host corporavm.uni-koeln.de did not answer"),
+           "Zampieri and Becker 2013: 52 Brazilian texts and 48 European texts", read_colonia, "colonia",
+           "The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger",
+           "No file samples or host: three columns token, tag, lemma follow the paper. One file layout is assumed", True),
       ]],
 ]}

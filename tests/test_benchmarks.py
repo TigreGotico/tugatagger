@@ -6,6 +6,8 @@ import sys
 import zipfile
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
@@ -106,14 +108,102 @@ def test_floresta_reader(monkeypatch):
         ("Pesquisa_Datafolha", None)]
 
 
-def test_every_dataset_has_a_result_file_with_its_split_and_license():
+def test_every_dataset_has_a_result_file_with_its_split_and_license(monkeypatch):
+    for ds in DATASETS.values():
+        monkeypatch.delenv(ds.env_var, raising=False)
     for name, ds in DATASETS.items():
         result = json.loads((report.RESULTS / f"{name}.json").read_text(encoding="utf-8"))
         assert (result["dataset"], result["license"]) == (name, ds.license)
-        if ds.unavailable:
-            assert (result["status"], result["reason"]) == ("data not available", ds.unavailable)
+        if ds.missing():
+            assert (result["status"], result["reason"], result["access"]) == ("data not available", ds.missing(), ds.access)
+            assert result["corpus_status"] == ds.status
         else:
             assert result["split"] == ds.split
+
+
+def test_a_gated_corpus_without_its_directory_is_data_not_available(monkeypatch):
+    ds = _ds("cintil-definitions")
+    monkeypatch.delenv(ds.env_var, raising=False)
+    assert ds.env_var == "TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR"
+    assert ds.missing().startswith(f"Set {ds.env_var} ") and "portulanclarin.net" in ds.missing()
+    with pytest.raises(datasets.DataNotAvailable):
+        datasets.load(ds)
+    monkeypatch.setenv(ds.env_var, "/somewhere")
+    assert ds.missing() == ""
+
+
+def test_every_dataset_has_a_reader_or_names_why_not():
+    for ds in DATASETS.values():
+        assert ds.reader or ds.repo or ds.unavailable
+    assert {n for n, d in DATASETS.items() if d.status == "format undocumented"} == {"cintil-upos", "c-oral-rom"}
+
+
+def _gated(monkeypatch, tmp_path, name, files, encoding="utf-8"):
+    ds = _ds(name)
+    for filename, text in files.items():
+        (tmp_path / filename).write_text(text, encoding=encoding)
+    monkeypatch.setenv(ds.env_var, str(tmp_path))
+    return datasets.load(ds)
+
+
+def test_cintil_definitions_reader(monkeypatch, tmp_path):
+    # Tags and attributes follow the sample in the CINTIL-Definitions format notes. The words are invented.
+    xml = ('<corpus><s id="s1"><tok base="o" class="word" ctag="DA" id="t1" msd="ms" sp="y">O</tok>'
+           '<markedTerm id="z1"><tok base="gato" class="word" ctag="CN" id="t2" msd="ms">gato</tok></markedTerm>'
+           '<tok class="punctuation" ctag="PNT" id="t3">.</tok></s>'
+           '<s id="s2"><tok base="ana" class="word" ctag="PNM" id="t4">Ana</tok></s></corpus>')
+    sentences = _gated(monkeypatch, tmp_path, "cintil-definitions", {"a.xml": xml, "a.dtd": "<!ELEMENT s ANY>"})
+    assert [s.sent_id for s in sentences] == ["a-s1", "a-s2"]
+    assert [(t[0], t[1]) for t in sentences[0].tokens] == [("O", "DET"), ("gato", "NOUN"), (".", "PUNCT")]
+    assert sentences[0].tags == ("DA", "CN", "PNT") and sentences[1].tokens[0][:2] == ("Ana", "PROPN")
+
+
+def test_cintil_corpus_reader(monkeypatch, tmp_path):
+    text = '<text id="1">\n<s>\nA\to\tDA#fs\t-\ncasa\tcasa\tCN#fs\t-\nem\tem\tLPREP1#-\t-\n</s>\n<s>\nRui\trui\tPNM#-\tPER\n</s>\n</text>\n'
+    sentences = _gated(monkeypatch, tmp_path, "cintil-corpus", {"written.xml": text})
+    assert [[t[:2] for t in s.tokens] for s in sentences] == [
+        [("A", "DET"), ("casa", "NOUN"), ("em", "ADP")], [("Rui", "PROPN")]]
+
+
+def test_cintil_upos_reader_reads_conllu(monkeypatch, tmp_path):
+    conllu = "# sent_id = u1\n1\tRui\tRui\tPROPN\t_\t_\t2\tnsubj\t_\t_\n2\tvai\tir\tVERB\t_\tMood=Ind\t0\troot\t_\t_\n\n"
+    sentences = _gated(monkeypatch, tmp_path, "cintil-upos", {"a.conllu": conllu})
+    assert sentences[0].tokens == [("Rui", "PROPN", {}), ("vai", "VERB", {"Mood": "Ind"})]
+
+
+def test_palavras_reader_for_cetempublico_and_cetenfolha(monkeypatch, tmp_path):
+    # Vertical text, one token per line: word, lemma, pos. Pos values are the AC/DC word classes. The words are invented.
+    vrt = ("<ext n=1 sec=nd sem=91a>\n<s>\nO\to\tDET_artd\nsol\tsol\tN\nbrilhou\tbrilhar\tV\n,\t,\tPU\n"
+           "do\tde+o\tPRP+DET\nRui\tRui\tPROP\n.\t.\tPU\n</s>\n<s>\nEla\tela\tPERS\n</s>\n</ext>\n")
+    for name in ("cetempublico", "cetenfolha"):
+        sentences = _gated(monkeypatch, tmp_path, name, {"a.vrt": vrt}, encoding="latin-1")
+        assert [t[:2] for t in sentences[0].tokens] == [
+            ("O", ["DET", "PRON"]), ("sol", "NOUN"), ("brilhou", ["VERB", "AUX"]), (",", "PUNCT"), ("do", None), ("Rui", "PROPN"), (".", "PUNCT")]
+        assert sentences[1].tokens[0][:2] == ("Ela", "PRON")
+
+
+def test_colonia_reader(monkeypatch, tmp_path):
+    # TreeTagger output: token, tag, lemma. Tags are the Table 3 tags of the Colonia paper. The words are invented.
+    text = "A\tDET\to\nmesa\tNOM\tmesa\nde\tPREP\tde\nmadeira\tNOM\tmadeira\n.\tSENT\t.\nOh\tI\toh\n!\tSENT\t!\n"
+    sentences = _gated(monkeypatch, tmp_path, "colonia", {"a.txt": text})
+    assert [[t[:2] for t in s.tokens] for s in sentences] == [
+        [("A", "DET"), ("mesa", "NOUN"), ("de", "ADP"), ("madeira", "NOUN"), (".", "PUNCT")], [("Oh", "INTJ"), ("!", "PUNCT")]]
+
+
+def test_cordial_sin_reader(monkeypatch):
+    # Columns: location, token, POS, lemma, phonetic form. Tags are printed in the CORDIAL-SIN POS manual. The words are invented.
+    text = ("XYZ\tA\tD-F\to\t\nXYZ\tcasas\tN-P\tcasa\t\nXYZ\tvinham\tVB-D-3P\tvir\t\nXYZ\tcom\tP+D\tcom+o\t\n"
+            "XYZ\t--\t--\t\t\nXYZ\t\t--\t\t\nXYZ\t.\t.\t.\t\nXYZ\tVá\tVB-I-2S\tir\t\nXYZ\t:\t.\t:\t\nXYZ\tbem\tADV\tbem\t\n\n"
+            "ABC\tSim\tINTJ\tsim\t\n")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("annotation_corpus.txt", text.encode("utf-8"))
+    monkeypatch.setattr(datasets, "_download", lambda ds, url: buf.getvalue())
+    sentences = datasets.read_cordial_sin(_ds("cordial-sin"))
+    assert [[t[0] for t in s.tokens] for s in sentences] == [
+        ["A", "casas", "vinham", "com", "--", "."], ["Vá", ":", "bem"], ["Sim"]]
+    assert [t[1] for t in sentences[0].tokens] == ["DET", "NOUN", "VERB", None, None, "PUNCT"]
+    assert sentences[1].tokens[0] == ("Vá", "VERB", {"VerbForm": "Fin", "Mood": "Imp", "Person": "2", "Number": "Sing"})
 
 
 def test_docs_page_matches_result_files():

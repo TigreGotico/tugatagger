@@ -8,7 +8,7 @@
  "variety_evidence": "The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.3.0a1",
+  "tugatagger": "0.5.0a1",
   "tugalex": "3.1.0a1",
   "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
@@ -90,6 +90,38 @@
       "tokens": 12909,
       "correct": 722,
       "accuracy": 5.59
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 2900,
+      "correct": 2145,
+      "accuracy": 73.97
+     },
+     "Tense": {
+      "tokens": 2827,
+      "correct": 2034,
+      "accuracy": 71.95
+     },
+     "VerbForm": {
+      "tokens": 4336,
+      "correct": 3343,
+      "accuracy": 77.1
+     },
+     "Person": {
+      "tokens": 2937,
+      "correct": 1900,
+      "accuracy": 64.69
+     },
+     "Number": {
+      "tokens": 3359,
+      "correct": 2487,
+      "accuracy": 74.04
+     },
+     "Gender": {
+      "tokens": 422,
+      "correct": 330,
+      "accuracy": 78.2
      }
     },
     "values": {

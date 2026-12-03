@@ -8,7 +8,7 @@
  "variety_evidence": "README: 'academic texts from the oil & gas domain in Brazilian Portuguese'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.3.0a1",
+  "tugatagger": "0.5.0a1",
   "tugalex": "3.1.0a1",
   "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
@@ -90,6 +90,38 @@
       "tokens": 15613,
       "correct": 1835,
       "accuracy": 11.75
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 1644,
+      "correct": 1200,
+      "accuracy": 72.99
+     },
+     "Tense": {
+      "tokens": 1569,
+      "correct": 1132,
+      "accuracy": 72.15
+     },
+     "VerbForm": {
+      "tokens": 3511,
+      "correct": 2788,
+      "accuracy": 79.41
+     },
+     "Person": {
+      "tokens": 1673,
+      "correct": 1205,
+      "accuracy": 72.03
+     },
+     "Number": {
+      "tokens": 2813,
+      "correct": 2293,
+      "accuracy": 81.51
+     },
+     "Gender": {
+      "tokens": 1140,
+      "correct": 1034,
+      "accuracy": 90.7
      }
     },
     "values": {

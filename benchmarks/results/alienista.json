@@ -8,7 +8,7 @@
  "variety_evidence": "Literary portion of Porttinari (O Alienista). The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.3.0a1",
+  "tugatagger": "0.5.0a1",
   "tugalex": "3.1.0a1",
   "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
@@ -90,6 +90,38 @@
       "tokens": 3942,
       "correct": 164,
       "accuracy": 4.16
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 996,
+      "correct": 767,
+      "accuracy": 77.01
+     },
+     "Tense": {
+      "tokens": 972,
+      "correct": 694,
+      "accuracy": 71.4
+     },
+     "VerbForm": {
+      "tokens": 1358,
+      "correct": 1076,
+      "accuracy": 79.23
+     },
+     "Person": {
+      "tokens": 997,
+      "correct": 498,
+      "accuracy": 49.95
+     },
+     "Number": {
+      "tokens": 1073,
+      "correct": 817,
+      "accuracy": 76.14
+     },
+     "Gender": {
+      "tokens": 76,
+      "correct": 58,
+      "accuracy": 76.32
      }
     },
     "values": {

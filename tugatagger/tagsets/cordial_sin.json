@@ -1,0 +1,108 @@
+{
+ "tagset": "cordial_sin",
+ "name": "CORDIAL-SIN POS tags to UD (Tycho Brahe based)",
+ "extends": "tycho",
+ "sources": {
+  "tags": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf (title page: 'based on the Tycho Brahe annotation system')",
+  "base": "tycho/pos2016.html and tycho/alltags.txt"
+ },
+ "split": "A tag is a base, then suffixes joined by '-'. A tag with '+' joins two words in one token. Tags NPRnn are clusters of proper nouns (cluster rule).",
+ "cluster": "^(NPR)\\d\\d$",
+ "punctuation": {
+  "tags": [
+   ".",
+   ","
+  ],
+  "source": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf, Punctuation: final punctuation '.' (also ? ! ; : and ellipsis) and intermediate ',' (a tag with no letter is not PUNCT by rule here, because '--' occurs and is undocumented)"
+ },
+ "rows": [
+  {
+   "tag": "QT",
+   "upos": "PUNCT",
+   "source": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf, Quotation marks: QT"
+  },
+  {
+   "tag": "DS",
+   "upos": "PUNCT",
+   "source": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf, Dash: DS"
+  },
+  {
+   "tag": "CONJS",
+   "upos": "SCONJ",
+   "source": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf, 'se' table: CONJS is a conditional subordinating conjunction"
+  },
+  {
+   "tag": "SE",
+   "upos": "PRON",
+   "source": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf, 'se' table: SE is the clitic"
+  },
+  {
+   "tag": "X",
+   "upos": "X",
+   "source": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf, Foreign and unknown words: X"
+  }
+ ],
+ "suffix_feats": {
+  "person": {
+   "1S": {
+    "Person": "1",
+    "Number": "Sing"
+   },
+   "2S": {
+    "Person": "2",
+    "Number": "Sing"
+   },
+   "3S": {
+    "Person": "3",
+    "Number": "Sing"
+   },
+   "1P": {
+    "Person": "1",
+    "Number": "Plur"
+   },
+   "2P": {
+    "Person": "2",
+    "Number": "Plur"
+   },
+   "3P": {
+    "Person": "3",
+    "Number": "Plur"
+   }
+  }
+ },
+ "gaps": [
+  {
+   "tag": "--",
+   "reason": "Occurs 2410 times in annotation_corpus.txt (often with an empty token) and is not in the manual"
+  },
+  {
+   "tag": "FP",
+   "reason": "Sentence emphasis marker: no UD class"
+  },
+  {
+   "tag": "OUTRO, COISO, MESMO, TAL, MAL, BEM, SENÃO",
+   "reason": "Special tags (manual, Special tags): the manual gives each word its own tag with no UD class"
+  },
+  {
+   "tag": "Q, WQ",
+   "reason": "Quantifier: no single UD class, as for Tycho Brahe"
+  },
+  {
+   "tag": "NUMnn, ADVnn, Pnn, Cnn, CONJSnn",
+   "reason": "Lexical clusters: every word of the cluster carries the tag of the head, so the UPOS of a single word cannot be read from it"
+  },
+  {
+   "tag": "every tag with +",
+   "reason": "One token holds two UD words, so no single UPOS fits"
+  },
+  {
+   "tag": "ADJ-R, ADJ-S, ADV-R, ADV-S",
+   "reason": "Comparative and superlative suffixes are not converted"
+  }
+ ],
+ "lossy": [
+  "UPOS and the FEATS that Tycho Brahe suffixes give, plus Person and Number from the -1S to -3P suffixes of verb tags.",
+  "The suffix NEG (ADV-NEG, CONJ-NEG, P-NEG) converts to no feature.",
+  "Person suffixes do not return in the conversion from UD, and SR, ET, HV and TR return as VB, as for Tycho Brahe."
+ ]
+}

@@ -22,7 +22,8 @@
   "pprincipe",
   "alienista",
   "floresta-bosque",
-  "tycho"
+  "tycho",
+  "cordial-sin"
  ],
  "full": {
   "bosque": [
@@ -60,6 +61,9 @@
   ],
   "tycho": [
    9.92
+  ],
+  "cordial-sin": [
+   32.7
   ]
  },
  "core": {
@@ -98,6 +102,9 @@
   ],
   "tycho": [
    9.92
+  ],
+  "cordial-sin": [
+   32.7
   ]
  },
  "alltags": {
@@ -136,6 +143,9 @@
   ],
   "tycho": [
    58.54
+  ],
+  "cordial-sin": [
+   68.29
   ]
  },
  "by_feature": {
@@ -257,6 +267,16 @@
     null,
     6.49,
     6.43
+   ]
+  },
+  "cordial-sin": {
+   "rules+extras": [
+    75.01,
+    53.47,
+    74.42,
+    58.8,
+    54.31,
+    3.97
    ]
   }
  }

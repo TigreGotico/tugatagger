@@ -20,6 +20,19 @@ DOCUMENTED = [
     ("tycho", "P", None, "ADP", {}),                                                         # de/P
     ("tycho", "NEG", None, "ADV", {}),                                                       # Não/NEG
     ("tycho", ",", None, "PUNCT", {}),
+    ("cordial_sin", "VB-P-3S", None, "VERB", {"VerbForm": "Fin", "Mood": "Ind", "Tense": "Pres", "Person": "3", "Number": "Sing"}),  # manual: Vai/VB-P-3S
+    ("cordial_sin", "VB-F-3P", None, "VERB", {"VerbForm": "Inf", "Person": "3", "Number": "Plur"}),  # manual: SR-F-3P is an inflected infinitive
+    ("cordial_sin", "CONJS", None, "SCONJ", {}),                                            # manual, 'se': Se/CONJS ele e vivo
+    ("cordial_sin", "NPR21", None, "PROPN", {}),                                            # manual: Senhor/NPR21 Enfermeiro/NPR22
+    ("cordial_sin", "DS", None, "PUNCT", {}),                                               # manual: -/DS
+    ("cordial_sin", ".", None, "PUNCT", {}),                                                # manual: ?/. and !/.
+    ("acdc_palavras", "PROP", None, "PROPN", {}),
+    ("acdc_palavras", "ADJ_n_NUMord", None, "ADJ", {}),                                      # AC/DC page: ADJ_n_NUMord
+    ("acdc_palavras", "KS", None, "SCONJ", {}),
+    ("acdc_palavras", "PU", ",", "PUNCT", {}),
+    ("colonia", "NOM", None, "NOUN", {}),                                                    # Table 3: NOM mesa
+    ("colonia", "PREP", None, "ADP", {}),                                                    # Table 3: PREP de
+    ("colonia", "SENT", None, "PUNCT", {}),
     ("macmorpho", "N", None, "NOUN", {}),
     ("macmorpho", "PREP|+", "em", "ADP", {}),   # NLTK sample: em_PREP|+
     ("macmorpho", "N|AP", "25", "NOUN", {}),
@@ -61,7 +74,7 @@ def test_open_classes_return_the_accepted_set():
     assert to_ud("tycho", "VB-AN-F-P") == (["VERB", "ADJ"], {"VerbForm": "Part", "Gender": "Fem", "Number": "Plur"})
 
 
-@pytest.mark.parametrize("tagset,tag", [("tycho", "Q"), ("tycho", "P+D-P"), ("tycho", "VB-D+CL"),
+@pytest.mark.parametrize("tagset,tag", [("tycho", "Q"), ("tycho", "P+D-P"), ("tycho", "VB-D+CL"), ("cordial_sin", "--"), ("cordial_sin", "P+D"), ("cordial_sin", "FP"), ("cordial_sin", "Q-NEG"), ("acdc_palavras", "PRP+DET"), ("acdc_palavras", "EC"), ("colonia", "PREP+DET"),
                                         ("macmorpho", "PDEN"), ("visl_floresta", "n-adj"), ("eagles", "Z")])
 def test_undocumented_tags_are_none(tagset, tag):
     assert to_ud(tagset, tag) is None or tag == "Z"

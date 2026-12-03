@@ -73,7 +73,8 @@ def feats_stats(stats, gold_upos, gold_feats, pred):
     upos, feats = pred if pred else (None, None)
     pred_feats = feats or {}
     stats["seen"] += feats is not None
-    if VERBAL_UPOS & set([gold_upos] if isinstance(gold_upos, str) else gold_upos):
+    gold_verb = bool(VERBAL_UPOS & set([gold_upos] if isinstance(gold_upos, str) else gold_upos))
+    if gold_verb:
         stats["verb"] += 1
         stats["verb_feats"] += bool(gold_feats)
     stats["all"] += 1
@@ -89,6 +90,9 @@ def feats_stats(stats, gold_upos, gold_feats, pred):
         if name in gold_feats:
             stats[f"n:{name}"] += 1
             stats[f"c:{name}"] += pred_feats.get(name) == gold_feats[name]
+            if gold_verb:
+                stats[f"vn:{name}"] += 1
+                stats[f"vc:{name}"] += pred_feats.get(name) == gold_feats[name]
             stats[f"g:{name}={gold_feats[name]}"] += 1
         if name in pred_feats:
             stats[f"p:{name}={pred_feats[name]}"] += 1
@@ -154,6 +158,7 @@ def feats_result(stats):
         "core": share(stats["core"], stats["core_tokens"]),
         "alltags": share(stats["alltags"], stats["all"]),
         "features": {f: share(stats[f"c:{f}"], stats[f"n:{f}"]) for f in FEATURES},
+        "verb_features": {f: share(stats[f"vc:{f}"], stats[f"vn:{f}"]) for f in FEATURES},
         "values": {v: {"gold": stats[f"g:{v}"], "predicted": stats[f"p:{v}"], "correct": stats[f"t:{v}"]}
                    for v in values}}
 
@@ -175,7 +180,8 @@ def versions():
 
 def write_unavailable(name):
     ds = DATASETS[name]
-    result = {"dataset": name, "status": "data not available", "reason": ds.unavailable,
+    result = {"dataset": name, "status": "data not available", "corpus_status": ds.status, "reason": ds.missing(),
+              "access": ds.access, "env_var": ds.env_var if ds.access else "", "format_gap": ds.gap,
               "license": ds.license, "variety": ds.variety, "variety_evidence": ds.variety_evidence}
     (RESULTS / f"{name}.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{name}: data not available")
@@ -186,13 +192,14 @@ def write(name, scores):
     result = {
         "dataset": name,
         "treebank": ds.treebank,
-        "release": UD_RELEASE if not ds.reader else "; ".join(u.rsplit("/", 1)[1] for u in ds.urls),
+        "release": UD_RELEASE if not ds.reader else "; ".join(u.rsplit("/", 1)[1] for u in ds.urls) or f"local copy from {ds.env_var}",
         "split": ds.split,
         "license": ds.license,
         "variety": ds.variety,
         "variety_evidence": ds.variety_evidence,
         "words": "syntactic words (multiword tokens split)" if not ds.reader else
-                 f"the words of the corpus, tags converted from {ds.tagset} by tugatagger.tagsets",
+                 f"the words of the corpus, tags converted from {ds.tagset} by tugatagger.tagsets" if ds.tagset else
+                 "the words of the corpus",
         "versions": versions(),
     }
     first = next(iter(scores.values()))
@@ -224,7 +231,7 @@ def main():
     parser.add_argument("--engine", nargs="*", default=list(ENGINES), choices=list(ENGINES))
     parser.add_argument("--worker")
     args = parser.parse_args()
-    available = [n for n in args.dataset if not DATASETS[n].unavailable]
+    available = [n for n in args.dataset if not DATASETS[n].missing()]
     if args.worker:
         return worker(args.worker, available)
     per_engine = {}
@@ -234,11 +241,11 @@ def main():
             capture_output=True, text=True, check=True)
         per_engine[engine] = json.loads(proc.stdout.splitlines()[-1])
     for name in args.dataset:
-        if DATASETS[name].unavailable:
+        if DATASETS[name].missing():
             write_unavailable(name)
         else:
             write(name, {engine: per_engine[engine][name] for engine in args.engine})
-    print(f"{len(available)} datasets x {len(args.engine)} engines scored, "
+    print(f"{len(args.dataset)} datasets in, {len(available)} scored x {len(args.engine)} engines, "
           f"{len(args.dataset) - len(available)} not available")
 
 
