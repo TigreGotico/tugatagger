@@ -118,9 +118,15 @@
    "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
   },
   {
-   "tag": "intj",
+   "tag": "in",
    "upos": "INTJ",
    "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "intj",
+   "upos": "INTJ",
+   "source": "observed in the Bosque 8.0 files (39 leaves)",
+   "note": "The saved symbol set names the class `in`. The Bosque 8.0 AD files write `intj` for the same class"
   },
   {
    "tag": "conj-s",

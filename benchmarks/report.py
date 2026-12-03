@@ -6,6 +6,7 @@ Every number on the page comes from the result files. `docs/img/plot_benchmarks.
 draws the figure from `figure_data`.
 """
 import json
+import re
 from pathlib import Path
 
 from benchmarks.datasets import DATASETS
@@ -44,6 +45,32 @@ def figure_data(results):
             "accuracy": {name: [acc[e] for e in engines] for name, _, _, acc in table}}
 
 
+def tag_classes(counts, top=8):
+    """Group the tags that join words (P+D-F, VB-D+CL) into one class, then list the largest classes."""
+    grouped = {}
+    for tag, n in counts.items():
+        key = "tags that join words (+ or !)" if re.search("[+!]", tag) else tag
+        grouped[key] = grouped.get(key, 0) + n
+    ranked = sorted(grouped.items(), key=lambda kv: (-kv[1], kv[0]))
+    return ", ".join(f"{tag} {n}" for tag, n in ranked[:top]) + (" and others" if len(ranked) > top else "")
+
+
+def exclusions(results):
+    lines = []
+    for r in scored(results):
+        if "excluded_by_tag" not in r:
+            continue
+        total = r["tokens"] + r["excluded_tokens"]
+        lenient = sum(r["open_class_by_tag"].values())
+        lines.append(
+            f"- {r['dataset']}: {r['excluded_tokens']} of {total} sampled tokens "
+            f"({100 * r['excluded_tokens'] / total:.1f}%) have no UPOS and are excluded: "
+            f"{tag_classes(r['excluded_by_tag'])}. {lenient} scored tokens "
+            f"({100 * lenient / r['tokens']:.1f}%) have a form-dependent tag, where any listed UPOS counts as correct: "
+            f"{tag_classes(r['open_class_by_tag'])}.")
+    return "\n".join(lines)
+
+
 def render(results):
     engines = list(scored(results)[0]["engines"])
     head = "| Dataset | Variety | Tokens | " + " | ".join(engines) + " |"
@@ -64,6 +91,7 @@ def render(results):
     alt = ", ".join(f"{n} {max(a):.1f}%" for n, a in figure_data(results)["accuracy"].items())
     return PAGE_TEMPLATE.format(
         table="\n".join(lines), sources="\n".join(sources), missing="\n".join(missing), alt=alt,
+        exclusions=exclusions(results),
         tugatagger=first["versions"]["tugatagger"])
 
 
@@ -95,6 +123,10 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache.
 - Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page.
 - Tagger version: tugatagger {tugatagger}.
+
+## Excluded and lenient tokens
+
+{exclusions}
 
 ## Sources
 

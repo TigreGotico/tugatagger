@@ -45,6 +45,12 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page.
 - Tagger version: tugatagger 0.2.0a1.
 
+## Excluded and lenient tokens
+
+- floresta-bosque: 9406 of 215914 sampled tokens (4.4%) have no UPOS and are excluded: multiword 8581, n-adj 632, ec 179, pp 8, prp- 3, np 1, vp 1, x 1. 31450 scored tokens (15.2%) have a form-dependent tag, where any listed UPOS counts as correct: v-fin 15877, v-inf 5067, pron-det 4913, v-pcp 4730, v-ger 863.
+- macmorpho: 680 of 122337 sampled tokens (0.6%) have no UPOS and are excluded: PDEN 680. 14594 scored tokens (12.0%) have a form-dependent tag, where any listed UPOS counts as correct: V 9747, PCP 2299, PROADJ 2078, tags that join words (+ or !) 230, PRO-KS 204, ADV-KS 36.
+- tycho: 15803 of 109444 sampled tokens (14.4%) have no UPOS and are excluded: tags that join words (+ or !) 5982, PONFP 5335, CONJS 970, SE 920, Q 746, Q-P 382, Q-F-P 221, FP 210 and others. 5121 scored tokens (5.5%) have a form-dependent tag, where any listed UPOS counts as correct: SR-P 1043, VB-AN 703, SR-D 438, VB-AN-F 367, TR-P 322, VB-AN-P 308, ET-P 238, HV-P 237 and others.
+
 ## Sources
 
 | Dataset | Source | Release | Split | License | Evidence for the variety |

@@ -33,6 +33,8 @@ DOCUMENTED = [
     ("visl_floresta", "prop", None, "PROPN", {}),
     ("visl_floresta", "conj-s", None, "SCONJ", {}),
     ("visl_floresta", "conj-c", None, "CCONJ", {}),
+    ("visl_floresta", "intj", None, "INTJ", {}),           # tag written in the Bosque 8.0 files
+    ("visl_floresta", "in", None, "INTJ", {}),             # oi! in (symbol set, word classes)
     ("eagles", "NCMS000", None, "NOUN", {"Gender": "Masc", "Number": "Sing"}),
     ("eagles", "VMIP3S0", None, "VERB", {"VerbForm": "Fin", "Mood": "Ind", "Tense": "Pres", "Person": "3", "Number": "Sing"}),
     ("eagles", "SP", None, "ADP", {}),

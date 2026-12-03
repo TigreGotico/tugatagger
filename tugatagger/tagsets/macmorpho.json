@@ -31,12 +31,14 @@
   {
    "tag": "ART",
    "upos": "DET",
-   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+   "source": "judgement",
+   "note": "Table 1 says only \"Article\". UD uses DET for articles"
   },
   {
    "tag": "CUR",
    "upos": "SYM",
-   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+   "source": "judgement",
+   "note": "Table 1 says only \"Currency\". Currency signs are SYM in UD"
   },
   {
    "tag": "IN",

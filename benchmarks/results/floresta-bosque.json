@@ -16,6 +16,23 @@
  "sentences": 9367,
  "tokens": 206508,
  "excluded_tokens": 9406,
+ "excluded_by_tag": {
+  "multiword": 8581,
+  "n-adj": 632,
+  "ec": 179,
+  "pp": 8,
+  "prp-": 3,
+  "np": 1,
+  "vp": 1,
+  "x": 1
+ },
+ "open_class_by_tag": {
+  "v-fin": 15877,
+  "v-inf": 5067,
+  "pron-det": 4913,
+  "v-pcp": 4730,
+  "v-ger": 863
+ },
  "engines": {
   "dummy": {
    "accuracy": 76.2,

@@ -12,6 +12,7 @@ import importlib.metadata
 import json
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 from benchmarks.datasets import DATASETS, UD_RELEASE, load
@@ -56,9 +57,10 @@ def accepts(gold_upos, tag):
 
 
 def score(tagger, sentences, variety_of):
-    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded]}.
+    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded, excluded by tag, open by tag]}.
 
     A gold token with no UPOS (a tag the tagset documentation does not cover) is excluded.
+    "open by tag" counts the scored tokens whose gold UPOS is a list of accepted values.
     """
     totals = {}
     for sent in sentences:
@@ -66,8 +68,13 @@ def score(tagger, sentences, variety_of):
         tags = align(forms, tagger.tag(" ".join(forms)))
         keys = ["all"] + ([variety_of(sent.sent_id)] if variety_of else [])
         scored = [(tag, gold[1]) for tag, gold in zip(tags, sent.tokens) if gold[1] is not None]
+        native = sent.tags or ("",) * len(forms)
+        excluded = Counter(n for n, gold in zip(native, sent.tokens) if gold[1] is None)
+        lenient = Counter(n for n, gold in zip(native, sent.tokens) if isinstance(gold[1], list))
         for key in keys:
-            row = totals.setdefault(key, [0, 0, 0, 0, 0])
+            row = totals.setdefault(key, [0, 0, 0, 0, 0, Counter(), Counter()])
+            row[5].update(excluded)
+            row[6].update(lenient)
             row[0] += 1
             row[1] += len(scored)
             row[2] += sum(accepts(gold, tag) for tag, gold in scored)
@@ -124,6 +131,8 @@ def write(name, scores):
     result["sentences"], result["tokens"] = first["all"][:2]
     if ds.reader:
         result["excluded_tokens"] = first["all"][4]
+        result["excluded_by_tag"] = dict(sorted(first["all"][5].items(), key=lambda kv: (-kv[1], kv[0])))
+        result["open_class_by_tag"] = dict(sorted(first["all"][6].items(), key=lambda kv: (-kv[1], kv[0])))
     result["engines"] = {
         engine: {"accuracy": round(100 * s["all"][2] / s["all"][1], 2),
                  "unaligned_tokens": s["all"][3]}

@@ -16,6 +16,17 @@
  "sentences": 5335,
  "tokens": 121657,
  "excluded_tokens": 680,
+ "excluded_by_tag": {
+  "PDEN": 680
+ },
+ "open_class_by_tag": {
+  "V": 9747,
+  "PCP": 2299,
+  "PROADJ": 2078,
+  "V|+": 230,
+  "PRO-KS": 204,
+  "ADV-KS": 36
+ },
  "engines": {
   "dummy": {
    "accuracy": 75.41,

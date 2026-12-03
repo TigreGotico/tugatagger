@@ -26,6 +26,7 @@ Token = Tuple[str, Union[str, List[str], None], Dict[str, str]]
 class Sentence:
     sent_id: str
     tokens: List[Token]
+    tags: Tuple[str, ...] = ()  # native tag of each token, for corpora with a tagset
 
 
 @dataclass(frozen=True)
@@ -121,15 +122,15 @@ def _download(ds: Dataset, url: str) -> bytes:
     return path.read_bytes()
 
 
-def _convert(ds: Dataset, pairs: List[Tuple[str, str]]) -> List[Token]:
-    """Tokens of one sentence from (form, native tag) pairs, through the tagset converter."""
+def _sentence(ds: Dataset, sent_id: str, pairs: List[Tuple[str, str]]) -> Sentence:
+    """A sentence from (form, native tag) pairs, through the tagset converter."""
     from tugatagger.tagsets import to_ud
 
     tokens = []
     for form, tag in pairs:
         ud = to_ud(ds.tagset, tag, form)
         tokens.append((form, ud[0] if ud else None, ud[1] if ud else {}))
-    return tokens
+    return Sentence(sent_id, tokens, tuple(tag for _, tag in pairs))
 
 
 def read_macmorpho(ds: Dataset) -> List[Sentence]:
@@ -141,7 +142,7 @@ def read_macmorpho(ds: Dataset) -> List[Sentence]:
                 form, tag = line.rsplit("_", 1)
                 pairs.append((form, tag))
                 if form in (".", "?", "!") and tag == form:
-                    sentences.append(Sentence(f"{name[-12:-4]}-{len(sentences)}", _convert(ds, pairs)))
+                    sentences.append(_sentence(ds, f"{name[-12:-4]}-{len(sentences)}", pairs))
                     pairs = []
     return sentences
 
@@ -158,7 +159,7 @@ def read_tycho(ds: Dataset) -> List[Sentence]:
                         continue
                     pairs.append((form.replace("@", ""), tag))
                     if tag == "PONFP":
-                        sentences.append(Sentence(f"{name[:5]}-{len(sentences)}", _convert(ds, pairs)))
+                        sentences.append(_sentence(ds, f"{name[:5]}-{len(sentences)}", pairs))
                         pairs = []
     return sentences
 
@@ -184,7 +185,7 @@ def read_floresta_ad(ds: Dataset) -> List[Sentence]:
             elif line.startswith("=") and "\t" not in line and not re.search(r"\w", line):
                 pairs.append((line.lstrip("="), line.lstrip("=")))
             elif line == "</s>" and pairs:
-                sentences.append(Sentence(sent_id, _convert(ds, pairs)))
+                sentences.append(_sentence(ds, sent_id, pairs))
                 pairs = []
     return sentences
 
