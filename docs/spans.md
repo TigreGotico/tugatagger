@@ -6,18 +6,32 @@
 from tugatagger import TugaTagger
 
 tagger = TugaTagger(engine="rules")
-for span in tagger.analyze("Eu como pão e ele dá-lo."):
+for span in tagger.analyze("Eu falo muito e ele dá-lo."):
     print(span)
 ```
 
+Output with the `lexicon` and `tugamorph` extras installed:
+
 ```
 Span(text='Eu', start=0, end=2, upos='PRON', lemma=None, features={}, source='closed')
-Span(text='como', start=3, end=7, upos='VERB', lemma=None, features={'rule': 'subject_pronoun_verb'}, source='context')
-Span(text='pão', start=8, end=11, upos='NOUN', lemma=None, features={}, source='default')
-Span(text='e', start=12, end=13, upos='CCONJ', lemma=None, features={}, source='closed')
-Span(text='ele', start=14, end=17, upos='PRON', lemma=None, features={}, source='closed')
-Span(text='dá-lo', start=18, end=23, upos='VERB', lemma=None, features={'clitics': ['lo']}, source='morph')
-Span(text='.', start=23, end=24, upos='PUNCT', lemma=None, features={}, source='closed')
+Span(text='falo', start=3, end=7, upos='VERB', lemma=None, features={'rule': 'subject_pronoun_verb'}, source='context')
+Span(text='muito', start=8, end=13, upos='ADV', lemma=None, features={}, source='closed')
+Span(text='e', start=14, end=15, upos='CCONJ', lemma=None, features={}, source='closed')
+Span(text='ele', start=16, end=19, upos='PRON', lemma=None, features={}, source='closed')
+Span(text='dá-lo', start=20, end=25, upos='VERB', lemma=None, features={'clitics': ['lo']}, source='morph')
+Span(text='.', start=25, end=26, upos='PUNCT', lemma=None, features={}, source='closed')
+```
+
+Without the extras, `falo` is a `NOUN` from the default, and `dá-lo` is a `VERB` from the ending table (`source='suffix'`, no `lemma`):
+
+```
+Span(text='Eu', start=0, end=2, upos='PRON', lemma=None, features={}, source='closed')
+Span(text='falo', start=3, end=7, upos='NOUN', lemma=None, features={}, source='default')
+Span(text='muito', start=8, end=13, upos='ADV', lemma=None, features={}, source='closed')
+Span(text='e', start=14, end=15, upos='CCONJ', lemma=None, features={}, source='closed')
+Span(text='ele', start=16, end=19, upos='PRON', lemma=None, features={}, source='closed')
+Span(text='dá-lo', start=20, end=25, upos='VERB', lemma=None, features={'clitics': ['lo']}, source='suffix')
+Span(text='.', start=25, end=26, upos='PUNCT', lemma=None, features={}, source='closed')
 ```
 
 ## The `Span` fields
@@ -35,12 +49,16 @@ Span(text='.', start=23, end=24, upos='PUNCT', lemma=None, features={}, source='
 
 `features` can hold `tense_mood`, `person` and `number` (from tugamorph), `clitics` (a list of the pronoun forms in a hyphenated verb) and `rule` (the name of the context rule that set the tag).
 
+## Tag convention
+
+The tags follow the UD Portuguese PUD treebank (`pt_pud`), the test set of the accuracy figures below. In that treebank possessives (`meu`, `nosso`) are `PRON` and modal verbs (`pode`, `deve`) are `AUX`. The Bosque treebank tags possessives `DET` and modals `VERB`, so scores on Bosque differ for these words.
+
 ## Tokens
 
 - A token is a number (`3,50`), a word, or one other character. Punctuation is always a separate span. Whitespace never appears in a span.
 - A hyphen or an apostrophe between letters keeps the parts in one token: `guarda-chuva`, `d'Ouro`.
-- A verb with a clitic pronoun is one `VERB` span with the pronoun in `features["clitics"]`: `dá-lo`, `deu-me`, `fá-lo-ia`. UD splits these into separate words. A span follows the written word, so the offsets stay a plain slice of the input. A clitic with a leading hyphen after a space (`dá -lo`) is its own `PRON` span.
-- A contraction of a preposition with an article, pronoun or demonstrative (`do`, `na`, `pelo`, `ao`, `à`, `dele`, `nisso`) is one `ADP` span. UD splits these into `ADP` and `DET` (or `PRON`). A span covers the written word, so it gets the tag of the first part.
+- A verb with a clitic pronoun is one `VERB` span with the pronoun in `features["clitics"]`: `dá-lo`, `deu-me`, `fá-lo-ia`. The treebank convention splits these into separate words. A span follows the written word, so the offsets stay a plain slice of the input. A clitic with a leading hyphen after a space (`dá -lo`) is its own `PRON` span.
+- A contraction of a preposition with an article, pronoun or demonstrative (`do`, `na`, `pelo`, `ao`, `à`, `dele`, `nisso`) is one `ADP` span. The treebank convention splits these into `ADP` and `DET` (or `PRON`). A span covers the written word, so it gets the tag of the first part.
 
 ## Evidence order
 
@@ -57,11 +75,11 @@ Context rules then revise a tag from the tags next to it. Each rule has a name, 
 
 | Rule | Effect |
 | :--- | :--- |
-| `subject_pronoun_verb` | After `eu`, `tu`, `ele`, `nós` and the like (adverbs and clitic pronouns may stand between), a word that can be a verb is `VERB`: `Eu como pão`, `Eu jogo à bola`. Not applied when the next word is already a verb: `Eu como disse`. |
-| `determiner_noun` | After a determiner or a preposition, a word that can be a noun is `NOUN`: `o pelo do gato`. |
-| `noun_after_determiner` | A verb reading from tugamorph right after a determiner is `NOUN`: `o poder`. |
-| `a_before_infinitive` | `a` before an infinitive is `ADP`. |
-| `relative_que` | `que` after a noun or a preposition is `PRON`. |
+| `subject_pronoun_verb` | After `eu`, `tu`, `ele`, `você`, `nós` and the like (adverbs and clitic pronouns may stand between), a word that can be a verb is `VERB`: `Eu falo`, `Ele fala`, `Você fala`, `Eu jogo à bola`. A word is a verb candidate when tugalex lists a verb reading, or when tugamorph reads a present-tense stem of it as a verb (needs tugamorph). `como` is never changed, because the treebank tags it `SCONJ` or `ADP` after a pronoun. Not applied when the next word is already a verb. |
+| `determiner_noun` | After a determiner or a preposition, a word that can be a noun is `NOUN`: `o pelo do gato` (needs tugalex; without it `pelo` stays `ADP`). |
+| `noun_after_determiner` | A verb reading from tugamorph right after a determiner is `NOUN`: `o poder`, `A mulher`. The verb features and the lemma are dropped. Inside a sentence, an infinitive after `a` is left to `a_before_infinitive`. Needs tugamorph. |
+| `a_before_infinitive` | `a` before an infinitive is `ADP`: `começou a chorar`. Needs tugamorph. |
+| `relative_que` | `que` after a noun or a preposition is `PRON`. On pt_pud it is right 102 times in 212 without extras and beats leaving `que` as `SCONJ` (84 times right) in both setups. |
 
 ## The engine in `tag()`
 
@@ -75,8 +93,8 @@ Context rules then revise a tag from the tags next to it. Each rule has a name, 
 
 | Setup | UPOS |
 | :--- | :--- |
-| `rules`, tugalex and tugamorph installed | 0.8138 |
-| `rules`, neither installed | 0.7956 |
+| `rules`, tugalex and tugamorph installed | 0.8167 |
+| `rules`, neither installed | 0.7960 |
 
 tugalex has few homographs, so it adds little. tugamorph adds most of the gain. For comparison, `dummy` scores 0.7266, `lexicon` 0.6954 and `brill` 0.855 on their own aligned sets.
 

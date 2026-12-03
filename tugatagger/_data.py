@@ -113,12 +113,12 @@ _ENCLITICS = frozenset(
     "me te se o a os as lo la los las lhe lhes nos vos no na nas lho lha lhos lhas".split()
 )
 
-# Closed-class words that can also be a verb form: "como", "para", "pelo".
-_CLOSED_VERB_ALT = frozenset({"como", "para"})
+# Closed-class words that can also be a verb form: "para".
+_CLOSED_VERB_ALT = frozenset({"para"})
 
 # Closed-class words that only the "rules" engine knows: forms of ser and estar
 # (copula, AUX in UD), modals, numerals, possessives, quantifiers and common
-# adverbs and prepositions. Tags follow the UD Portuguese guidelines.
+# adverbs and prepositions. Tags follow the UD Portuguese PUD treebank.
 _RULES_EXTRA = {
     **dict.fromkeys(
         "sou és somos era éramos eram fui foste fomos foram fosse fossem seja sejam "
@@ -134,6 +134,7 @@ _RULES_EXTRA = {
     **dict.fromkeys(
         "meu minha meus minhas teu tua teus tuas seu sua seus suas "
         "nosso nossa nossos nossas".split(), "PRON"),
+    **dict.fromkeys("você vocês".split(), "PRON"),
     **dict.fromkeys(
         "algum alguma alguns algumas nenhum nenhuma nenhuns nenhumas cada qualquer "
         "todo toda todos todas vários várias outro outra outros outras muitos muitas poucos "

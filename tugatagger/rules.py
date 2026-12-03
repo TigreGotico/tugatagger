@@ -17,6 +17,8 @@ _RULES_CLOSED = {**_CLOSED, **_RULES_EXTRA}
 _SENTENCE_END = frozenset(".!?")
 # tugamorph reads a plural noun as a 2nd person present verb ("pessoas").
 _AMBIGUOUS_TENSES = frozenset({"pres_ind", "subj_pres"})
+_VERBAL_KEYS = frozenset({"tense_mood", "person", "number", "clitics"})
+_PRESENT_ENDINGS = ("amos", "emos", "imos", "ais", "eis", "as", "es", "am", "em", "is", "o", "a", "e")
 _CLITIC_PRONOUNS = frozenset({"me", "te", "se", "lhe", "lhes", "nos", "vos"})
 
 
@@ -108,10 +110,23 @@ def _read(word: str, initial: bool, lexicon) -> Span:
     return span
 
 
-def _alternatives(lower: str, lexicon) -> FrozenSet[str]:
+def _finite_verb_form(lower: str) -> bool:
+    """True when a present-tense ending leaves a stem whose infinitive tugamorph reads as a verb."""
+    for ending in _PRESENT_ENDINGS:
+        stem = lower[:-len(ending)] if ending else lower
+        if lower.endswith(ending) and len(stem) > 1:
+            for infinitive in ("ar", "er", "ir"):
+                if _data._get_morph().analyze(stem + infinitive).verbal is not None:
+                    return True
+    return False
+
+
+def _alternatives(lower: str, lexicon, span: Span) -> FrozenSet[str]:
     """Other UPOS values the word can take."""
     alts = set(lexicon.homographs.get(lower, ())) if lexicon is not None else set()
     if lower in _CLOSED_VERB_ALT:
+        alts.add("VERB")
+    elif span.source == "default" and _data.HAS_TUGAMORPH and _finite_verb_form(lower):
         alts.add("VERB")
     return frozenset(alts)
 
@@ -140,11 +155,19 @@ def _determiner_noun(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> O
 
 
 def _noun_after_determiner(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
-    """A verb reading from morphology after a determiner is a noun: "o poder", "a mulher"."""
-    if spans[i].source == "morph" and spans[i].upos == "VERB" and i > 0 \
-            and spans[i - 1].upos == "DET":
-        return "NOUN"
-    return None
+    """A verb reading from morphology after a determiner is a noun: "o poder", "a mulher".
+
+    Inside a sentence "a" before an infinitive is a preposition ("começou a chorar"),
+    so that reading is left to `a_before_infinitive`.
+    """
+    span = spans[i]
+    if span.source != "morph" or span.upos != "VERB" or i == 0 or spans[i - 1].upos != "DET":
+        return None
+    sentence_start = i == 1 or spans[i - 2].text in _SENTENCE_END
+    if spans[i - 1].text.lower() == "a" and span.features.get("tense_mood") == "infinitive" \
+            and not sentence_start:
+        return None
+    return "NOUN"
 
 
 def _a_before_infinitive(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
@@ -178,11 +201,16 @@ def analyze_text(text: str, lexicon=None) -> List[Span]:
         initial = not spans or spans[-1].text in _SENTENCE_END
         read = _read(m.group(), initial, lexicon)
         spans.append(replace(read, start=m.start(), end=m.end()))
-    alts = [_alternatives(s.text.lower(), lexicon) for s in spans]
+    alts = [_alternatives(s.text.lower(), lexicon, s) for s in spans]
     for name, rule in CONTEXT_RULES:
         for i in range(len(spans)):
             upos = rule(spans, alts, i)
             if upos is not None:
-                spans[i] = replace(spans[i], upos=upos, source="context",
-                                   features={**spans[i].features, "rule": name})
+                old = spans[i]
+                if upos == "NOUN":
+                    features, lemma = {k: v for k, v in old.features.items() if k not in _VERBAL_KEYS}, None
+                else:
+                    features, lemma = old.features, old.lemma
+                spans[i] = replace(old, upos=upos, source="context", lemma=lemma,
+                                   features={**features, "rule": name})
     return spans

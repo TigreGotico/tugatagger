@@ -47,8 +47,8 @@ for word, pos in tags:
 `analyze()` returns one `Span` per token. Each span has its character offsets, UPOS, lemma, features and the evidence that set the tag. See [docs/spans.md](docs/spans.md).
 
 ```python
-span = TugaTagger(engine="rules").analyze("Eu como pão")[1]
-print(span.text, span.upos, span.source, span.start, span.end)  # como VERB context 3 7
+span = TugaTagger(engine="rules").analyze("Eu falo")[1]
+print(span.text, span.upos, span.source, span.start, span.end)  # falo VERB context 3 7  (needs tugamorph)
 ```
 
 ### Choosing a specific engine
