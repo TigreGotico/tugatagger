@@ -25,4 +25,4 @@ def draw(fig, theme, data):
 
 
 if __name__ == "__main__":
-    save(FIGURE, draw, figure_data(read_results()), height=9.0)
+    save(FIGURE, draw, figure_data(read_results()), height=11.0)

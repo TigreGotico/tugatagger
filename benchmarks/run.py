@@ -12,6 +12,7 @@ import importlib.metadata
 import json
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 
 from benchmarks.datasets import DATASETS, UD_RELEASE, load
@@ -51,19 +52,34 @@ def align(gold_forms, predicted):
     return out
 
 
+def accepts(gold_upos, tag):
+    return tag == gold_upos or (isinstance(gold_upos, list) and tag in gold_upos)
+
+
 def score(tagger, sentences, variety_of):
-    """Return {variety or "all": [sentences, tokens, correct, unaligned]}."""
+    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded, excluded by tag, open by tag]}.
+
+    A gold token with no UPOS (a tag the tagset documentation does not cover) is excluded.
+    "open by tag" counts the scored tokens whose gold UPOS is a list of accepted values.
+    """
     totals = {}
     for sent in sentences:
         forms = [t[0] for t in sent.tokens]
         tags = align(forms, tagger.tag(" ".join(forms)))
         keys = ["all"] + ([variety_of(sent.sent_id)] if variety_of else [])
+        scored = [(tag, gold[1]) for tag, gold in zip(tags, sent.tokens) if gold[1] is not None]
+        native = sent.tags or ("",) * len(forms)
+        excluded = Counter(n for n, gold in zip(native, sent.tokens) if gold[1] is None)
+        lenient = Counter(n for n, gold in zip(native, sent.tokens) if isinstance(gold[1], list))
         for key in keys:
-            row = totals.setdefault(key, [0, 0, 0, 0])
+            row = totals.setdefault(key, [0, 0, 0, 0, 0, Counter(), Counter()])
+            row[5].update(excluded)
+            row[6].update(lenient)
             row[0] += 1
-            row[1] += len(forms)
-            row[2] += sum(tag == gold[1] for tag, gold in zip(tags, sent.tokens))
-            row[3] += tags.count(None)
+            row[1] += len(scored)
+            row[2] += sum(accepts(gold, tag) for tag, gold in scored)
+            row[3] += sum(tag is None for tag, _ in scored)
+            row[4] += len(forms) - len(scored)
     return totals
 
 
@@ -89,21 +105,34 @@ def versions():
     return out
 
 
+def write_unavailable(name):
+    ds = DATASETS[name]
+    result = {"dataset": name, "status": "data not available", "reason": ds.unavailable,
+              "license": ds.license, "variety": ds.variety, "variety_evidence": ds.variety_evidence}
+    (RESULTS / f"{name}.json").write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{name}: data not available")
+
+
 def write(name, scores):
     ds = DATASETS[name]
     result = {
         "dataset": name,
         "treebank": ds.treebank,
-        "release": UD_RELEASE,
+        "release": UD_RELEASE if not ds.reader else "; ".join(u.rsplit("/", 1)[1] for u in ds.urls),
         "split": ds.split,
         "license": ds.license,
         "variety": ds.variety,
         "variety_evidence": ds.variety_evidence,
-        "words": "syntactic words (multiword tokens split)",
+        "words": "syntactic words (multiword tokens split)" if not ds.reader else
+                 f"the words of the corpus, tags converted from {ds.tagset} by tugatagger.tagsets",
         "versions": versions(),
     }
     first = next(iter(scores.values()))
     result["sentences"], result["tokens"] = first["all"][:2]
+    if ds.reader:
+        result["excluded_tokens"] = first["all"][4]
+        result["excluded_by_tag"] = dict(sorted(first["all"][5].items(), key=lambda kv: (-kv[1], kv[0])))
+        result["open_class_by_tag"] = dict(sorted(first["all"][6].items(), key=lambda kv: (-kv[1], kv[0])))
     result["engines"] = {
         engine: {"accuracy": round(100 * s["all"][2] / s["all"][1], 2),
                  "unaligned_tokens": s["all"][3]}
@@ -125,17 +154,22 @@ def main():
     parser.add_argument("--engine", nargs="*", default=list(ENGINES), choices=list(ENGINES))
     parser.add_argument("--worker")
     args = parser.parse_args()
+    available = [n for n in args.dataset if not DATASETS[n].unavailable]
     if args.worker:
-        return worker(args.worker, args.dataset)
+        return worker(args.worker, available)
     per_engine = {}
     for engine in args.engine:
         proc = subprocess.run(
-            [sys.executable, "-m", "benchmarks.run", "--worker", engine, "--dataset", *args.dataset],
+            [sys.executable, "-m", "benchmarks.run", "--worker", engine, "--dataset", *available],
             capture_output=True, text=True, check=True)
         per_engine[engine] = json.loads(proc.stdout.splitlines()[-1])
     for name in args.dataset:
-        write(name, {engine: per_engine[engine][name] for engine in args.engine})
-    print(f"{len(args.dataset)} datasets x {len(args.engine)} engines written")
+        if DATASETS[name].unavailable:
+            write_unavailable(name)
+        else:
+            write(name, {engine: per_engine[engine][name] for engine in args.engine})
+    print(f"{len(available)} datasets x {len(args.engine)} engines scored, "
+          f"{len(args.dataset) - len(available)} not available")
 
 
 if __name__ == "__main__":

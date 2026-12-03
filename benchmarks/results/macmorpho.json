@@ -1,0 +1,56 @@
+{
+ "dataset": "macmorpho",
+ "treebank": "macmorpho",
+ "release": "mac_morpho.zip",
+ "split": "every 10th sentence of the NLTK files (no split in the package)",
+ "license": "Distributed with permission of NILC through the NLTK package. Commercial terms unverified",
+ "variety": "pt-BR",
+ "variety_evidence": "NLTK package and Hugging Face card: Brazilian Portuguese newspaper texts (Folha de S. Paulo, 1994)",
+ "words": "the words of the corpus, tags converted from macmorpho by tugatagger.tagsets",
+ "versions": {
+  "tugatagger": "0.2.0a1",
+  "tugalex": "3.1.0a1",
+  "tugamorph": "0.0.7a1",
+  "brill-postagger": "0.1.3a6"
+ },
+ "sentences": 5335,
+ "tokens": 121657,
+ "excluded_tokens": 680,
+ "excluded_by_tag": {
+  "PDEN": 680
+ },
+ "open_class_by_tag": {
+  "V": 9747,
+  "PCP": 2299,
+  "PROADJ": 2078,
+  "V|+": 230,
+  "PRO-KS": 204,
+  "ADV-KS": 36
+ },
+ "engines": {
+  "dummy": {
+   "accuracy": 75.41,
+   "unaligned_tokens": 0
+  },
+  "dummy+tugamorph": {
+   "accuracy": 73.99,
+   "unaligned_tokens": 0
+  },
+  "lexicon": {
+   "accuracy": 69.65,
+   "unaligned_tokens": 374
+  },
+  "brill": {
+   "accuracy": 65.34,
+   "unaligned_tokens": 30442
+  },
+  "rules": {
+   "accuracy": 79.67,
+   "unaligned_tokens": 1109
+  },
+  "rules+extras": {
+   "accuracy": 82.21,
+   "unaligned_tokens": 1109
+  }
+ }
+}

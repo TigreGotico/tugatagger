@@ -32,6 +32,9 @@ Homepage = "https://github.com/TigreGotico/tugatagger"
 [tool.setuptools.dynamic]
 version = { attr = "tugatagger.version.VERSION_STR" }
 
+[tool.setuptools.package-data]
+"tugatagger.tagsets" = ["*.json"]
+
 [tool.setuptools.packages.find]
 include = ["tugatagger*"]
 

@@ -19,7 +19,12 @@
   "dantestocks",
   "portjur",
   "pprincipe",
-  "alienista"
+  "alienista",
+  "floresta-bosque",
+  "floresta-bosque pt-BR",
+  "floresta-bosque pt-PT",
+  "macmorpho",
+  "tycho"
  ],
  "accuracy": {
   "bosque": [
@@ -117,6 +122,46 @@
    81.19,
    77.14,
    81.03
+  ],
+  "floresta-bosque": [
+   76.2,
+   76.75,
+   75.35,
+   92.83,
+   80.67,
+   84.61
+  ],
+  "floresta-bosque pt-BR": [
+   77.06,
+   77.41,
+   76.05,
+   94.1,
+   81.53,
+   85.34
+  ],
+  "floresta-bosque pt-PT": [
+   75.68,
+   76.36,
+   74.93,
+   92.07,
+   80.16,
+   84.18
+  ],
+  "macmorpho": [
+   75.41,
+   73.99,
+   69.65,
+   65.34,
+   79.67,
+   82.21
+  ],
+  "tycho": [
+   69.45,
+   71.0,
+   67.86,
+   79.77,
+   73.08,
+   77.11
   ]
  }
 }

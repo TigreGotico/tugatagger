@@ -1,0 +1,8 @@
+{
+ "dataset": "cintil-corpus",
+ "status": "data not available",
+ "reason": "Click-through licence page on PORTULAN CLARIN",
+ "license": "ELRA end-user licence, academic non-commercial use",
+ "variety": "pt-PT",
+ "variety_evidence": "PORTULAN CLARIN page: geographic coverage Portugal"
+}
