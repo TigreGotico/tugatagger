@@ -94,16 +94,19 @@ def test_subject_pronoun_makes_a_homograph_a_verb():
 
 
 def test_homograph_after_pronoun_and_adverb_is_a_verb():
+    pytest.importorskip("tugalex")
     assert upos("Eu jogo à bola") == [("Eu", "PRON"), ("jogo", "VERB"), ("à", "ADP"), ("bola", "NOUN")]
     assert upos("Eu não jogo")[2] == ("jogo", "VERB")
 
 
 def test_homograph_after_a_determiner_is_a_noun():
+    pytest.importorskip("tugalex")
     assert upos("o jogo acabou")[:2] == [("o", "DET"), ("jogo", "NOUN")]
     assert upos("o pelo do gato")[1] == ("pelo", "NOUN")
 
 
 def test_como_before_a_verb_stays_a_conjunction():
+    pytest.importorskip("tugamorph")
     assert upos("Eu como disse")[1] == ("como", "SCONJ")
 
 
@@ -113,6 +116,7 @@ def test_contraction_is_one_adp_span():
 
 
 def test_enclitic_form_is_one_verb_span_with_the_clitic_in_features():
+    pytest.importorskip("tugamorph")
     span = TugaTagger(engine="rules").analyze("dá-lo")[0]
     assert (span.text, span.start, span.end, span.upos) == ("dá-lo", 0, 5, "VERB")
     assert span.features["clitics"] == ["lo"]
@@ -120,6 +124,7 @@ def test_enclitic_form_is_one_verb_span_with_the_clitic_in_features():
 
 
 def test_clitic_form_has_lemma_and_mesoclitic_is_one_span():
+    pytest.importorskip("tugamorph")
     deu = TugaTagger(engine="rules").analyze("deu-me")[0]
     assert (deu.upos, deu.lemma, deu.features["clitics"]) == ("VERB", "dar", ["me"])
     fa = TugaTagger(engine="rules").analyze("fá-lo-ia")
@@ -127,6 +132,8 @@ def test_clitic_form_has_lemma_and_mesoclitic_is_one_span():
 
 
 def test_source_names_the_evidence():
+    pytest.importorskip("tugalex")
+    pytest.importorskip("tugamorph")
     got = {s.text: s.source for s in TugaTagger(engine="rules").analyze("Eu jogo em Lisboa e cantavam felicidade")}
     assert got["Eu"] == "closed"
     assert got["jogo"] == "context"
@@ -143,3 +150,13 @@ def test_tag_reads_analyze():
 
 def test_span_type():
     assert isinstance(TugaTagger(engine="rules").analyze("casa")[0], Span)
+
+
+def test_bare_install_offsets_and_closed_tags():
+    text = "Eu vou ao mar, de novo."
+    spans = TugaTagger(engine="rules").analyze(text)
+    assert [(s.text, s.start, s.end, s.upos) for s in spans] == [
+        ("Eu", 0, 2, "PRON"), ("vou", 3, 6, spans[1].upos), ("ao", 7, 9, "ADP"),
+        ("mar", 10, 13, spans[3].upos), (",", 13, 14, "PUNCT"), ("de", 15, 17, "ADP"),
+        ("novo", 18, 22, spans[6].upos), (".", 22, 23, "PUNCT"),
+    ]
