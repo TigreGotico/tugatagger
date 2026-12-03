@@ -88,9 +88,36 @@ def test_punctuation_is_split_from_words():
     assert upos("Olá, mundo!") == [("Olá", "NOUN"), (",", "PUNCT"), ("mundo", "NOUN"), ("!", "PUNCT")]
 
 
-def test_subject_pronoun_makes_a_homograph_a_verb():
-    # UD: "como" is a finite form of comer after the subject "eu".
-    assert upos("Eu como pão") == [("Eu", "PRON"), ("como", "VERB"), ("pão", "NOUN")]
+def test_como_after_a_pronoun_keeps_its_closed_reading():
+    # pt_pud tags "como" SCONJ or ADP after "ele", never VERB.
+    assert upos("Eu como pão")[1] == ("como", "SCONJ")
+    assert upos("em ele como produto")[2] == ("como", "SCONJ")
+
+
+def test_voce_is_a_pronoun():
+    assert upos("Você fala")[0] == ("Você", "PRON")
+    assert upos("em vocês")[1] == ("vocês", "PRON")
+
+
+@pytest.mark.parametrize("text,index,word", [
+    ("Eu falo", 1, "falo"), ("Ele fala", 1, "fala"), ("Você fala", 1, "fala"),
+    ("Eu jogo à bola", 1, "jogo"),
+])
+def test_word_after_a_subject_pronoun_is_a_verb(text, index, word):
+    pytest.importorskip("tugamorph")
+    assert upos(text)[index] == (word, "VERB")
+
+
+def test_determiner_a_before_a_noun_that_reads_as_an_infinitive():
+    pytest.importorskip("tugamorph")
+    span = TugaTagger(engine="rules").analyze("A mulher viu")[:2]
+    assert [(s.text, s.upos) for s in span] == [("A", "DET"), ("mulher", "NOUN")]
+    assert "tense_mood" not in span[1].features and span[1].lemma is None
+
+
+def test_a_before_an_infinitive_inside_a_sentence_is_a_preposition():
+    pytest.importorskip("tugamorph")
+    assert upos("Ele começou a chorar")[2:] == [("a", "ADP"), ("chorar", "VERB")]
 
 
 def test_homograph_after_pronoun_and_adverb_is_a_verb():

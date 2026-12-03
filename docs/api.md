@@ -47,8 +47,9 @@ tagger.tag("Lisboa é bonita.")
 Tokenize `text` and tag each token with the rule-based engine. Each `Span` has `text`, `start`, `end`, `upos`, `lemma`, `features` and `source`. See [Spans](spans.md).
 
 ```python
-TugaTagger(engine="rules").analyze("Eu como pão")[1]
-# Span(text='como', start=3, end=7, upos='VERB', lemma=None, features={'rule': 'subject_pronoun_verb'}, source='context')
+TugaTagger(engine="rules").analyze("Eu falo")[1]
+# With tugamorph: Span(text='falo', start=3, end=7, upos='VERB', lemma=None, features={'rule': 'subject_pronoun_verb'}, source='context')
+# Without it: Span(text='falo', start=3, end=7, upos='NOUN', lemma=None, features={}, source='default')
 ```
 
 ## Per-engine methods

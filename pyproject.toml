@@ -9,7 +9,7 @@ description = "A unified wrapper for Portuguese POS tagging and benchmarking."
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "JarbasAI" }]
-requires-python = ">=3.8"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Programming Language :: Python :: 3",
@@ -23,7 +23,7 @@ classifiers = [
 spacy = ["spacy"]
 stanza = ["stanza"]
 lexicon = ["tugalex>=3.0.0a4"]
-tugamorph = ["tugamorph>=0.0.5a1"]
+tugamorph = ["tugamorph>=0.0.7a1"]
 brill = ["brill-postagger>=0.1.3a6"]
 
 [project.urls]
