@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0a1](https://github.com/TigreGotico/tugatagger/tree/0.5.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.4.0a1...0.5.0a1)
+
+**Merged pull requests:**
+
+- feat: UD FEATS from tugamorph and a FEATS score in the benchmark [\#34](https://github.com/TigreGotico/tugatagger/pull/34) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.4.0a1](https://github.com/TigreGotico/tugatagger/tree/0.4.0a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.3.0a1...0.4.0a1)
