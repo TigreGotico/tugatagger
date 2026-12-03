@@ -1,0 +1,45 @@
+{
+ "dataset": "tycho",
+ "treebank": "tycho",
+ "release": "pos.zip",
+ "split": "every 20th sentence of pos.zip (no split in the corpus)",
+ "license": "Academic and pedagogic use only, no commercial use, no redistribution (Tycho Brahe terms of use)",
+ "variety": "historical, mixed",
+ "variety_evidence": "Tycho Brahe catalog: authors born in Brazil, Portugal and Africa, 1380 to 1978",
+ "words": "the words of the corpus, tags converted from tycho by tugatagger.tagsets",
+ "versions": {
+  "tugatagger": "0.2.0a1",
+  "tugalex": "3.1.0a1",
+  "tugamorph": "0.0.7a1",
+  "brill-postagger": "0.1.3a6"
+ },
+ "sentences": 5335,
+ "tokens": 93641,
+ "excluded_tokens": 15803,
+ "engines": {
+  "dummy": {
+   "accuracy": 69.45,
+   "unaligned_tokens": 0
+  },
+  "dummy+tugamorph": {
+   "accuracy": 71.0,
+   "unaligned_tokens": 0
+  },
+  "lexicon": {
+   "accuracy": 67.86,
+   "unaligned_tokens": 136
+  },
+  "brill": {
+   "accuracy": 79.77,
+   "unaligned_tokens": 1903
+  },
+  "rules": {
+   "accuracy": 73.08,
+   "unaligned_tokens": 316
+  },
+  "rules+extras": {
+   "accuracy": 77.11,
+   "unaligned_tokens": 316
+  }
+ }
+}

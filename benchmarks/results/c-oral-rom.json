@@ -1,0 +1,8 @@
+{
+ "dataset": "c-oral-rom",
+ "status": "data not available",
+ "reason": "Download location is hidden on the PORTULAN CLARIN page",
+ "license": "Academic non-commercial use",
+ "variety": "pt-PT",
+ "variety_evidence": "PORTULAN CLARIN page: geographic coverage Portugal"
+}

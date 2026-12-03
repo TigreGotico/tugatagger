@@ -1,0 +1,8 @@
+{
+ "dataset": "cintil-definitions",
+ "status": "data not available",
+ "reason": "PORTULAN CLARIN download page. The format is not documented in the saved pages",
+ "license": "CC BY",
+ "variety": "pt-PT",
+ "variety_evidence": "PORTULAN CLARIN page: geographic coverage Portugal"
+}

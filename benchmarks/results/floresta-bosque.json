@@ -1,0 +1,71 @@
+{
+ "dataset": "floresta-bosque",
+ "treebank": "floresta-bosque",
+ "release": "Bosque_CP_8.0.ad.txt.gz; Bosque_CF_8.0.ad.txt.gz",
+ "split": "all (Bosque 8.0 has no split)",
+ "license": "No license stated: free download, formal licensing needs the consent of the text owners, the PALAVRAS owner and the Floresta team",
+ "variety": "pt-PT+pt-BR",
+ "variety_evidence": "Linguateca page: CP is Público (Portugal) and CF is Folha (Brazil). Sent_id prefix CP or CF gives the variety",
+ "words": "the words of the corpus, tags converted from visl_floresta by tugatagger.tagsets",
+ "versions": {
+  "tugatagger": "0.2.0a1",
+  "tugalex": "3.1.0a1",
+  "tugamorph": "0.0.7a1",
+  "brill-postagger": "0.1.3a6"
+ },
+ "sentences": 9367,
+ "tokens": 206508,
+ "excluded_tokens": 9406,
+ "engines": {
+  "dummy": {
+   "accuracy": 76.2,
+   "unaligned_tokens": 1005
+  },
+  "dummy+tugamorph": {
+   "accuracy": 76.75,
+   "unaligned_tokens": 1005
+  },
+  "lexicon": {
+   "accuracy": 75.35,
+   "unaligned_tokens": 1368
+  },
+  "brill": {
+   "accuracy": 92.83,
+   "unaligned_tokens": 2553
+  },
+  "rules": {
+   "accuracy": 80.67,
+   "unaligned_tokens": 3565
+  },
+  "rules+extras": {
+   "accuracy": 84.61,
+   "unaligned_tokens": 3565
+  }
+ },
+ "by_variety": {
+  "pt-BR": {
+   "sentences": 4212,
+   "tokens": 77201,
+   "engines": {
+    "dummy": 77.06,
+    "dummy+tugamorph": 77.41,
+    "lexicon": 76.05,
+    "brill": 94.1,
+    "rules": 81.53,
+    "rules+extras": 85.34
+   }
+  },
+  "pt-PT": {
+   "sentences": 5155,
+   "tokens": 129307,
+   "engines": {
+    "dummy": 75.68,
+    "dummy+tugamorph": 76.36,
+    "lexicon": 74.93,
+    "brill": 92.07,
+    "rules": 80.16,
+    "rules+extras": 84.18
+   }
+  }
+ }
+}

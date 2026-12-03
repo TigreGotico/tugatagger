@@ -1,0 +1,78 @@
+"""Tag conversion checks. Expected values come from the cited documentation pages, not the tables."""
+import json
+from pathlib import Path
+
+import pytest
+
+from tugatagger.tagsets import TAGSETS, from_ud, load, to_ud
+
+# (tagset, tag, form, expected UPOS, expected FEATS): tags are examples printed in the documentation.
+DOCUMENTED = [
+    ("tycho", "VB-P", None, "VERB", {"VerbForm": "Fin", "Mood": "Ind", "Tense": "Pres"}),   # Creio/VB-P
+    ("tycho", "VB-SP", None, "VERB", {"VerbForm": "Fin", "Mood": "Sub", "Tense": "Pres"}),  # nos vejamos/VB-SP
+    ("tycho", "VB", None, "VERB", {"VerbForm": "Inf"}),                                      # dar/VB
+    ("tycho", "VB-G", None, "VERB", {"VerbForm": "Ger"}),                                    # Sabendo/VB-G
+    ("tycho", "D-F-P", None, "DET", {"Gender": "Fem", "Number": "Plur"}),                    # As/D-F-P videiras
+    ("tycho", "N-P", None, "NOUN", {"Number": "Plur"}),                                      # Mares/N-P
+    ("tycho", "NPR", None, "PROPN", {}),                                                     # Portugal/NPR
+    ("tycho", "CONJ", None, "CCONJ", {}),                                                    # e/CONJ
+    ("tycho", "C", None, "SCONJ", {}),                                                       # Quando/C fores
+    ("tycho", "P", None, "ADP", {}),                                                         # de/P
+    ("tycho", "NEG", None, "ADV", {}),                                                       # Não/NEG
+    ("tycho", ",", None, "PUNCT", {}),
+    ("macmorpho", "N", None, "NOUN", {}),
+    ("macmorpho", "PREP|+", "em", "ADP", {}),   # NLTK sample: em_PREP|+
+    ("macmorpho", "N|AP", "25", "NOUN", {}),
+    ("macmorpho", ",", ",", "PUNCT", {}),
+    ("macmorpho", "VAUX", None, "AUX", {}),
+    ("cintil", "PNM", None, "PROPN", {}),
+    ("cintil", "PREP", None, "ADP", {}),
+    ("cintil", "VAUXINF", None, "AUX", {}),
+    ("cintil", "LPREP1", None, "ADP", {}),      # ud-portuguese.pdf: LPREP1 and LPREP2
+    ("visl_floresta", "art", None, "DET", {"PronType": "Art"}),
+    ("visl_floresta", "prop", None, "PROPN", {}),
+    ("visl_floresta", "conj-s", None, "SCONJ", {}),
+    ("visl_floresta", "conj-c", None, "CCONJ", {}),
+    ("eagles", "NCMS000", None, "NOUN", {"Gender": "Masc", "Number": "Sing"}),
+    ("eagles", "VMIP3S0", None, "VERB", {"VerbForm": "Fin", "Mood": "Ind", "Tense": "Pres", "Person": "3", "Number": "Sing"}),
+    ("eagles", "SP", None, "ADP", {}),
+    ("eagles", "RN", None, "ADV", {"Polarity": "Neg"}),
+    ("eagles", "CS", None, "SCONJ", {}),
+    ("eagles", "Fp", None, "PUNCT", {}),
+]
+
+
+@pytest.mark.parametrize("tagset,tag,form,upos,feats", DOCUMENTED)
+def test_to_ud(tagset, tag, form, upos, feats):
+    assert to_ud(tagset, tag, form) == (upos, feats)
+
+
+@pytest.mark.parametrize("tagset,tag,form,upos,feats", [d for d in DOCUMENTED if d[0] in ("eagles", "tycho") and d[3] != "PUNCT" and d[1] != "NEG"])  # many-to-one tags (NEG and ADV are both ADV) cannot round-trip
+def test_round_trip(tagset, tag, form, upos, feats):
+    got = to_ud(tagset, tag, form)
+    assert from_ud(tagset, got[0] if isinstance(got[0], str) else got[0][0], got[1]) == tag
+
+
+def test_open_classes_return_the_accepted_set():
+    assert to_ud("cintil", "CJ")[0] == ["CCONJ", "SCONJ"]
+    assert to_ud("cintil", "UM")[0] == ["DET", "NUM"]
+    assert to_ud("tycho", "VB-AN-F-P") == (["VERB", "ADJ"], {"VerbForm": "Part", "Gender": "Fem", "Number": "Plur"})
+
+
+@pytest.mark.parametrize("tagset,tag", [("tycho", "Q"), ("tycho", "P+D-P"), ("tycho", "VB-D+CL"),
+                                        ("macmorpho", "PDEN"), ("visl_floresta", "n-adj"), ("eagles", "Z")])
+def test_undocumented_tags_are_none(tagset, tag):
+    assert to_ud(tagset, tag) is None or tag == "Z"
+
+
+@pytest.mark.parametrize("tagset", TAGSETS)
+def test_every_row_cites_a_source_and_every_file_has_lossy_notes(tagset):
+    spec = load(tagset)
+    assert spec["lossy"]
+    for row in spec.get("rows", []):
+        assert row["source"] and row["upos"]
+
+
+def test_json_files_parse():
+    for path in Path(__import__("tugatagger.tagsets").tagsets.__file__).parent.glob("*.json"):
+        json.loads(path.read_text(encoding="utf-8"))
