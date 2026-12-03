@@ -1,0 +1,188 @@
+"""Rule-based span analysis.
+
+Evidence order for one token: closed-class table, tugalex homograph readings,
+tugamorph verbal analysis, mid-sentence capital, suffix guess, NOUN. Context
+rules then revise homographs from the neighbouring tags.
+"""
+from dataclasses import replace
+from typing import Dict, FrozenSet, List, Optional
+
+from tugatagger import _data
+from tugatagger._data import (_CLOSED, _CLOSED_VERB_ALT, _CONTRACTIONS, _ENCLITICS,
+                              _RULES_EXTRA, _SUBJECT_PRONOUNS, _SUFFIX_CAT_TO_POS, _SUFFIX_RULES,
+                              _TENSE_MOOD_TO_POS)
+from tugatagger.span import Span, tokenize
+
+_RULES_CLOSED = {**_CLOSED, **_RULES_EXTRA}
+_SENTENCE_END = frozenset(".!?")
+# tugamorph reads a plural noun as a 2nd person present verb ("pessoas").
+_AMBIGUOUS_TENSES = frozenset({"pres_ind", "subj_pres"})
+_CLITIC_PRONOUNS = frozenset({"me", "te", "se", "lhe", "lhes", "nos", "vos"})
+
+
+def _closed(word: str, lower: str) -> Optional[Span]:
+    if lower in _CONTRACTIONS:
+        return Span(word, 0, 0, "ADP", source="closed")
+    if lower.startswith("-") and lower[1:] in _ENCLITICS:
+        return Span(word, 0, 0, "PRON", source="closed")
+    if lower in _RULES_CLOSED:
+        return Span(word, 0, 0, _RULES_CLOSED[lower], source="closed")
+    return None
+
+
+def _lexicon(word: str, lower: str, lexicon) -> Optional[Span]:
+    readings = lexicon.homographs.get(lower)
+    if readings is None:
+        return None
+    return Span(word, 0, 0, next(iter(readings)), source="lexicon")
+
+
+def _verbal_features(verbal) -> Dict[str, object]:
+    fields = {"tense_mood": verbal.tense_mood, "person": verbal.person,
+              "number": verbal.number}
+    return {k: v for k, v in fields.items() if v is not None}
+
+
+def _morph(word: str, lower: str) -> Optional[Span]:
+    result = _data._get_morph().analyze(lower)
+    if "-" in lower:
+        if result.clitic is None:
+            return None
+        lemma = result.lemma_guess
+        features = {"clitics": [result.clitic.form]}
+        if result.verbal is not None:
+            features.update(_verbal_features(result.verbal))
+        return Span(word, 0, 0, "VERB", lemma, features, "morph")
+    verbal = result.verbal
+    if verbal is None:
+        return None
+    if verbal.tense_mood == "participle":
+        return Span(word, 0, 0, "ADJ", result.lemma_guess,
+                    _verbal_features(verbal), "morph")
+    if verbal.tense_mood in _AMBIGUOUS_TENSES and verbal.person == 2:
+        return None
+    upos = _TENSE_MOOD_TO_POS.get(verbal.tense_mood or "", "VERB")
+    return Span(word, 0, 0, upos, result.lemma_guess,
+                _verbal_features(verbal), "morph")
+
+
+def _enclitic_suffix(word: str, lower: str) -> Optional[Span]:
+    """Hyphenated verb with a clitic, when tugamorph is absent."""
+    stem, _, clitic = lower.rpartition("-")
+    if stem and clitic in _ENCLITICS and stem not in _RULES_CLOSED:
+        return Span(word, 0, 0, "VERB", features={"clitics": [clitic]}, source="suffix")
+    return None
+
+
+def _suffix(word: str, lower: str) -> Optional[Span]:
+    if _data.HAS_TUGAMORPH:
+        suffix = _data._get_morph().analyze(lower).suffix
+        if suffix is not None and suffix[1] in _SUFFIX_CAT_TO_POS:
+            return Span(word, 0, 0, _SUFFIX_CAT_TO_POS[suffix[1]], source="suffix")
+    for ending, upos in _SUFFIX_RULES:
+        if lower.endswith(ending) and len(lower) > len(ending):
+            return Span(word, 0, 0, upos, source="suffix")
+    return None
+
+
+def _read(word: str, initial: bool, lexicon) -> Span:
+    lower = word.lower()
+    if not word[0].isalnum() and not (len(word) > 1 and word[0] == "-"):
+        return Span(word, 0, 0, "PUNCT", source="closed")
+    if word[0].isdigit():
+        return Span(word, 0, 0, "NUM", source="closed")
+    span = _closed(word, lower)
+    if span is None and lexicon is not None:
+        span = _lexicon(word, lower, lexicon)
+    if span is None and _data.HAS_TUGAMORPH:
+        span = _morph(word, lower)
+    if span is None and "-" in lower and not _data.HAS_TUGAMORPH:
+        span = _enclitic_suffix(word, lower)
+    if span is None and word[0].isupper() and not initial and len(word) > 1:
+        span = Span(word, 0, 0, "PROPN", source="context",
+                    features={"rule": "capital_mid_sentence"})
+    if span is None:
+        span = _suffix(word, lower)
+    if span is None:
+        span = Span(word, 0, 0, "NOUN")
+    return span
+
+
+def _alternatives(lower: str, lexicon) -> FrozenSet[str]:
+    """Other UPOS values the word can take."""
+    alts = set(lexicon.homographs.get(lower, ())) if lexicon is not None else set()
+    if lower in _CLOSED_VERB_ALT:
+        alts.add("VERB")
+    return frozenset(alts)
+
+
+def _subject_pronoun_verb(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
+    """After a subject pronoun, a word that can be a verb is a verb: "Eu como pão"."""
+    span = spans[i]
+    if "VERB" not in alts[i] or span.upos == "VERB" or span.text.lower() in _CONTRACTIONS:
+        return None
+    if i + 1 < len(spans) and spans[i + 1].upos == "VERB":
+        return None
+    j = i - 1
+    while j >= 0 and (spans[j].upos == "ADV" or spans[j].text.lower() in _CLITIC_PRONOUNS):
+        j -= 1
+    if j >= 0 and spans[j].text.lower() in _SUBJECT_PRONOUNS:
+        return "VERB"
+    return None
+
+
+def _determiner_noun(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
+    """After a determiner or preposition, a word that can be a noun is a noun."""
+    if "NOUN" in alts[i] and spans[i].upos != "NOUN" and i > 0 \
+            and spans[i - 1].upos in ("DET", "ADP"):
+        return "NOUN"
+    return None
+
+
+def _noun_after_determiner(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
+    """A verb reading from morphology after a determiner is a noun: "o poder", "a mulher"."""
+    if spans[i].source == "morph" and spans[i].upos == "VERB" and i > 0 \
+            and spans[i - 1].upos == "DET":
+        return "NOUN"
+    return None
+
+
+def _a_before_infinitive(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
+    """"a" before an infinitive is a preposition: "a fazer"."""
+    if spans[i].text.lower() == "a" and i + 1 < len(spans) \
+            and spans[i + 1].features.get("tense_mood") in ("none", "infinitive"):
+        return "ADP"
+    return None
+
+
+def _relative_que(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
+    """"que" after a noun or a preposition is a relative pronoun: "a casa em que"."""
+    if spans[i].text.lower() == "que" and i > 0 and spans[i - 1].upos in ("NOUN", "PROPN", "ADP"):
+        return "PRON"
+    return None
+
+
+CONTEXT_RULES: List[tuple] = [
+    ("noun_after_determiner", _noun_after_determiner),
+    ("a_before_infinitive", _a_before_infinitive),
+    ("relative_que", _relative_que),
+    ("subject_pronoun_verb", _subject_pronoun_verb),
+    ("determiner_noun", _determiner_noun),
+]
+
+
+def analyze_text(text: str, lexicon=None) -> List[Span]:
+    """Tag `text`. `lexicon` is a loaded tugalex lexicon or None."""
+    spans: List[Span] = []
+    for m in tokenize(text):
+        initial = not spans or spans[-1].text in _SENTENCE_END
+        read = _read(m.group(), initial, lexicon)
+        spans.append(replace(read, start=m.start(), end=m.end()))
+    alts = [_alternatives(s.text.lower(), lexicon) for s in spans]
+    for name, rule in CONTEXT_RULES:
+        for i in range(len(spans)):
+            upos = rule(spans, alts, i)
+            if upos is not None:
+                spans[i] = replace(spans[i], upos=upos, source="context",
+                                   features={**spans[i].features, "rule": name})
+    return spans

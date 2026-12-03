@@ -1,96 +1,11 @@
 from typing import List, Optional, Tuple
 
-try:
-    from tugamorph import AnalysisConfig, PortugueseMorphAnalyzer, SuffixCategory
-except ImportError:
-    _HAS_TUGAMORPH = False
-    _SUFFIX_CAT_TO_POS = {}
-else:
-    _HAS_TUGAMORPH = True
-    _SUFFIX_CAT_TO_POS = {
-        SuffixCategory.NOUN_ABSTRACT: "NOUN",
-        SuffixCategory.NOUN_ACTION: "NOUN",
-        SuffixCategory.NOUN_AGENT: "NOUN",
-        SuffixCategory.NOUN_PLACE: "NOUN",
-        SuffixCategory.COLLECTIVE: "NOUN",
-        SuffixCategory.DIMINUTIVE: "NOUN",
-        SuffixCategory.AUGMENTATIVE: "NOUN",
-        SuffixCategory.PEJORATIVE: "NOUN",
-        SuffixCategory.ADJECTIVE: "ADJ",
-        SuffixCategory.ADVERB: "ADV",
-        SuffixCategory.SCIENTIFIC: "NOUN",
-        SuffixCategory.GENTILICO: "ADJ",
-    }
+from tugatagger._data import (_CLOSED, HAS_TUGAMORPH, _SUFFIX_CAT_TO_POS,
+                              _SUFFIX_RULES, _TENSE_MOOD_TO_POS, _get_morph)
+from tugatagger.rules import analyze_text
+from tugatagger.span import Span
 
-_morph = None
-
-
-def _get_morph():
-    global _morph
-    if _morph is None:
-        _morph = PortugueseMorphAnalyzer(config=AnalysisConfig(use_pos_tagger=False))
-    return _morph
-
-
-_TENSE_MOOD_TO_POS = {
-    "pres_ind": "VERB",
-    "pret_perf": "VERB",
-    "pret_imperf": "VERB",
-    "imperf": "VERB",
-    "fut_ind": "VERB",
-    "conditional": "VERB",
-    "subj_pres": "VERB",
-    "subj_imperf": "VERB",
-    "subj_fut": "VERB",
-    "imperative": "VERB",
-    "gerund": "VERB",
-    "participle": "VERB",
-    "inf_pessoal": "VERB",
-    "none": "VERB",
-}
-
-
-# Closed-class function words. A homograph gets one tag: UD pt_pud tags "se" PRON
-# 95 times and SCONJ 23 times; "nos" is PRON (em+os is a contraction).
-_CLOSED = {
-    "o": "DET", "a": "DET", "os": "DET", "as": "DET",
-    "um": "DET", "uma": "DET", "uns": "DET", "umas": "DET",
-    "de": "ADP", "do": "ADP", "da": "ADP", "dos": "ADP", "das": "ADP",
-    "em": "ADP", "no": "ADP", "na": "ADP", "nas": "ADP",
-    "por": "ADP", "pelo": "ADP", "pela": "ADP", "pelos": "ADP", "pelas": "ADP",
-    "para": "ADP", "com": "ADP", "sem": "ADP", "sob": "ADP", "sobre": "ADP",
-    "entre": "ADP", "até": "ADP", "após": "ADP", "ante": "ADP",
-    "e": "CCONJ", "mas": "CCONJ", "ou": "CCONJ", "nem": "CCONJ", "porém": "CCONJ",
-    "que": "SCONJ", "porque": "SCONJ", "embora": "SCONJ",
-    "quando": "SCONJ", "como": "SCONJ",
-    "eu": "PRON", "tu": "PRON", "ele": "PRON", "ela": "PRON",
-    "nós": "PRON", "vós": "PRON", "eles": "PRON", "elas": "PRON",
-    "me": "PRON", "te": "PRON", "se": "PRON", "lhe": "PRON",
-    "nos": "PRON", "vos": "PRON", "lhes": "PRON",
-    "isso": "PRON", "isto": "PRON", "aquilo": "PRON",
-    "este": "PRON", "essa": "PRON", "esse": "PRON", "aquele": "PRON", "aquela": "PRON",
-    "é": "AUX", "foi": "AUX", "são": "AUX", "eram": "AUX",
-    "está": "AUX", "estar": "AUX", "ser": "AUX",
-    "ter": "AUX", "tem": "AUX", "tinha": "AUX", "tido": "AUX",
-    "haver": "AUX", "há": "AUX",
-    "não": "ADV", "sim": "ADV", "muito": "ADV", "mais": "ADV",
-    "já": "ADV", "ainda": "ADV", "sempre": "ADV", "nunca": "ADV",
-    "aqui": "ADV", "aí": "ADV", "ali": "ADV", "lá": "ADV",
-    "hoje": "ADV", "ontem": "ADV", "amanhã": "ADV",
-}
-
-# Fallback suffix table, used when tugamorph is absent. First match wins.
-_SUFFIX_RULES = [
-    ("mente", "ADV"),
-    ("ando", "VERB"), ("endo", "VERB"), ("indo", "VERB"),
-    ("aram", "VERB"), ("eram", "VERB"), ("iram", "VERB"),
-    ("avam", "VERB"), ("iam", "VERB"),
-    ("ava", "VERB"), ("ria", "VERB"),
-    ("ção", "NOUN"), ("são", "NOUN"), ("dade", "NOUN"),
-    ("dor", "NOUN"), ("ismo", "NOUN"), ("ista", "NOUN"),
-    ("oso", "ADJ"), ("osa", "ADJ"), ("vel", "ADJ"), ("al", "ADJ"),
-    ("ar", "VERB"), ("er", "VERB"), ("ir", "VERB"),
-]
+__all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
 
 class TugaTagger:
@@ -108,11 +23,12 @@ class TugaTagger:
         Create a TugaTagger configured for the chosen tagging engine and optionally preload backend models.
 
         Parameters:
-            engine (str): Tagging engine to use: "spacy", "stanza", "brill", "lexicon", "dummy", or "auto".
+            engine (str): Tagging engine to use: "spacy", "stanza", "brill", "lexicon", "rules", "dummy", or "auto".
                 - "spacy": preload the spaCy model in strict mode.
                 - "stanza": preload the Stanza neural pipeline in strict mode.
                 - "brill": preload the Brill tagger in strict mode.
                 - "lexicon": preload the tugalex lexicon in strict mode.
+                - "rules": load tugalex when installed (not strict); tugamorph is used when installed.
                 - "auto": attempt to preload spaCy, Brill and lexicon (not strict).
             spacy_model (str): Name of the spaCy Portuguese model to load when using spaCy (default "pt_core_news_lg").
             stanza_lang (str): Language code for the Stanza pipeline (default "pt").
@@ -130,7 +46,7 @@ class TugaTagger:
             self.load_spacy(spacy_model, strict=(engine == "spacy"))
         if engine in ["brill", "auto"]:
             self.load_brill(strict=(engine == "brill"))
-        if engine in ["lexicon", "auto"]:
+        if engine in ["lexicon", "auto", "rules"]:
             self.load_lexicon(strict=(engine == "lexicon"))
         if engine == "stanza":
             self.load_stanza(stanza_lang, strict=True)
@@ -232,12 +148,28 @@ class TugaTagger:
             "brill": self.tag_brill,
             "spacy": self.tag_spacy,
             "stanza": self.tag_stanza,
-            "lexicon": self.tag_lexicon
+            "lexicon": self.tag_lexicon,
+            "rules": self.tag_rules,
         }
         handler = engines.get(self.engine)
         if not handler:
             raise ValueError(f"Invalid engine: '{self.engine}'")
         return handler(sentence)
+
+    def analyze(self, text: str) -> List[Span]:
+        """
+        Split `text` into tokens and tag each one with the rule-based engine.
+
+        Each `Span` has the offsets of its token (`text[span.start:span.end] == span.text`),
+        its UPOS, an optional lemma and features, and `source`, the evidence that set the tag.
+        tugalex readings are used when this instance loaded the lexicon (engines "rules",
+        "lexicon" and "auto", or `load_lexicon()`); tugamorph is used when installed.
+        """
+        return analyze_text(text, self._lexicon)
+
+    def tag_rules(self, sentence: str) -> List[Tuple[str, str]]:
+        """Tag a sentence with the rule-based engine; one (token, UPOS) pair per span."""
+        return [(span.text, span.upos) for span in self.analyze(sentence)]
 
     def tag_auto(self, sentence: str) -> List[Tuple[str, str]]:
         """
@@ -327,7 +259,7 @@ class TugaTagger:
         if lower_word in _CLOSED:
             return _CLOSED[lower_word]
 
-        if _HAS_TUGAMORPH:
+        if HAS_TUGAMORPH:
             result = _get_morph().analyze(lower_word)
             if result.verbal is not None:
                 tm = result.verbal.tense_mood or ""
@@ -378,7 +310,7 @@ def get_verb_tense(word: str) -> Optional[dict]:
         {'tense_mood': 'pret_perf', 'person': 3, 'number': 'pl', 'conjugation': None,
          'is_past_participle': False, 'lemma': 'dizer', 'is_irregular': True}
     """
-    if not _HAS_TUGAMORPH:
+    if not HAS_TUGAMORPH:
         return None
     result = _get_morph().analyze(word.lower())
     v = result.verbal

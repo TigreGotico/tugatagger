@@ -12,7 +12,7 @@ Construct a tagger bound to a backend.
 
 | Parameter | Type | Default | Meaning |
 |---|---|---|---|
-| `engine` | `str` | `"auto"` | One of `"auto"`, `"brill"`, `"spacy"`, `"lexicon"`, `"dummy"`. |
+| `engine` | `str` | `"auto"` | One of `"auto"`, `"brill"`, `"spacy"`, `"stanza"`, `"lexicon"`, `"rules"`, `"dummy"`. |
 | `spacy_model` | `str` | `"pt_core_news_lg"` | spaCy model name, used only when the spaCy backend loads. |
 
 The constructor eagerly loads the backend implied by `engine`:
@@ -42,6 +42,15 @@ tagger.tag("Lisboa é bonita.")
 
 `tag()` dispatches to the per-engine method matching `self.engine`. Those methods are also public. Call them directly to mix engines on one instance.
 
+## `analyze(text: str) -> List[Span]`
+
+Tokenize `text` and tag each token with the rule-based engine. Each `Span` has `text`, `start`, `end`, `upos`, `lemma`, `features` and `source`. See [Spans](spans.md).
+
+```python
+TugaTagger(engine="rules").analyze("Eu como pão")[1]
+# Span(text='como', start=3, end=7, upos='VERB', lemma=None, features={'rule': 'subject_pronoun_verb'}, source='context')
+```
+
 ## Per-engine methods
 
 Each method returns the same `List[Tuple[str, str]]` shape.
@@ -61,6 +70,10 @@ Tags with the spaCy model, returning `(token.text, token.pos_)` per token. The m
 ### `tag_lexicon(sentence)`
 
 Lowercases and whitespace-tokenizes the sentence, splitting trailing `.`, `!`, `?` into their own tokens, then looks each token up in the tugalex lexicon. Known tokens get their first listed tag. Unknown tokens fall back to the heuristic `_guess_pos`. Requires the `lexicon` extra.
+
+### `tag_rules(sentence)`
+
+Returns `(span.text, span.upos)` for each span of `analyze(sentence)`.
 
 ### `tag_dummy(sentence)` — classmethod
 
