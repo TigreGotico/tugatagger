@@ -1,7 +1,11 @@
 {
  "dataset": "colonia",
  "status": "data not available",
- "reason": "The host corporavm.uni-koeln.de did not answer",
+ "corpus_status": "reader ready, data not available",
+ "reason": "Set TUGATAGGER_BENCH_COLONIA_DIR to the directory of the corpus. Access: The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger",
+ "access": "The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger",
+ "env_var": "TUGATAGGER_BENCH_COLONIA_DIR",
+ "format_gap": "No file samples or host: three columns token, tag, lemma follow the paper. One file layout is assumed",
  "license": "Not verified",
  "variety": "historical, mixed",
  "variety_evidence": "Zampieri and Becker 2013: 52 Brazilian texts and 48 European texts"

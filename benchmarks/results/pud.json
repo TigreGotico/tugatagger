@@ -8,7 +8,7 @@
  "variety_evidence": "README names no variety. It is the 1000-sentence parallel PUD set",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.3.0a1",
+  "tugatagger": "0.5.0a1",
   "tugalex": "3.1.0a1",
   "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
@@ -90,6 +90,38 @@
       "tokens": 12281,
       "correct": 615,
       "accuracy": 5.01
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 1765,
+      "correct": 1458,
+      "accuracy": 82.61
+     },
+     "Tense": {
+      "tokens": 1704,
+      "correct": 1246,
+      "accuracy": 73.12
+     },
+     "VerbForm": {
+      "tokens": 9,
+      "correct": 7,
+      "accuracy": 77.78
+     },
+     "Person": {
+      "tokens": 1786,
+      "correct": 1322,
+      "accuracy": 74.02
+     },
+     "Number": {
+      "tokens": 2154,
+      "correct": 1785,
+      "accuracy": 82.87
+     },
+     "Gender": {
+      "tokens": 368,
+      "correct": 302,
+      "accuracy": 82.07
      }
     },
     "values": {

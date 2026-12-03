@@ -8,7 +8,7 @@
  "variety_evidence": "README: 'The Brazilian Portuguese UD is converted from the Google Universal Dependency Treebanks'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.3.0a1",
+  "tugatagger": "0.5.0a1",
   "tugalex": "3.1.0a1",
   "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
@@ -90,6 +90,38 @@
       "tokens": 5265,
       "correct": 108,
       "accuracy": 2.05
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 300,
+      "correct": 235,
+      "accuracy": 78.33
+     },
+     "Tense": {
+      "tokens": 273,
+      "correct": 208,
+      "accuracy": 76.19
+     },
+     "VerbForm": {
+      "tokens": 554,
+      "correct": 430,
+      "accuracy": 77.62
+     },
+     "Person": {
+      "tokens": 308,
+      "correct": 215,
+      "accuracy": 69.81
+     },
+     "Number": {
+      "tokens": 397,
+      "correct": 313,
+      "accuracy": 78.84
+     },
+     "Gender": {
+      "tokens": 89,
+      "correct": 74,
+      "accuracy": 83.15
      }
     },
     "values": {

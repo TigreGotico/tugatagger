@@ -1,6 +1,6 @@
 # Tagset converters
 
-<!-- agent-hint: `tugatagger.tagsets` converts tags of five Portuguese tagsets to and from UD. Each tagset is one JSON file in `tugatagger/tagsets/` that cites its documentation. verify: `python -m pytest tests/test_tagsets.py` -->
+<!-- agent-hint: `tugatagger.tagsets` converts tags of eight Portuguese tagsets to and from UD. Each tagset is one JSON file in `tugatagger/tagsets/` that cites its documentation. verify: `python -m pytest tests/test_tagsets.py` -->
 
 `tugatagger.tagsets` converts a native tag to a UD part of speech (UPOS) and UD features (FEATS), and converts back where the tagset can express the UD value.
 
@@ -30,8 +30,11 @@ to_ud("tycho", "Q")
 | `visl_floresta` | Floresta Sintá(c)tica word classes | UPOS and VerbForm, PronType | VISL Floresta symbol set |
 | `macmorpho` | Mac-Morpho | UPOS | Fonseca et al. 2015, Table 1 |
 | `tycho` | Tycho Brahe | UPOS and FEATS | Tycho Brahe tag manual |
+| `cordial_sin` | CORDIAL-SIN, based on Tycho Brahe | UPOS and FEATS | CORDIAL-SIN POS annotation manual |
+| `acdc_palavras` | AC/DC pos attribute (PALAVRAS word classes) | UPOS | AC/DC annotation page |
+| `colonia` | TreeTagger tags of the Colonia corpus | UPOS | Zampieri and Becker 2013, Table 3 |
 
-Each row of a JSON file names the documentation page or table that supports it. A tag that the documentation does not cover is listed under `gaps` in the file, with the reason. The `lossy` list of each file names what cannot return to the native tagset.
+Each row of a JSON file names the documentation page or table that supports it. A tag that the documentation does not cover is listed under `gaps` in the file, with the reason. A file with `extends` takes the rows and suffix tables of its base file: `cordial_sin` extends `tycho`, because the manual states that it follows the Tycho Brahe system, and lists the differences in its own rows and gaps. The `lossy` list of each file names what cannot return to the native tagset.
 
 ## From tugamorph to FEATS
 

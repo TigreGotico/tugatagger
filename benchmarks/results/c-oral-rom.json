@@ -1,7 +1,11 @@
 {
  "dataset": "c-oral-rom",
  "status": "data not available",
- "reason": "Download location is hidden on the PORTULAN CLARIN page",
+ "corpus_status": "format undocumented",
+ "reason": "No sample lines or file names, and no tagset document (Mendes, Amaro and Nascimento 2004 is not saved)",
+ "access": "PORTULAN CLARIN, click-through licence, no account (C-ORAL-ROM_EXM): https://portulanclarin.net/repository/download/362a2020cf5711e1a404080027e73ea28eaaf998e9aa47739841451ea4e16f51/",
+ "env_var": "TUGATAGGER_BENCH_C_ORAL_ROM_DIR",
+ "format_gap": "No sample lines or file names, and no tagset document (Mendes, Amaro and Nascimento 2004 is not saved)",
  "license": "Academic non-commercial use",
  "variety": "pt-PT",
  "variety_evidence": "PORTULAN CLARIN page: geographic coverage Portugal"

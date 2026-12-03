@@ -17,14 +17,23 @@ from typing import Dict, List, Optional, Tuple, Union
 
 __all__ = ["TAGSETS", "load", "to_ud", "from_ud", "upos_set", "verb_feats"]
 
-TAGSETS = ("eagles", "cintil", "visl_floresta", "macmorpho", "tycho")
+TAGSETS = ("eagles", "cintil", "visl_floresta", "macmorpho", "tycho", "cordial_sin", "acdc_palavras", "colonia")
+TYCHO_LIKE = ("tycho", "cordial_sin")
 Upos = Union[str, List[str]]
 _HAS_TEXT = re.compile(r"\w")
 
 
 @lru_cache(maxsize=None)
 def load(tagset: str) -> dict:
-    return json.loads((Path(__file__).parent / f"{tagset}.json").read_text(encoding="utf-8"))
+    """The tagset file. A file with `extends` adds its rows and suffix tables to those of the base file."""
+    spec = json.loads((Path(__file__).parent / f"{tagset}.json").read_text(encoding="utf-8"))
+    if "extends" in spec:
+        base = load(spec["extends"])
+        own = {row["tag"] for row in spec["rows"]}
+        spec["rows"] = [r for r in base["rows"] if r["tag"] not in own] + spec["rows"]
+        spec["suffix_feats"] = {g: {**base["suffix_feats"][g], **spec["suffix_feats"].get(g, {})} for g in base["suffix_feats"]} | {
+            g: t for g, t in spec["suffix_feats"].items() if g not in base["suffix_feats"]}
+    return spec
 
 
 def upos_set(upos: Upos) -> List[str]:
@@ -62,21 +71,29 @@ def _flat_base(tagset: str, tag: str) -> Optional[str]:
     if tagset == "cintil":
         m = re.match(spec["strip"]["pattern"], tag)
         return m.group(1) if m else tag
-    if tagset == "tycho":
-        return None if "+" in tag or "!" in tag else tag.split("-")[0]
+    if tagset in TYCHO_LIKE:
+        if "+" in tag or "!" in tag:
+            return None
+        base = tag.split("-")[0]
+        cluster = spec.get("cluster")
+        return re.sub(cluster, r"\1", base) if cluster else base
+    if tagset == "acdc_palavras":
+        return None if "+" in tag else tag.split("_")[0]
     return tag
 
 
-def _tycho_feats(row: dict, tag: str) -> Dict[str, str]:
+def _tycho_feats(tagset: str, row: dict, tag: str) -> Dict[str, str]:
     group = row.get("group")
     if group is None:
         return {}
-    table = load("tycho")["suffix_feats"]
+    table = load(tagset)["suffix_feats"]
     parts = tag.split("-")[1:]
     feats: Dict[str, str] = dict(table["verb"][""]) if group == "verb" and not parts else {}
     nominal = group == "nominal"
     for part in parts:
         feats.update(table["nominal" if nominal else "verb"].get(part, {}))
+        if group == "verb" and not nominal:
+            feats.update(table.get("person", {}).get(part, {}))
         nominal = nominal or part == "AN"  # after the passive participle, F and P are gender and number
     return feats
 
@@ -84,7 +101,13 @@ def _tycho_feats(row: dict, tag: str) -> Dict[str, str]:
 def _is_punctuation(tagset: str, tag: str, form: Optional[str]) -> bool:
     if tagset == "macmorpho":
         return form is not None and tag == form and not _HAS_TEXT.search(form)
-    return tagset in ("tycho", "visl_floresta") and not _HAS_TEXT.search(tag)
+    if tagset in ("tycho", "visl_floresta"):
+        return not _HAS_TEXT.search(tag)
+    if tagset == "cordial_sin":
+        return tag in load(tagset)["punctuation"]["tags"]
+    if tagset == "acdc_palavras":
+        return form is not None and not _HAS_TEXT.search(form)
+    return False
 
 
 def to_ud(tagset: str, tag: str, form: Optional[str] = None) -> Optional[Tuple[Upos, Dict[str, str]]]:
@@ -99,8 +122,8 @@ def to_ud(tagset: str, tag: str, form: Optional[str] = None) -> Optional[Tuple[U
         return None
     feats = dict(row.get("feats", {}))
     upos = row["upos"]
-    if tagset == "tycho":
-        feats.update(_tycho_feats(row, tag))
+    if tagset in TYCHO_LIKE:
+        feats.update(_tycho_feats(tagset, row, tag))
         if "AN" in tag.split("-")[1:]:
             upos = ["VERB", "ADJ"]  # tycho/pos2016.html: passive participles are also read as adjectives
     return upos, feats
@@ -120,16 +143,16 @@ def from_ud(tagset: str, upos: str, feats: Optional[Dict[str, str]] = None) -> O
             best, best_score = row, score
     if best is None:
         return None
-    if tagset == "tycho":
-        return _tycho_from_ud(best, feats)
+    if tagset in TYCHO_LIKE:
+        return _tycho_from_ud(tagset, best, feats)
     return best["tag"]
 
 
-def _tycho_from_ud(row: dict, feats: Dict[str, str]) -> str:
+def _tycho_from_ud(tagset: str, row: dict, feats: Dict[str, str]) -> str:
     group = row.get("group")
     if group is None:
         return row["tag"]
-    table = load("tycho")["suffix_feats"][group]
+    table = load(tagset)["suffix_feats"][group]
     if group == "verb":
         for suffix, want in table.items():
             if suffix and want.items() <= feats.items() and feats.get("VerbForm") != "Inf":

@@ -1,8 +1,496 @@
 {
  "dataset": "cordial-sin",
- "status": "data not available",
- "reason": "PORTULAN CLARIN access is not verified",
- "license": "CC BY-NC-ND",
+ "treebank": "cordial-sin",
+ "release": "annotation_corpus.zip",
+ "split": "every 10th sentence of annotation_corpus.txt (no split in the corpus)",
+ "license": "CC BY-NC-ND 4.0 (stated in the XML of the corpus). Evaluate only, never redistribute",
  "variety": "pt-PT dialects",
- "variety_evidence": "PORTULAN CLARIN page: spoken dialectal European Portuguese"
+ "variety_evidence": "CORDIAL-SIN is the Syntax-oriented Corpus of Portuguese Dialects: spoken dialectal European Portuguese from 42 locations",
+ "words": "the words of the corpus, tags converted from cordial_sin by tugatagger.tagsets",
+ "versions": {
+  "tugatagger": "0.5.0a1",
+  "tugalex": "3.1.0a1",
+  "tugamorph": "0.0.7a2",
+  "brill-postagger": "0.1.3a6"
+ },
+ "sentences": 7179,
+ "tokens": 66032,
+ "excluded_tokens": 7440,
+ "excluded_by_tag": {
+  "P+D": 1027,
+  "FP": 878,
+  "P+D-F": 856,
+  "Q": 648,
+  "VB-D-3S+CL": 353,
+  "VB-P-3S+CL": 334,
+  "P+D-F-P": 320,
+  "P+D-P": 230,
+  "Q-NEG": 145,
+  "Q-F": 144,
+  "--": 139,
+  "Q-P": 123,
+  "OUTRO": 107,
+  "OUTRO-F": 102,
+  "Q-F-P": 102,
+  "P+PRO": 96,
+  "P+D-UM": 91,
+  "P+DEM": 88,
+  "VB-D-3P+CL": 88,
+  "Q-G": 85,
+  "P+ADV": 74,
+  "VB+CL": 71,
+  "P+D-UM-F": 69,
+  "ADV22": 67,
+  "ADV21": 66,
+  "FP-NEG": 61,
+  "VB-D-1S+CL": 61,
+  "VB-P-3P+CL": 60,
+  "COISO": 57,
+  "OUTRO-P": 56,
+  "WQ": 52,
+  "VB-P-1S+CL": 40,
+  "ADV31": 38,
+  "ADV32": 38,
+  "ADV33": 38,
+  "OUTRO-F-P": 35,
+  "P31": 27,
+  "P32": 27,
+  "MAL": 25,
+  "BEM": 22,
+  "VB-D-1P+CL": 19,
+  "VB-P-3S+CL+CL": 18,
+  "VB-D-3S+CL+CL": 17,
+  "C21": 16,
+  "C22": 16,
+  "HV-P-3S+P": 15,
+  "SENÃO": 14,
+  "NEG+SR-P-3S": 13,
+  "VB-P-1P+CL": 13,
+  "P+OUTRO": 10,
+  "VB-I-2S+CL": 10,
+  "P+D-UM-F-P": 9,
+  "P+D-UM-P": 9,
+  "Q-NEG-F": 9,
+  "ADV41": 8,
+  "ADV42": 8,
+  "ADV43": 8,
+  "ADV44": 8,
+  "MESMO": 8,
+  "P33": 8,
+  "CL+CL": 7,
+  "P33+D-F": 7,
+  "VB-F-3P+CL": 7,
+  "TR-P-1S+CL": 6,
+  "VB-SP-3S+CL": 6,
+  "C31": 5,
+  "C32": 5,
+  "C33": 5,
+  "CONJ41": 5,
+  "CONJ42": 5,
+  "CONJ43": 5,
+  "CONJ44": 5,
+  "HV-P-1S+P": 5,
+  "NUM31": 5,
+  "NUM32": 5,
+  "NUM33": 5,
+  "P+OUTRO-P": 5,
+  "Q-NEG-P": 5,
+  "C+D-F": 4,
+  "C+SR-D-3S": 4,
+  "CONJ21": 4,
+  "CONJ22": 4,
+  "CONJ31": 4,
+  "CONJ32": 4,
+  "CONJ33": 4,
+  "HV-P-2S+P": 4,
+  "P+OUTRO-F": 4,
+  "P33+D": 4,
+  "P33+PRO": 4,
+  "TR-D-3S+CL": 4,
+  "VB-D-3P+D": 4,
+  "VB-I-3S+CL": 4,
+  "MAL-R": 3,
+  "NEG+CL": 3,
+  "P+CL": 3,
+  "P+OUTRO-F-P": 3,
+  "P+Q": 3,
+  "P41": 3,
+  "P42": 3,
+  "P43": 3,
+  "TR-P-3S+CL": 3,
+  "VB-D-1S+CL+CL": 3,
+  "VB-P-2S+CL": 3,
+  "VB-P-3P+D-P": 3,
+  "C+D": 2,
+  "C+PRO": 2,
+  "C41": 2,
+  "C42": 2,
+  "C43": 2,
+  "C44": 2,
+  "ET-D-3S+CL": 2,
+  "ET-P-1S+CL": 2,
+  "ET-P-3S+CL": 2,
+  "P+Q-F": 2,
+  "P+WADV": 2,
+  "P33+D-F-P": 2,
+  "P33+D-P": 2,
+  "P44": 2,
+  "TAL-P": 2,
+  "VB+D-F": 2,
+  "VB-D+CL": 2,
+  "VB-D-3P+D-F-P": 2,
+  "VB-G+CL": 2,
+  "VB-I-2P+CL": 2,
+  "VB-P+CL": 2,
+  "ADVP": 1,
+  "C+D-F-P": 1,
+  "D+N": 1,
+  "D+OUTRO": 1,
+  "ET-P-2S+CL": 1,
+  "ET-P-3P+CL": 1,
+  "HV-P-3S+CL": 1,
+  "MESMO-F": 1,
+  "NP": 1,
+  "P+P": 1,
+  "P+PRO21": 1,
+  "P+PRO22": 1,
+  "P+Q-P": 1,
+  "P+VB": 1,
+  "P21+D": 1,
+  "P44+D-F": 1,
+  "Q-NEG-F-P": 1,
+  "Q-S-F": 1,
+  "TAL": 1,
+  "TR-D-1P+CL": 1,
+  "TR-D-1S+CL": 1,
+  "TR-D-3P+CL": 1,
+  "TR-P-3P+ADV": 1,
+  "TR-P-3P+CL": 1,
+  "VB-D-3P+CL+CL": 1,
+  "VB-D-3P+D-F": 1,
+  "VB-D-3P+DEM": 1,
+  "VB-P-2P+CL": 1,
+  "VB-P-3P+D-F": 1,
+  "VB-SP-3S+CL+CL": 1,
+  "WADV+D-F-P": 1,
+  "WPRO+D": 1
+ },
+ "open_class_by_tag": {
+  "SR-P-3S": 1779,
+  "SR-D-3S": 857,
+  "VB-AN": 388,
+  "HV-P-3S": 267,
+  "TR-P-3S": 259,
+  "ET-P-3S": 251,
+  "HV-D-3S": 177,
+  "VB-AN-F": 165,
+  "TR-D-3S": 163,
+  "ET-D-3S": 146,
+  "TR-P-1S": 126,
+  "SR-P-3P": 97,
+  "SR-D-3P": 82,
+  "VB-AN-P": 70,
+  "SR": 69,
+  "TR-D-1S": 60,
+  "TR-D-3P": 50,
+  "VB-AN-F-P": 48,
+  "TR-P-3P": 46,
+  "ET": 42,
+  "TR": 42,
+  "ET-P-3P": 37,
+  "TR-P-1P": 32,
+  "ET-P-1S": 31,
+  "ET-D-1S": 30,
+  "ET-D-3P": 28,
+  "SR-P-1S": 28,
+  "SR-SD-3S": 26,
+  "SR-D-1S": 22,
+  "TR-D-1P": 22,
+  "SR-SR-3S": 16,
+  "ET-D-1P": 13,
+  "HV": 11,
+  "SR-D-1P": 10,
+  "ET-P-1P": 9,
+  "ET-SD-3S": 9,
+  "ET-SR-3S": 9,
+  "SR-SP-3S": 9,
+  "TR-SP-3S": 9,
+  "ET-G": 8,
+  "SR-G": 8,
+  "TR-SD-3S": 8,
+  "SR-R-3S": 7,
+  "ET-P-2S": 6,
+  "SR-PP": 6,
+  "HV-D-3P": 5,
+  "SR-P-1P": 5,
+  "HV-SD-3S": 4,
+  "TR-P-2S": 4,
+  "ET-F-3P": 3,
+  "ET-PP": 3,
+  "SR-SP-3P": 3,
+  "TR-D-2S": 3,
+  "TR-SR-3S": 3,
+  "ET-I-2S": 2,
+  "HV-R-3S": 2,
+  "HV-SP-3S": 2,
+  "HV-SR-3S": 2,
+  "TR-F-1P": 2,
+  "TR-F-3P": 2,
+  "TR-PP": 2,
+  "TR-SP-3P": 2,
+  "ET-F-1P": 1,
+  "ET-F-3S": 1,
+  "ET-R-3S": 1,
+  "ET-RA-1P": 1,
+  "ET-SD-1S": 1,
+  "ET-SD-3P": 1,
+  "HV-D-1P": 1,
+  "HV-D-1S": 1,
+  "HV-G": 1,
+  "HV-P-1P": 1,
+  "HV-P-2S": 1,
+  "HV-R-3P": 1,
+  "SR-D-2S": 1,
+  "SR-F-1P": 1,
+  "SR-F-3P": 1,
+  "SR-F-3S": 1,
+  "SR-G-F-3P": 1,
+  "SR-P-2S": 1,
+  "SR-P-TS": 1,
+  "SR-SD-3P": 1,
+  "TR-G": 1,
+  "TR-I-2S": 1,
+  "TR-P": 1,
+  "TR-SD-1S": 1,
+  "TR-SD-3P": 1,
+  "TR-SP-1S": 1
+ },
+ "engines": {
+  "dummy": {
+   "accuracy": 71.82,
+   "unaligned_tokens": 3759,
+   "feats": null
+  },
+  "dummy+tugamorph": {
+   "accuracy": 75.06,
+   "unaligned_tokens": 3759,
+   "feats": null
+  },
+  "lexicon": {
+   "accuracy": 74.57,
+   "unaligned_tokens": 3759,
+   "feats": null
+  },
+  "brill": {
+   "accuracy": 74.97,
+   "unaligned_tokens": 8800,
+   "feats": null
+  },
+  "rules": {
+   "accuracy": 77.46,
+   "unaligned_tokens": 3814,
+   "feats": null
+  },
+  "rules+extras": {
+   "accuracy": 81.96,
+   "unaligned_tokens": 3814,
+   "feats": {
+    "full": {
+     "tokens": 19670,
+     "correct": 6432,
+     "accuracy": 32.7
+    },
+    "core": {
+     "tokens": 19670,
+     "correct": 6432,
+     "accuracy": 32.7
+    },
+    "alltags": {
+     "tokens": 66032,
+     "correct": 45091,
+     "accuracy": 68.29
+    },
+    "features": {
+     "Mood": {
+      "tokens": 9812,
+      "correct": 7360,
+      "accuracy": 75.01
+     },
+     "Tense": {
+      "tokens": 9722,
+      "correct": 5198,
+      "accuracy": 53.47
+     },
+     "VerbForm": {
+      "tokens": 12771,
+      "correct": 9504,
+      "accuracy": 74.42
+     },
+     "Person": {
+      "tokens": 9897,
+      "correct": 5819,
+      "accuracy": 58.8
+     },
+     "Number": {
+      "tokens": 13928,
+      "correct": 7564,
+      "accuracy": 54.31
+     },
+     "Gender": {
+      "tokens": 3828,
+      "correct": 152,
+      "accuracy": 3.97
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 9812,
+      "correct": 7360,
+      "accuracy": 75.01
+     },
+     "Tense": {
+      "tokens": 9722,
+      "correct": 5198,
+      "accuracy": 53.47
+     },
+     "VerbForm": {
+      "tokens": 12771,
+      "correct": 9504,
+      "accuracy": 74.42
+     },
+     "Person": {
+      "tokens": 9897,
+      "correct": 5819,
+      "accuracy": 58.8
+     },
+     "Number": {
+      "tokens": 10015,
+      "correct": 7509,
+      "accuracy": 74.98
+     },
+     "Gender": {
+      "tokens": 213,
+      "correct": 139,
+      "accuracy": 65.26
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 3828,
+      "predicted": 297,
+      "correct": 152
+     },
+     "Gender=Masc": {
+      "gold": 0,
+      "predicted": 469,
+      "correct": 0
+     },
+     "Mood=Cnd": {
+      "gold": 0,
+      "predicted": 57,
+      "correct": 0
+     },
+     "Mood=Imp": {
+      "gold": 90,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 9266,
+      "predicted": 7667,
+      "correct": 7201
+     },
+     "Mood=Sub": {
+      "gold": 456,
+      "predicted": 335,
+      "correct": 159
+     },
+     "Number=Plur": {
+      "gold": 5807,
+      "predicted": 1712,
+      "correct": 1629
+     },
+     "Number=Sing": {
+      "gold": 8121,
+      "predicted": 6813,
+      "correct": 5935
+     },
+     "Person=1": {
+      "gold": 1496,
+      "predicted": 2888,
+      "correct": 1110
+     },
+     "Person=2": {
+      "gold": 141,
+      "predicted": 86,
+      "correct": 20
+     },
+     "Person=3": {
+      "gold": 8260,
+      "predicted": 4785,
+      "correct": 4689
+     },
+     "Tense=Fut": {
+      "gold": 87,
+      "predicted": 110,
+      "correct": 17
+     },
+     "Tense=Imp": {
+      "gold": 123,
+      "predicted": 2280,
+      "correct": 95
+     },
+     "Tense=Past": {
+      "gold": 4011,
+      "predicted": 1339,
+      "correct": 1074
+     },
+     "Tense=Pqp": {
+      "gold": 12,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Tense=Pres": {
+      "gold": 5489,
+      "predicted": 4273,
+      "correct": 4012
+     },
+     "VerbForm=Fin": {
+      "gold": 9812,
+      "predicted": 8059,
+      "correct": 7586
+     },
+     "VerbForm=Ger": {
+      "gold": 184,
+      "predicted": 153,
+      "correct": 145
+     },
+     "VerbForm=Inf": {
+      "gold": 2023,
+      "predicted": 1542,
+      "correct": 1320
+     },
+     "VerbForm=Part": {
+      "gold": 752,
+      "predicted": 766,
+      "correct": 453
+     }
+    }
+   }
+  }
+ },
+ "feats_gold": {
+  "tokens_with_feats": 19670,
+  "tokens_with_core_feats": 19670,
+  "verb_tokens": 12771,
+  "verb_tokens_with_feats": 12771,
+  "by_feature": {
+   "Mood": 9812,
+   "Tense": 9722,
+   "VerbForm": 12771,
+   "Person": 9897,
+   "Number": 13928,
+   "Gender": 3828
+  }
+ }
 }

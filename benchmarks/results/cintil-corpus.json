@@ -1,7 +1,11 @@
 {
  "dataset": "cintil-corpus",
  "status": "data not available",
- "reason": "Click-through licence page on PORTULAN CLARIN",
+ "corpus_status": "reader ready, data not available",
+ "reason": "Set TUGATAGGER_BENCH_CINTIL_CORPUS_DIR to the directory of the corpus. Access: PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/",
+ "access": "PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/",
+ "env_var": "TUGATAGGER_BENCH_CINTIL_CORPUS_DIR",
+ "format_gap": "The notes give four columns and no sample: the tab separator and the '#' between POS and inflection are assumed",
  "license": "ELRA end-user licence, academic non-commercial use",
  "variety": "pt-PT",
  "variety_evidence": "PORTULAN CLARIN page: geographic coverage Portugal"

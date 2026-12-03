@@ -24,7 +24,8 @@
   "floresta-bosque pt-BR",
   "floresta-bosque pt-PT",
   "macmorpho",
-  "tycho"
+  "tycho",
+  "cordial-sin"
  ],
  "accuracy": {
   "bosque": [
@@ -162,6 +163,14 @@
    79.77,
    73.08,
    77.11
+  ],
+  "cordial-sin": [
+   71.82,
+   75.06,
+   74.57,
+   74.97,
+   77.46,
+   81.96
   ]
  }
 }

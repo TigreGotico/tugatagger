@@ -8,7 +8,7 @@
  "variety_evidence": "Tycho Brahe catalog: authors born in Brazil, Portugal and Africa, 1380 to 1978",
  "words": "the words of the corpus, tags converted from tycho by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.3.0a1",
+  "tugatagger": "0.5.0a1",
   "tugalex": "3.1.0a1",
   "tugamorph": "0.0.7a2",
   "brill-postagger": "0.1.3a6"
@@ -249,6 +249,38 @@
       "tokens": 6535,
       "correct": 420,
       "accuracy": 6.43
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 10357,
+      "correct": 6427,
+      "accuracy": 62.05
+     },
+     "Tense": {
+      "tokens": 10194,
+      "correct": 5432,
+      "accuracy": 53.29
+     },
+     "VerbForm": {
+      "tokens": 15641,
+      "correct": 10859,
+      "accuracy": 69.43
+     },
+     "Person": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Number": {
+      "tokens": 458,
+      "correct": 359,
+      "accuracy": 78.38
+     },
+     "Gender": {
+      "tokens": 516,
+      "correct": 392,
+      "accuracy": 75.97
      }
     },
     "values": {
