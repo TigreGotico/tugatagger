@@ -8,9 +8,9 @@
  "variety_evidence": "Literary portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1527,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 75.8,
+   "accuracy": 75.79,
    "unaligned_tokens": 0,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 74.33,
+   "accuracy": 74.34,
    "unaligned_tokens": 222,
    "feats": null
   },
@@ -37,12 +37,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 75.58,
+   "accuracy": 75.6,
    "unaligned_tokens": 222,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 81.98,
+   "accuracy": 81.99,
    "unaligned_tokens": 222,
    "feats": {
     "full": {
@@ -57,14 +57,14 @@
     },
     "alltags": {
      "tokens": 16800,
-     "correct": 7610,
+     "correct": 7611,
      "accuracy": 45.3
     },
     "features": {
      "Mood": {
       "tokens": 2253,
-      "correct": 1723,
-      "accuracy": 76.48
+      "correct": 1718,
+      "accuracy": 76.25
      },
      "Tense": {
       "tokens": 2178,
@@ -73,8 +73,8 @@
      },
      "VerbForm": {
       "tokens": 2925,
-      "correct": 2328,
-      "accuracy": 79.59
+      "correct": 2323,
+      "accuracy": 79.42
      },
      "Person": {
       "tokens": 3518,
@@ -83,8 +83,8 @@
      },
      "Number": {
       "tokens": 8842,
-      "correct": 1934,
-      "accuracy": 21.87
+      "correct": 1928,
+      "accuracy": 21.81
      },
      "Gender": {
       "tokens": 5688,
@@ -95,8 +95,8 @@
     "verb_features": {
      "Mood": {
       "tokens": 2253,
-      "correct": 1723,
-      "accuracy": 76.48
+      "correct": 1718,
+      "accuracy": 76.25
      },
      "Tense": {
       "tokens": 2178,
@@ -105,8 +105,8 @@
      },
      "VerbForm": {
       "tokens": 2825,
-      "correct": 2252,
-      "accuracy": 79.72
+      "correct": 2247,
+      "accuracy": 79.54
      },
      "Person": {
       "tokens": 2261,
@@ -132,12 +132,12 @@
      },
      "Gender=Masc": {
       "gold": 3476,
-      "predicted": 138,
+      "predicted": 137,
       "correct": 136
      },
      "Mood=Cnd": {
       "gold": 38,
-      "predicted": 59,
+      "predicted": 53,
       "correct": 34
      },
      "Mood=Imp": {
@@ -147,8 +147,8 @@
      },
      "Mood=Ind": {
       "gold": 2062,
-      "predicted": 1713,
-      "correct": 1629
+      "predicted": 1704,
+      "correct": 1624
      },
      "Mood=Sub": {
       "gold": 116,
@@ -157,22 +157,22 @@
      },
      "Number=Plur": {
       "gold": 1494,
-      "predicted": 297,
+      "predicted": 296,
       "correct": 287
      },
      "Number=Sing": {
       "gold": 7348,
-      "predicted": 1675,
-      "correct": 1647
+      "predicted": 1668,
+      "correct": 1641
      },
      "Person=1": {
       "gold": 997,
-      "predicted": 725,
+      "predicted": 719,
       "correct": 338
      },
      "Person=2": {
       "gold": 387,
-      "predicted": 107,
+      "predicted": 106,
       "correct": 82
      },
      "Person=3": {
@@ -192,7 +192,7 @@
      },
      "Tense=Past": {
       "gold": 699,
-      "predicted": 647,
+      "predicted": 639,
       "correct": 604
      },
      "Tense=Pqp": {
@@ -202,13 +202,13 @@
      },
      "Tense=Pres": {
       "gold": 989,
-      "predicted": 694,
+      "predicted": 693,
       "correct": 655
      },
      "VerbForm=Fin": {
       "gold": 2253,
-      "predicted": 1864,
-      "correct": 1797
+      "predicted": 1849,
+      "correct": 1792
      },
      "VerbForm=Ger": {
       "gold": 58,
@@ -217,12 +217,12 @@
      },
      "VerbForm=Inf": {
       "gold": 420,
-      "predicted": 405,
+      "predicted": 403,
       "correct": 333
      },
      "VerbForm=Part": {
       "gold": 194,
-      "predicted": 214,
+      "predicted": 213,
       "correct": 148
      }
     }

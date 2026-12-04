@@ -61,7 +61,7 @@ Force a specific backend for benchmarking or for production stability.
 | `stanza` | Stanford neural pipeline (downloads pt models). | Highest accuracy; heavier and slower.      |
 | `brill` | Transformation-based learning tagger.          | Fast performance with good accuracy.       |
 | `lexicon` | Dictionary lookup from `tugalex`.              | Word-lookup tagging.                       |
-| `rules` | Closed-class table, tugalex, tugamorph and context rules; gives `Span` objects. | Offsets and the evidence for each tag. |
+| `rules` | Closed-class table, ambiguous-word table, tugamorph and context rules; gives `Span` objects. | Offsets and the evidence for each tag. |
 | `dummy` | Heuristics based on suffixes and common words. | Low-resource or no-dependency environments. |
 
 ```python

@@ -8,9 +8,9 @@
  "variety_evidence": "Linguateca page: CP is Público (Portugal) and CF is Folha (Brazil). Sent_id prefix CP or CF gives the variety",
  "words": "the words of the corpus, tags converted from visl_floresta by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 9367,
@@ -40,12 +40,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 76.75,
+   "accuracy": 76.89,
    "unaligned_tokens": 1005,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 75.35,
+   "accuracy": 75.47,
    "unaligned_tokens": 1368,
    "feats": null
   },
@@ -55,12 +55,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 80.82,
+   "accuracy": 80.8,
    "unaligned_tokens": 3565,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 84.65,
+   "accuracy": 84.66,
    "unaligned_tokens": 3565,
    "feats": {
     "full": {
@@ -75,8 +75,8 @@
     },
     "alltags": {
      "tokens": 206508,
-     "correct": 125368,
-     "accuracy": 60.71
+     "correct": 125388,
+     "accuracy": 60.72
     },
     "features": {
      "Mood": {
@@ -91,8 +91,8 @@
      },
      "VerbForm": {
       "tokens": 26537,
-      "correct": 19423,
-      "accuracy": 73.19
+      "correct": 19412,
+      "accuracy": 73.15
      },
      "Person": {
       "tokens": 0,
@@ -123,8 +123,8 @@
      },
      "VerbForm": {
       "tokens": 26537,
-      "correct": 19423,
-      "accuracy": 73.19
+      "correct": 19412,
+      "accuracy": 73.15
      },
      "Person": {
       "tokens": 0,
@@ -150,17 +150,17 @@
      },
      "Gender=Masc": {
       "gold": 0,
-      "predicted": 3364,
+      "predicted": 3354,
       "correct": 0
      },
      "Mood=Cnd": {
       "gold": 0,
-      "predicted": 657,
+      "predicted": 558,
       "correct": 0
      },
      "Mood=Ind": {
       "gold": 0,
-      "predicted": 12160,
+      "predicted": 12109,
       "correct": 0
      },
      "Mood=Sub": {
@@ -170,27 +170,27 @@
      },
      "Number=Plur": {
       "gold": 0,
-      "predicted": 5356,
+      "predicted": 5325,
       "correct": 0
      },
      "Number=Sing": {
       "gold": 0,
-      "predicted": 13146,
+      "predicted": 13034,
       "correct": 0
      },
      "Person=1": {
       "gold": 0,
-      "predicted": 2790,
+      "predicted": 2688,
       "correct": 0
      },
      "Person=2": {
       "gold": 0,
-      "predicted": 595,
+      "predicted": 594,
       "correct": 0
      },
      "Person=3": {
       "gold": 0,
-      "predicted": 9746,
+      "predicted": 9716,
       "correct": 0
      },
      "Tense=Fut": {
@@ -200,12 +200,12 @@
      },
      "Tense=Imp": {
       "gold": 0,
-      "predicted": 1820,
+      "predicted": 1817,
       "correct": 0
      },
      "Tense=Past": {
       "gold": 0,
-      "predicted": 4693,
+      "predicted": 4676,
       "correct": 0
      },
      "Tense=Pqp": {
@@ -215,13 +215,13 @@
      },
      "Tense=Pres": {
       "gold": 0,
-      "predicted": 5447,
+      "predicted": 5416,
       "correct": 0
      },
      "VerbForm=Fin": {
       "gold": 15877,
-      "predicted": 13717,
-      "correct": 11628
+      "predicted": 13567,
+      "correct": 11618
      },
      "VerbForm=Ger": {
       "gold": 863,
@@ -230,13 +230,13 @@
      },
      "VerbForm=Inf": {
       "gold": 5067,
-      "predicted": 4450,
+      "predicted": 4443,
       "correct": 3464
      },
      "VerbForm=Part": {
       "gold": 4730,
-      "predicted": 5371,
-      "correct": 3685
+      "predicted": 5361,
+      "correct": 3684
      }
     }
    }
@@ -262,8 +262,8 @@
    "tokens": 77201,
    "engines": {
     "dummy": 77.06,
-    "dummy+tugamorph": 77.4,
-    "lexicon": 76.05,
+    "dummy+tugamorph": 77.56,
+    "lexicon": 76.19,
     "brill": 94.1,
     "rules": 81.71,
     "rules+extras": 85.39
@@ -274,10 +274,10 @@
    "tokens": 129307,
    "engines": {
     "dummy": 75.68,
-    "dummy+tugamorph": 76.36,
-    "lexicon": 74.93,
+    "dummy+tugamorph": 76.49,
+    "lexicon": 75.04,
     "brill": 92.07,
-    "rules": 80.29,
+    "rules": 80.25,
     "rules+extras": 84.22
    }
   }

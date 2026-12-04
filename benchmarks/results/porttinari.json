@@ -8,9 +8,9 @@
  "variety_evidence": "The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1683,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 74.03,
+   "accuracy": 74.15,
    "unaligned_tokens": 0,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 70.49,
+   "accuracy": 70.59,
    "unaligned_tokens": 30,
    "feats": null
   },
@@ -37,12 +37,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 80.4,
+   "accuracy": 80.37,
    "unaligned_tokens": 106,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 82.41,
+   "accuracy": 82.46,
    "unaligned_tokens": 106,
    "feats": {
     "full": {
@@ -57,8 +57,8 @@
     },
     "alltags": {
      "tokens": 33580,
-     "correct": 15176,
-     "accuracy": 45.19
+     "correct": 15191,
+     "accuracy": 45.24
     },
     "features": {
      "Mood": {
@@ -83,8 +83,8 @@
      },
      "Number": {
       "tokens": 16911,
-      "correct": 2981,
-      "accuracy": 17.63
+      "correct": 2965,
+      "accuracy": 17.53
      },
      "Gender": {
       "tokens": 12909,
@@ -137,7 +137,7 @@
      },
      "Mood=Cnd": {
       "gold": 62,
-      "predicted": 126,
+      "predicted": 105,
       "correct": 58
      },
      "Mood=Imp": {
@@ -147,7 +147,7 @@
      },
      "Mood=Ind": {
       "gold": 2692,
-      "predicted": 2343,
+      "predicted": 2330,
       "correct": 2022
      },
      "Mood=Sub": {
@@ -162,12 +162,12 @@
      },
      "Number=Sing": {
       "gold": 12894,
-      "predicted": 2419,
-      "correct": 2188
+      "predicted": 2398,
+      "correct": 2172
      },
      "Person=1": {
       "gold": 381,
-      "predicted": 605,
+      "predicted": 584,
       "correct": 157
      },
      "Person=2": {
@@ -192,7 +192,7 @@
      },
      "Tense=Past": {
       "gold": 842,
-      "predicted": 869,
+      "predicted": 856,
       "correct": 735
      },
      "Tense=Pqp": {
@@ -207,7 +207,7 @@
      },
      "VerbForm=Fin": {
       "gold": 2900,
-      "predicted": 2614,
+      "predicted": 2580,
       "correct": 2227
      },
      "VerbForm=Ger": {
@@ -217,7 +217,7 @@
      },
      "VerbForm=Inf": {
       "gold": 871,
-      "predicted": 887,
+      "predicted": 878,
       "correct": 661
      },
      "VerbForm=Part": {

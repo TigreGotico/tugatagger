@@ -8,9 +8,9 @@
  "variety_evidence": "README names no variety. It credits PORTULAN CLARIN and Portuguese FCT projects and describes 'mostly newspaper text'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 3840,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 66.31,
+   "accuracy": 66.49,
    "unaligned_tokens": 0,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 62.36,
+   "accuracy": 62.48,
    "unaligned_tokens": 240,
    "feats": null
   },
@@ -37,12 +37,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 74.86,
+   "accuracy": 74.79,
    "unaligned_tokens": 6024,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 76.78,
+   "accuracy": 76.84,
    "unaligned_tokens": 6024,
    "feats": {
     "full": {
@@ -57,14 +57,14 @@
     },
     "alltags": {
      "tokens": 82298,
-     "correct": 31805,
-     "accuracy": 38.65
+     "correct": 31850,
+     "accuracy": 38.7
     },
     "features": {
      "Mood": {
       "tokens": 6122,
-      "correct": 4661,
-      "accuracy": 76.14
+      "correct": 4659,
+      "accuracy": 76.1
      },
      "Tense": {
       "tokens": 5951,
@@ -73,8 +73,8 @@
      },
      "VerbForm": {
       "tokens": 9713,
-      "correct": 7508,
-      "accuracy": 77.3
+      "correct": 7506,
+      "accuracy": 77.28
      },
      "Person": {
       "tokens": 7333,
@@ -83,8 +83,8 @@
      },
      "Number": {
       "tokens": 41986,
-      "correct": 6789,
-      "accuracy": 16.17
+      "correct": 6758,
+      "accuracy": 16.1
      },
      "Gender": {
       "tokens": 34780,
@@ -95,8 +95,8 @@
     "verb_features": {
      "Mood": {
       "tokens": 6122,
-      "correct": 4661,
-      "accuracy": 76.14
+      "correct": 4659,
+      "accuracy": 76.1
      },
      "Tense": {
       "tokens": 5951,
@@ -105,8 +105,8 @@
      },
      "VerbForm": {
       "tokens": 9713,
-      "correct": 7508,
-      "accuracy": 77.3
+      "correct": 7506,
+      "accuracy": 77.28
      },
      "Person": {
       "tokens": 6401,
@@ -132,12 +132,12 @@
      },
      "Gender=Masc": {
       "gold": 18634,
-      "predicted": 1319,
+      "predicted": 1313,
       "correct": 1091
      },
      "Mood=Cnd": {
       "gold": 166,
-      "predicted": 287,
+      "predicted": 223,
       "correct": 134
      },
      "Mood=Imp": {
@@ -147,8 +147,8 @@
      },
      "Mood=Ind": {
       "gold": 5640,
-      "predicted": 5123,
-      "correct": 4372
+      "predicted": 5091,
+      "correct": 4370
      },
      "Mood=Sub": {
       "gold": 311,
@@ -157,17 +157,17 @@
      },
      "Number=Plur": {
       "gold": 11655,
-      "predicted": 2289,
+      "predicted": 2282,
       "correct": 2174
      },
      "Number=Sing": {
       "gold": 30331,
-      "predicted": 5365,
-      "correct": 4615
+      "predicted": 5287,
+      "correct": 4584
      },
      "Person=1": {
       "gold": 461,
-      "predicted": 1180,
+      "predicted": 1108,
       "correct": 237
      },
      "Person=2": {
@@ -177,7 +177,7 @@
      },
      "Person=3": {
       "gold": 6858,
-      "predicted": 4104,
+      "predicted": 4097,
       "correct": 3940
      },
      "Tense=Fut": {
@@ -187,12 +187,12 @@
      },
      "Tense=Imp": {
       "gold": 519,
-      "predicted": 780,
+      "predicted": 772,
       "correct": 412
      },
      "Tense=Past": {
       "gold": 1916,
-      "predicted": 2102,
+      "predicted": 2085,
       "correct": 1755
      },
      "Tense=Pqp": {
@@ -202,27 +202,27 @@
      },
      "Tense=Pres": {
       "gold": 3180,
-      "predicted": 2190,
+      "predicted": 2183,
       "correct": 1981
      },
      "VerbForm=Fin": {
       "gold": 6005,
-      "predicted": 5835,
-      "correct": 4730
+      "predicted": 5739,
+      "correct": 4728
      },
      "VerbForm=Ger": {
       "gold": 155,
-      "predicted": 164,
+      "predicted": 161,
       "correct": 135
      },
      "VerbForm=Inf": {
       "gold": 1936,
-      "predicted": 1827,
+      "predicted": 1792,
       "correct": 1379
      },
      "VerbForm=Part": {
       "gold": 1617,
-      "predicted": 2084,
+      "predicted": 2078,
       "correct": 1264
      }
     }

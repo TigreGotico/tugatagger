@@ -66,7 +66,7 @@ table = json.loads(files("tugatagger").joinpath("data/ambiguous_pos.json").read_
 print(table["para"]["upos"])   # ['ADP', 'VERB']  -> backend picks 'ADP'
 ```
 
-The `tugalex` lexicon object only turns the table on. tugatagger does not read any attribute of it.
+The table ships with the package, so the `lexicon` backend and the rules engine use it with or without `tugalex` installed.
 
 Every other token goes to `_guess_pos`.
 

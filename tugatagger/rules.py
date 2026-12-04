@@ -94,14 +94,14 @@ def _suffix(word: str, lower: str) -> Optional[Span]:
     return None
 
 
-def _read(word: str, initial: bool, lexicon) -> Span:
+def _read(word: str, initial: bool) -> Span:
     lower = word.lower()
     if not word[0].isalnum() and not (len(word) > 1 and word[0] == "-"):
         return Span(word, 0, 0, "PUNCT", source="closed")
     if word[0].isdigit():
         return Span(word, 0, 0, "NUM", source="closed")
     span = _closed(word, lower)
-    if span is None and lexicon is not None:
+    if span is None:
         span = _lexicon(word, lower)
     if span is None and _data.HAS_TUGAMORPH:
         span = _morph(word, lower)
@@ -128,9 +128,9 @@ def _finite_verb_form(lower: str) -> bool:
     return False
 
 
-def _alternatives(lower: str, lexicon, span: Span) -> FrozenSet[str]:
+def _alternatives(lower: str, span: Span) -> FrozenSet[str]:
     """Other UPOS values the word can take."""
-    alts = set(_data.AMBIGUOUS_POS.get(lower, ())) if lexicon is not None else set()
+    alts = set(_data.AMBIGUOUS_POS.get(lower, ()))
     if lower in _CLOSED_VERB_ALT:
         alts.add("VERB")
     elif span.source == "default" and _data.HAS_TUGAMORPH and _finite_verb_form(lower):
@@ -285,14 +285,14 @@ def _ud_feats(span: Span) -> Dict[str, str]:
     return verb_feats(reading["tense_mood"], reading.get("person"), reading.get("number"))
 
 
-def analyze_text(text: str, lexicon=None) -> List[Span]:
-    """Tag `text`. A `lexicon` that is not None turns on the ambiguous-word table; its contents are not read."""
+def analyze_text(text: str) -> List[Span]:
+    """Tag `text` with the rules."""
     spans: List[Span] = []
     for m in tokenize(text):
         initial = not spans or spans[-1].text in _SENTENCE_END
-        read = _read(m.group(), initial, lexicon)
+        read = _read(m.group(), initial)
         spans.append(replace(read, start=m.start(), end=m.end()))
-    alts = [_alternatives(s.text.lower(), lexicon, s) for s in spans]
+    alts = [_alternatives(s.text.lower(), s) for s in spans]
     for name, rule in CONTEXT_RULES:
         for i in range(len(spans)):
             upos = rule(spans, alts, i)

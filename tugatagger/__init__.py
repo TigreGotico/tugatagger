@@ -163,10 +163,9 @@ class TugaTagger:
 
         Each `Span` has the offsets of its token (`text[span.start:span.end] == span.text`),
         its UPOS, an optional lemma and features, and `source`, the evidence that set the tag.
-        tugalex readings are used when this instance loaded the lexicon (engines "rules",
-        "lexicon" and "auto", or `load_lexicon()`); tugamorph is used when installed.
+        The ambiguous-word table always applies; tugamorph is used when installed.
         """
-        return analyze_text(text, self._lexicon)
+        return analyze_text(text)
 
     def tag_rules(self, sentence: str) -> List[Tuple[str, str]]:
         """Tag a sentence with the rule-based engine; one (token, UPOS) pair per span."""

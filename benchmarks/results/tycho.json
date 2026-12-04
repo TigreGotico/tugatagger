@@ -8,9 +8,9 @@
  "variety_evidence": "Tycho Brahe catalog: authors born in Brazil, Portugal and Africa, 1380 to 1978",
  "words": "the words of the corpus, tags converted from tycho by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 5335,
@@ -181,12 +181,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 71.01,
+   "accuracy": 71.04,
    "unaligned_tokens": 0,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 67.86,
+   "accuracy": 67.93,
    "unaligned_tokens": 136,
    "feats": null
   },
@@ -196,12 +196,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 73.06,
+   "accuracy": 73.02,
    "unaligned_tokens": 316,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 77.13,
+   "accuracy": 77.2,
    "unaligned_tokens": 316,
    "feats": {
     "full": {
@@ -216,24 +216,24 @@
     },
     "alltags": {
      "tokens": 93641,
-     "correct": 54821,
-     "accuracy": 58.54
+     "correct": 54907,
+     "accuracy": 58.64
     },
     "features": {
      "Mood": {
       "tokens": 10357,
-      "correct": 6427,
-      "accuracy": 62.05
+      "correct": 6410,
+      "accuracy": 61.89
      },
      "Tense": {
       "tokens": 10194,
-      "correct": 5432,
-      "accuracy": 53.29
+      "correct": 5429,
+      "accuracy": 53.26
      },
      "VerbForm": {
       "tokens": 15641,
-      "correct": 10858,
-      "accuracy": 69.42
+      "correct": 10839,
+      "accuracy": 69.3
      },
      "Person": {
       "tokens": 0,
@@ -242,8 +242,8 @@
      },
      "Number": {
       "tokens": 8747,
-      "correct": 568,
-      "accuracy": 6.49
+      "correct": 567,
+      "accuracy": 6.48
      },
      "Gender": {
       "tokens": 6535,
@@ -254,18 +254,18 @@
     "verb_features": {
      "Mood": {
       "tokens": 10357,
-      "correct": 6427,
-      "accuracy": 62.05
+      "correct": 6410,
+      "accuracy": 61.89
      },
      "Tense": {
       "tokens": 10194,
-      "correct": 5432,
-      "accuracy": 53.29
+      "correct": 5429,
+      "accuracy": 53.26
      },
      "VerbForm": {
       "tokens": 15641,
-      "correct": 10858,
-      "accuracy": 69.42
+      "correct": 10839,
+      "accuracy": 69.3
      },
      "Person": {
       "tokens": 0,
@@ -296,7 +296,7 @@
      },
      "Mood=Cnd": {
       "gold": 0,
-      "predicted": 457,
+      "predicted": 280,
       "correct": 0
      },
      "Mood=Imp": {
@@ -306,8 +306,8 @@
      },
      "Mood=Ind": {
       "gold": 9036,
-      "predicted": 7298,
-      "correct": 5898
+      "predicted": 7232,
+      "correct": 5881
      },
      "Mood=Sub": {
       "gold": 1158,
@@ -316,22 +316,22 @@
      },
      "Number=Plur": {
       "gold": 8747,
-      "predicted": 2901,
-      "correct": 568
+      "predicted": 2897,
+      "correct": 567
      },
      "Number=Sing": {
       "gold": 0,
-      "predicted": 7143,
+      "predicted": 6957,
       "correct": 0
      },
      "Person=1": {
       "gold": 0,
-      "predicted": 2933,
+      "predicted": 2747,
       "correct": 0
      },
      "Person=2": {
       "gold": 0,
-      "predicted": 397,
+      "predicted": 393,
       "correct": 0
      },
      "Person=3": {
@@ -346,13 +346,13 @@
      },
      "Tense=Imp": {
       "gold": 336,
-      "predicted": 1670,
+      "predicted": 1663,
       "correct": 238
      },
      "Tense=Past": {
       "gold": 3301,
-      "predicted": 2255,
-      "correct": 1599
+      "predicted": 2200,
+      "correct": 1598
      },
      "Tense=Pqp": {
       "gold": 165,
@@ -361,13 +361,13 @@
      },
      "Tense=Pres": {
       "gold": 5720,
-      "predicted": 3700,
-      "correct": 3232
+      "predicted": 3696,
+      "correct": 3230
      },
      "VerbForm=Fin": {
       "gold": 10357,
-      "predicted": 8734,
-      "correct": 7059
+      "predicted": 8491,
+      "correct": 7040
      },
      "VerbForm=Ger": {
       "gold": 666,
@@ -376,7 +376,7 @@
      },
      "VerbForm=Inf": {
       "gold": 2802,
-      "predicted": 2692,
+      "predicted": 2681,
       "correct": 1957
      },
      "VerbForm=Part": {

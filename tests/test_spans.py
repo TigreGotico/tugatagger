@@ -1,10 +1,10 @@
 """Span offsets and the rules engine on hand cases from the UD conventions."""
 import dataclasses
+import sys
 
 import pytest
 
 from tugatagger import Span, TugaTagger
-from tugatagger.rules import analyze_text
 
 SENTENCES = [
     "O gato preto pulou o muro.",
@@ -190,10 +190,9 @@ def test_bare_install_offsets_and_closed_tags():
     ]
 
 
-def test_lexicon_object_needs_no_homograph_table():
-    class Lexicon:
-        pass
-
-    spans = analyze_text("Eu jogo à bola", Lexicon())
-    assert [(s.text, s.upos) for s in spans] == [
+def test_ambiguous_words_need_no_tugalex_lexicon(monkeypatch):
+    monkeypatch.setitem(sys.modules, "tugalex", None)
+    tagger = TugaTagger(engine="rules")
+    assert tagger._lexicon is None
+    assert [(s.text, s.upos) for s in tagger.analyze("Eu jogo à bola")] == [
         ("Eu", "PRON"), ("jogo", "VERB"), ("à", "ADP"), ("bola", "NOUN")]
