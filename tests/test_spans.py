@@ -4,6 +4,7 @@ import dataclasses
 import pytest
 
 from tugatagger import Span, TugaTagger
+from tugatagger.rules import analyze_text
 
 SENTENCES = [
     "O gato preto pulou o muro.",
@@ -187,3 +188,12 @@ def test_bare_install_offsets_and_closed_tags():
         ("mar", 10, 13, spans[3].upos), (",", 13, 14, "PUNCT"), ("de", 15, 17, "ADP"),
         ("novo", 18, 22, spans[6].upos), (".", 22, 23, "PUNCT"),
     ]
+
+
+def test_lexicon_object_needs_no_homograph_table():
+    class Lexicon:
+        pass
+
+    spans = analyze_text("Eu jogo à bola", Lexicon())
+    assert [(s.text, s.upos) for s in spans] == [
+        ("Eu", "PRON"), ("jogo", "VERB"), ("à", "ADP"), ("bola", "NOUN")]

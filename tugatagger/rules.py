@@ -1,6 +1,6 @@
 """Rule-based span analysis.
 
-Evidence order for one token: closed-class table, tugalex homograph readings,
+Evidence order for one token: closed-class table, ambiguous-word readings,
 tugamorph verbal analysis, mid-sentence capital, suffix guess, NOUN. Context
 rules then revise homographs from the neighbouring tags.
 """
@@ -39,11 +39,11 @@ def _closed(word: str, lower: str) -> Optional[Span]:
     return None
 
 
-def _lexicon(word: str, lower: str, lexicon) -> Optional[Span]:
-    readings = lexicon.homographs.get(lower)
+def _lexicon(word: str, lower: str) -> Optional[Span]:
+    readings = _data.AMBIGUOUS_POS.get(lower)
     if readings is None:
         return None
-    return Span(word, 0, 0, next(iter(readings)), source="lexicon")
+    return Span(word, 0, 0, readings[0], source="lexicon")
 
 
 def _verbal_features(verbal) -> Dict[str, object]:
@@ -102,7 +102,7 @@ def _read(word: str, initial: bool, lexicon) -> Span:
         return Span(word, 0, 0, "NUM", source="closed")
     span = _closed(word, lower)
     if span is None and lexicon is not None:
-        span = _lexicon(word, lower, lexicon)
+        span = _lexicon(word, lower)
     if span is None and _data.HAS_TUGAMORPH:
         span = _morph(word, lower)
     if span is None and "-" in lower and not _data.HAS_TUGAMORPH:
@@ -130,7 +130,7 @@ def _finite_verb_form(lower: str) -> bool:
 
 def _alternatives(lower: str, lexicon, span: Span) -> FrozenSet[str]:
     """Other UPOS values the word can take."""
-    alts = set(lexicon.homographs.get(lower, ())) if lexicon is not None else set()
+    alts = set(_data.AMBIGUOUS_POS.get(lower, ())) if lexicon is not None else set()
     if lower in _CLOSED_VERB_ALT:
         alts.add("VERB")
     elif span.source == "default" and _data.HAS_TUGAMORPH and _finite_verb_form(lower):
@@ -286,7 +286,7 @@ def _ud_feats(span: Span) -> Dict[str, str]:
 
 
 def analyze_text(text: str, lexicon=None) -> List[Span]:
-    """Tag `text`. `lexicon` is a loaded tugalex lexicon or None."""
+    """Tag `text`. A `lexicon` that is not None turns on the ambiguous-word table; its contents are not read."""
     spans: List[Span] = []
     for m in tokenize(text):
         initial = not spans or spans[-1].text in _SENTENCE_END

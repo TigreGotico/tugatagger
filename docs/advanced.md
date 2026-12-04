@@ -56,13 +56,17 @@ Because the heuristic is context-free, it tags the first word of a sentence as `
 
 ## The lexicon backend
 
-`tag_lexicon` lowercases the sentence and splits trailing `.`, `!`, `?` into their own tokens. A token in the `tugalex` homograph table takes the first tag the table lists for it, with no disambiguation:
+`tag_lexicon` lowercases the sentence and splits trailing `.`, `!`, `?` into their own tokens. A token in the ambiguous-word table takes the first tag that the table lists for it, with no disambiguation. The table is `tugatagger/data/ambiguous_pos.json`. It maps 27 words to the UPOS values they can take, and each entry names its source:
 
 ```python
-import tugalex
-lex = tugalex.TugaLexicon()
-print(lex.homographs["para"])   # {'ADP': 'ˈpɐɾɐ', 'VERB': 'ˈpaɾɐ'}  -> backend picks 'ADP'
+import json
+from importlib.resources import files
+
+table = json.loads(files("tugatagger").joinpath("data/ambiguous_pos.json").read_text(encoding="utf-8"))
+print(table["para"]["upos"])   # ['ADP', 'VERB']  -> backend picks 'ADP'
 ```
+
+The `tugalex` lexicon object only turns the table on. tugatagger does not read any attribute of it.
 
 Every other token goes to `_guess_pos`.
 

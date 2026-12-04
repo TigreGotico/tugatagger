@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 try:
     from tugamorph import AnalysisConfig, PortugueseMorphAnalyzer, SuffixCategory
 except ImportError:
@@ -145,3 +148,13 @@ _RULES_EXTRA = {
     **dict.fromkeys("durante contra desde perante mediante".split(), "ADP"),
     **dict.fromkeys("tudo nada quem quais qual".split(), "PRON"),
 }
+
+
+def _load_ambiguous_pos() -> dict:
+    """word -> UPOS values the word can take, in order of preference."""
+    path = Path(__file__).parent / "data" / "ambiguous_pos.json"
+    with open(path, encoding="utf-8") as f:
+        return {word: row["upos"] for word, row in json.load(f).items()}
+
+
+AMBIGUOUS_POS = _load_ambiguous_pos()

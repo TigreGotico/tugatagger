@@ -75,7 +75,7 @@ The tags follow the UD Portuguese PUD treebank (`pt_pud`), the test set of the a
 The `rules` engine tries these sources in order and keeps the first reading that applies. Each span records the one that won in `source`.
 
 1. `closed`: the table of function words, contractions, numbers and punctuation.
-2. `lexicon`: the tugalex homograph table, when tugalex is installed. The first listed reading wins until a context rule changes it.
+2. `lexicon`: the ambiguous-word table `tugatagger/data/ambiguous_pos.json`, when tugalex is installed. The first listed reading wins until a context rule changes it.
 3. `morph`: the tugamorph verbal analysis, when tugamorph is installed. A present or subjunctive reading in the second person is ignored, because it matches plural nouns such as `pessoas`.
 4. `context`: a capitalised word in the middle of a sentence is `PROPN`.
 5. `suffix`: the tugamorph suffix category, then a table of endings.
@@ -106,7 +106,7 @@ Context rules then revise a tag from the tags next to it. Each rule has a name, 
 | `rules`, tugalex and tugamorph installed | 0.8167 |
 | `rules`, neither installed | 0.7960 |
 
-tugalex has few homographs, so it adds little. tugamorph adds most of the gain. For comparison, `dummy` scores 0.7266, `lexicon` 0.6954 and `brill` 0.855 on their own aligned sets.
+The ambiguous-word table has 27 words, so it adds little. tugamorph adds most of the gain. For comparison, `dummy` scores 0.7266, `lexicon` 0.6954 and `brill` 0.855 on their own aligned sets.
 
 ---
 [← API reference](api.md) · [Home](../README.md)
