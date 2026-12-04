@@ -111,3 +111,25 @@ def test_bare_noun_subject_before_a_finite_verb_is_a_noun(text, word):
 ])
 def test_first_person_verb_without_a_following_finite_verb_stays_a_verb(text, word):
     assert tag_of(text, word) == "VERB"
+
+
+@pytest.mark.parametrize("text,word", [
+    ("Fui ao Porto.", "Porto"),
+    ("O FC Porto ganhou.", "Porto"),
+    ("Vivo no Porto há anos.", "Porto"),
+])
+def test_capitalised_ambiguous_word_mid_sentence_is_a_proper_noun(text, word):
+    assert tag_of(text, word) == "PROPN"
+
+
+@pytest.mark.parametrize("text,word", [
+    ("O navio chegou ao porto.", "porto"),
+    ("Porto de abrigo é o que procuro.", "Porto"),
+    ("FUI AO PORTO.", "PORTO"),
+])
+def test_ambiguous_word_keeps_the_table_reading_when_not_capitalised_mid_sentence(text, word):
+    assert tag_of(text, word) == "NOUN"
+
+
+def test_sentence_initial_ambiguous_word_keeps_the_table_reading():
+    assert tag_of("Forma o grupo agora.", "Forma") == "VERB"
