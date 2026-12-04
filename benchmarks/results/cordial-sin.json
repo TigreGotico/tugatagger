@@ -287,12 +287,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 77.46,
+   "accuracy": 77.49,
    "unaligned_tokens": 3814,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 81.96,
+   "accuracy": 82.01,
    "unaligned_tokens": 3814,
    "feats": {
     "full": {
@@ -307,8 +307,8 @@
     },
     "alltags": {
      "tokens": 66032,
-     "correct": 45091,
-     "accuracy": 68.29
+     "correct": 45108,
+     "accuracy": 68.31
     },
     "features": {
      "Mood": {
@@ -467,7 +467,7 @@
      },
      "VerbForm=Inf": {
       "gold": 2023,
-      "predicted": 1542,
+      "predicted": 1535,
       "correct": 1320
      },
      "VerbForm=Part": {

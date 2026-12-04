@@ -37,28 +37,28 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 77.14,
+   "accuracy": 77.09,
    "unaligned_tokens": 55,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 81.03,
+   "accuracy": 81.02,
    "unaligned_tokens": 55,
    "feats": {
     "full": {
      "tokens": 5997,
-     "correct": 778,
-     "accuracy": 12.97
+     "correct": 777,
+     "accuracy": 12.96
     },
     "core": {
      "tokens": 5721,
-     "correct": 810,
-     "accuracy": 14.16
+     "correct": 809,
+     "accuracy": 14.14
     },
     "alltags": {
      "tokens": 10099,
-     "correct": 4312,
-     "accuracy": 42.7
+     "correct": 4310,
+     "accuracy": 42.68
     },
     "features": {
      "Mood": {
@@ -73,8 +73,8 @@
      },
      "VerbForm": {
       "tokens": 1428,
-      "correct": 1126,
-      "accuracy": 78.85
+      "correct": 1125,
+      "accuracy": 78.78
      },
      "Person": {
       "tokens": 1441,
@@ -105,8 +105,8 @@
      },
      "VerbForm": {
       "tokens": 1358,
-      "correct": 1076,
-      "accuracy": 79.23
+      "correct": 1075,
+      "accuracy": 79.16
      },
      "Person": {
       "tokens": 997,
@@ -217,8 +217,8 @@
      },
      "VerbForm=Inf": {
       "gold": 224,
-      "predicted": 207,
-      "correct": 167
+      "predicted": 205,
+      "correct": 166
      },
      "VerbForm=Part": {
       "gold": 146,

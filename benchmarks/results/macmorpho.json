@@ -49,12 +49,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 79.67,
+   "accuracy": 79.9,
    "unaligned_tokens": 1109,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 82.21,
+   "accuracy": 82.24,
    "unaligned_tokens": 1109,
    "feats": null
   }
