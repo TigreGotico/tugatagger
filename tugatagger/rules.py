@@ -94,6 +94,11 @@ def _suffix(word: str, lower: str) -> Optional[Span]:
     return None
 
 
+def _mid_sentence_capital(word: str, initial: bool) -> bool:
+    """A capitalised, non-initial word that is not all caps; the ambiguous-word table does not apply."""
+    return word[0].isupper() and not initial and not word.isupper()
+
+
 def _read(word: str, initial: bool) -> Span:
     lower = word.lower()
     if not word[0].isalnum() and not (len(word) > 1 and word[0] == "-"):
@@ -101,7 +106,7 @@ def _read(word: str, initial: bool) -> Span:
     if word[0].isdigit():
         return Span(word, 0, 0, "NUM", source="closed")
     span = _closed(word, lower)
-    if span is None:
+    if span is None and not _mid_sentence_capital(word, initial):
         span = _lexicon(word, lower)
     if span is None and _data.HAS_TUGAMORPH:
         span = _morph(word, lower)
@@ -128,9 +133,9 @@ def _finite_verb_form(lower: str) -> bool:
     return False
 
 
-def _alternatives(lower: str, span: Span) -> FrozenSet[str]:
+def _alternatives(lower: str, span: Span, table: bool) -> FrozenSet[str]:
     """Other UPOS values the word can take."""
-    alts = set(_data.AMBIGUOUS_POS.get(lower, ()))
+    alts = set(_data.AMBIGUOUS_POS.get(lower, ())) if table else set()
     if lower in _CLOSED_VERB_ALT:
         alts.add("VERB")
     elif span.source == "default" and _data.HAS_TUGAMORPH and _finite_verb_form(lower):
@@ -288,11 +293,14 @@ def _ud_feats(span: Span) -> Dict[str, str]:
 def analyze_text(text: str) -> List[Span]:
     """Tag `text` with the rules."""
     spans: List[Span] = []
+    initials: List[bool] = []
     for m in tokenize(text):
         initial = not spans or spans[-1].text in _SENTENCE_END
+        initials.append(initial)
         read = _read(m.group(), initial)
         spans.append(replace(read, start=m.start(), end=m.end()))
-    alts = [_alternatives(s.text.lower(), s) for s in spans]
+    alts = [_alternatives(s.text.lower(), s, not _mid_sentence_capital(s.text, initial))
+            for s, initial in zip(spans, initials)]
     for name, rule in CONTEXT_RULES:
         for i in range(len(spans)):
             upos = rule(spans, alts, i)
