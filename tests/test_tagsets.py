@@ -29,7 +29,7 @@ DOCUMENTED = [
     ("acdc_palavras", "PROP", None, "PROPN", {}),
     ("acdc_palavras", "ADJ_n_NUMord", None, "ADJ", {}),                                      # AC/DC page: ADJ_n_NUMord
     ("acdc_palavras", "KS", None, "SCONJ", {}),
-    ("acdc_palavras", "PU", ",", "PUNCT", {}),
+    ("acdc_palavras", "", ",", "PUNCT", {}),                                                  # the page lists no punctuation pos: the token text decides
     ("colonia", "NOM", None, "NOUN", {}),                                                    # Table 3: NOM mesa
     ("colonia", "PREP", None, "ADP", {}),                                                    # Table 3: PREP de
     ("colonia", "SENT", None, "PUNCT", {}),
@@ -86,6 +86,16 @@ def test_every_row_cites_a_source_and_every_file_has_lossy_notes(tagset):
     assert spec["lossy"]
     for row in spec.get("rows", []):
         assert row["source"] and row["upos"]
+
+
+def test_a_child_row_overrides_the_parent_row_and_a_child_suffix_table_overrides_the_parent_entry():
+    rows = [r for r in load("cordial_sin")["rows"] if r["tag"] == "QT"]
+    parent = [r for r in load("tycho")["rows"] if r["tag"] == "QT"]
+    assert len(rows) == 1 and rows[0]["source"].startswith("cordial-sin/")
+    assert len(parent) == 1 and parent[0]["source"].startswith("tycho/")
+    assert to_ud("tycho", "VB-R-3S")[1]["Tense"] == "Fut"
+    assert to_ud("cordial_sin", "VB-R-3S") == ("VERB", {"VerbForm": "Fin", "Person": "3", "Number": "Sing"})
+    assert any("VB-R" in note for note in load("cordial_sin")["lossy"])
 
 
 def test_json_files_parse():

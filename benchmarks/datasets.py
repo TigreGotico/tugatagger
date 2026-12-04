@@ -52,7 +52,7 @@ class Dataset:
     unavailable: str = ""  # why the data cannot be read and no reader exists
     access: str = ""  # how to get data that the benchmark does not download
     gap: str = ""  # what the saved documentation of the format or the tagset lacks
-    documented: bool = True  # False: the layout or the tagset is not documented
+    documented: bool = True  # False: the layout or the tagset is not documented, so a reader is unverified or missing
 
     @property
     def treebank(self) -> str:
@@ -77,7 +77,7 @@ class Dataset:
     @property
     def status(self) -> str:
         if not self.documented:
-            return "format undocumented"
+            return "reader unverified" if self.reader else "format undocumented"
         return "reader ready, data not available" if self.access else "scored"
 
 
@@ -395,15 +395,15 @@ DATASETS: Dict[str, Dataset] = {d.name: d for d in [
            "PORTULAN CLARIN page: geographic coverage Portugal",
            read_cintil_corpus, "cintil",
            "PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/",
-           "The notes give four columns and no sample: the tab separator and the '#' between POS and inflection are assumed", True),
+           "The notes give four columns and no sample: the tab separator and the '#' between POS and inflection are assumed", False),
           ("cetempublico", "Free to registered users, research use only (Leia-me)", "pt-PT",
            "Linguateca page: European Portuguese, Público", read_palavras, "acdc_palavras",
            "Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version",
-           "No raw vertical sample is saved: the column order word, lemma, pos follows the CWB attribute list of the AC/DC page", True),
+           "No raw vertical sample is saved: the column order word, lemma, pos follows the CWB attribute list of the AC/DC page", False),
           ("cetenfolha", "Free text by FTP, licence text not found", "pt-BR",
            "Linguateca page: Folha de S. Paulo 1994", read_palavras, "acdc_palavras",
            "FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version",
-           "No annotated vertical documentation for CETENFolha is saved: the layout of CETEMPúblico is assumed", True),
+           "No annotated vertical documentation for CETENFolha is saved: the layout of CETEMPúblico is assumed", False),
           ("c-oral-rom", "Academic non-commercial use", "pt-PT",
            "PORTULAN CLARIN page: geographic coverage Portugal", None, "",
            "PORTULAN CLARIN, click-through licence, no account (C-ORAL-ROM_EXM): https://portulanclarin.net/repository/download/362a2020cf5711e1a404080027e73ea28eaaf998e9aa47739841451ea4e16f51/",
@@ -411,6 +411,6 @@ DATASETS: Dict[str, Dataset] = {d.name: d for d in [
           ("colonia", "Not verified", "historical, mixed",
            "Zampieri and Becker 2013: 52 Brazilian texts and 48 European texts", read_colonia, "colonia",
            "The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger",
-           "No file samples or host: three columns token, tag, lemma follow the paper. One file layout is assumed", True),
+           "No file samples or host: three columns token, tag, lemma follow the paper. One file layout is assumed", False),
       ]],
 ]}

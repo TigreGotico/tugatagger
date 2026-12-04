@@ -135,7 +135,9 @@ def test_a_gated_corpus_without_its_directory_is_data_not_available(monkeypatch)
 def test_every_dataset_has_a_reader_or_names_why_not():
     for ds in DATASETS.values():
         assert ds.reader or ds.repo or ds.unavailable
-    assert {n for n, d in DATASETS.items() if d.status == "format undocumented"} == {"cintil-upos", "c-oral-rom"}
+    assert {n for n, d in DATASETS.items() if d.status == "format undocumented"} == {"c-oral-rom"}
+    assert {n for n, d in DATASETS.items() if d.status == "reader unverified"} == {
+        "cintil-upos", "cintil-corpus", "cetempublico", "cetenfolha", "colonia"}
 
 
 def _gated(monkeypatch, tmp_path, name, files, encoding="utf-8"):
@@ -172,9 +174,9 @@ def test_cintil_upos_reader_reads_conllu(monkeypatch, tmp_path):
 
 
 def test_palavras_reader_for_cetempublico_and_cetenfolha(monkeypatch, tmp_path):
-    # Vertical text, one token per line: word, lemma, pos. Pos values are the AC/DC word classes. The words are invented.
-    vrt = ("<ext n=1 sec=nd sem=91a>\n<s>\nO\to\tDET_artd\nsol\tsol\tN\nbrilhou\tbrilhar\tV\n,\t,\tPU\n"
-           "do\tde+o\tPRP+DET\nRui\tRui\tPROP\n.\t.\tPU\n</s>\n<s>\nEla\tela\tPERS\n</s>\n</ext>\n")
+    # Vertical text, one token per line: word, lemma, pos. Pos values are the AC/DC word classes. The saved page lists none for punctuation, so that pos is empty and the token text decides. The words are invented.
+    vrt = ("<ext n=1 sec=nd sem=91a>\n<s>\nO\to\tDET_artd\nsol\tsol\tN\nbrilhou\tbrilhar\tV\n,\t,\t\n"
+           "do\tde+o\tPRP+DET\nRui\tRui\tPROP\n.\t.\t\n</s>\n<s>\nEla\tela\tPERS\n</s>\n</ext>\n")
     for name in ("cetempublico", "cetenfolha"):
         sentences = _gated(monkeypatch, tmp_path, name, {"a.vrt": vrt}, encoding="latin-1")
         assert [t[:2] for t in sentences[0].tokens] == [

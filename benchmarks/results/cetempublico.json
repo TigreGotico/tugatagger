@@ -1,7 +1,7 @@
 {
  "dataset": "cetempublico",
  "status": "data not available",
- "corpus_status": "reader ready, data not available",
+ "corpus_status": "reader unverified",
  "reason": "Set TUGATAGGER_BENCH_CETEMPUBLICO_DIR to the directory of the corpus. Access: Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version",
  "access": "Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version",
  "env_var": "TUGATAGGER_BENCH_CETEMPUBLICO_DIR",

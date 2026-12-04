@@ -1,7 +1,7 @@
 {
  "dataset": "cetenfolha",
  "status": "data not available",
- "corpus_status": "reader ready, data not available",
+ "corpus_status": "reader unverified",
  "reason": "Set TUGATAGGER_BENCH_CETENFOLHA_DIR to the directory of the corpus. Access: FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version",
  "access": "FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version",
  "env_var": "TUGATAGGER_BENCH_CETENFOLHA_DIR",

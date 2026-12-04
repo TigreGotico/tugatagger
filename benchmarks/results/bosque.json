@@ -8,9 +8,9 @@
  "variety_evidence": "README: 'contains both European (CETEMPúblico) and Brazilian (CETENFolha) variants'. Sent_id prefix CP is European, CF is Brazilian",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.5.0a1",
+  "tugatagger": "0.6.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a2",
+  "tugamorph": "0.0.8a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1167,
@@ -42,7 +42,7 @@
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 80.1,
+   "accuracy": 80.11,
    "unaligned_tokens": 222,
    "feats": {
     "full": {
@@ -248,7 +248,7 @@
     "lexicon": 68.37,
     "brill": 90.98,
     "rules": 80.0,
-    "rules+extras": 80.91
+    "rules+extras": 80.92
    }
   },
   "pt-PT": {

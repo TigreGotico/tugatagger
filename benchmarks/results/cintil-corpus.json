@@ -1,7 +1,7 @@
 {
  "dataset": "cintil-corpus",
  "status": "data not available",
- "corpus_status": "reader ready, data not available",
+ "corpus_status": "reader unverified",
  "reason": "Set TUGATAGGER_BENCH_CINTIL_CORPUS_DIR to the directory of the corpus. Access: PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/",
  "access": "PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/",
  "env_var": "TUGATAGGER_BENCH_CINTIL_CORPUS_DIR",

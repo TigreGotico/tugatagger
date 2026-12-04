@@ -8,9 +8,9 @@
  "variety_evidence": "README: 'The Brazilian Portuguese UD is converted from the Google Universal Dependency Treebanks'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.5.0a1",
+  "tugatagger": "0.6.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a2",
+  "tugamorph": "0.0.8a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1200,
