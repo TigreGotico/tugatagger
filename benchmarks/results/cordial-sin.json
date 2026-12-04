@@ -272,7 +272,7 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 75.06,
+   "accuracy": 75.07,
    "unaligned_tokens": 3759,
    "feats": null
   },
@@ -485,8 +485,8 @@
   "verb_tokens": 12771,
   "verb_tokens_with_feats": 12771,
   "by_feature": {
-   "Mood": 9812,
-   "Tense": 9722,
+   "Mood": 9799,
+   "Tense": 9709,
    "VerbForm": 12771,
    "Person": 9897,
    "Number": 13928,

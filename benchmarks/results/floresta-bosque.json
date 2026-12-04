@@ -262,7 +262,7 @@
    "tokens": 77201,
    "engines": {
     "dummy": 77.06,
-    "dummy+tugamorph": 77.41,
+    "dummy+tugamorph": 77.4,
     "lexicon": 76.05,
     "brill": 94.1,
     "rules": 81.71,
