@@ -22,6 +22,9 @@ _VERBAL_KEYS = frozenset({"tense_mood", "person", "number", "clitics"})
 _PRESENT_ENDINGS = ("amos", "emos", "imos", "ais", "eis", "as", "es", "am", "em", "is", "o", "a", "e")
 _CLITIC_PRONOUNS = frozenset({"me", "te", "se", "lhe", "lhes", "nos", "vos"})
 _VERBAL_CUES = frozenset("não quando só nunca sempre hoje agora ontem amanhã".split())
+_PAST_ADVERBS = frozenset(("ontem", "anteontem"))
+_INFINITIVE_AUX = frozenset(("ser", "estar", "ter", "haver"))
+_NON_FINITE = frozenset(("none", "infinitive", "gerund", "participle"))
 _DEMONSTRATIVES = frozenset(
     "este esta estes estas esse essa esses essas aquele aquela aqueles aquelas".split())
 
@@ -189,6 +192,36 @@ def _a_before_infinitive(spans: List[Span], alts: List[FrozenSet[str]], i: int) 
     return None
 
 
+def _finite_verb_follows(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> bool:
+    """True when a finite verb follows spans[i] in its clause, with only "não", clitics,
+    adjectives, one bare noun or "de" and a noun in between: "gosto não chega", "jogo limpo é raro".
+
+    A finite verb is a closed-table or tugamorph verb that is not an infinitive. A noun
+    that only has a verb reading in `alts` ("chega", "falta") counts after "não".
+    Suffix guesses do not count, and a comma, conjunction or other word ends the search.
+    """
+    nouns_left = 1
+    seen_de = False
+    for j in range(i + 1, len(spans)):
+        span, text = spans[j], spans[j].text.lower()
+        if span.upos in ("VERB", "AUX") and span.source in ("closed", "morph") \
+                and span.features.get("tense_mood") not in _NON_FINITE \
+                and text not in _INFINITIVE_AUX:
+            return True
+        if span.upos == "NOUN" and "VERB" in alts[j] and text.endswith(("a", "e")) \
+                and spans[j - 1].text.lower() == "não":
+            return True
+        if text == "não" or text in _CLITIC_PRONOUNS or span.upos == "ADJ":
+            continue
+        if text == "de" and not seen_de:
+            seen_de, nouns_left = True, 1
+        elif span.upos in ("NOUN", "PROPN") and nouns_left:
+            nouns_left -= 1
+        else:
+            return False
+    return False
+
+
 def _bare_first_person(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
     """A noun homograph in -o is a first person verb after a time adverb, "não", "quando",
     "Se" at the sentence start, an adverbial phrase at the clause start, or a clause
@@ -202,11 +235,17 @@ def _bare_first_person(spans: List[Span], alts: List[FrozenSet[str]], i: int) ->
             or i == 0 or i + 1 >= len(spans) or spans[i + 1].text in _SENTENCE_END:
         return None
     previous = spans[i - 1]
-    if previous.text.lower() in _VERBAL_CUES or previous.text == "Se":
+    cue = previous.text.lower()
+    if cue in _PAST_ADVERBS:
+        return None
+    if cue in _VERBAL_CUES or previous.text == "Se":
+        # "Quando" opens a subordinate clause: a finite verb after it is the main verb.
+        if cue != "quando" and _finite_verb_follows(spans, alts, i):
+            return None
         return "VERB"
     if previous.upos == "NOUN" and i >= 2 and spans[i - 2].upos == "ADP" \
             and (i == 2 or spans[i - 3].text in _SENTENCE_END):
-        return "VERB"
+        return None if _finite_verb_follows(spans, alts, i) else "VERB"
     if previous.text == ",":
         start = i - 1
         while start > 0 and spans[start - 1].text not in _SENTENCE_END:
