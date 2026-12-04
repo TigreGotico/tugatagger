@@ -8,9 +8,9 @@
  "variety_evidence": "Linguateca page: CP is Público (Portugal) and CF is Folha (Brazil). Sent_id prefix CP or CF gives the variety",
  "words": "the words of the corpus, tags converted from visl_floresta by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.6.1a1",
+  "tugatagger": "0.6.2a2",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.9a1",
+  "tugamorph": "0.1.1a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 9367,
@@ -55,12 +55,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 80.8,
+   "accuracy": 80.81,
    "unaligned_tokens": 3565,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 84.66,
+   "accuracy": 84.68,
    "unaligned_tokens": 3565,
    "feats": {
     "full": {
@@ -75,8 +75,8 @@
     },
     "alltags": {
      "tokens": 206508,
-     "correct": 125388,
-     "accuracy": 60.72
+     "correct": 125422,
+     "accuracy": 60.73
     },
     "features": {
      "Mood": {
@@ -265,7 +265,7 @@
     "dummy+tugamorph": 77.56,
     "lexicon": 76.19,
     "brill": 94.1,
-    "rules": 81.71,
+    "rules": 81.7,
     "rules+extras": 85.39
    }
   },
@@ -277,8 +277,8 @@
     "dummy+tugamorph": 76.49,
     "lexicon": 75.04,
     "brill": 92.07,
-    "rules": 80.25,
-    "rules+extras": 84.22
+    "rules": 80.28,
+    "rules+extras": 84.25
    }
   }
  }

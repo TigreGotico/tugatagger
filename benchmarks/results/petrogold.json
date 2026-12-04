@@ -8,9 +8,9 @@
  "variety_evidence": "README: 'academic texts from the oil & gas domain in Brazilian Portuguese'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.1a1",
+  "tugatagger": "0.6.2a2",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.9a1",
+  "tugamorph": "0.1.1a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1039,

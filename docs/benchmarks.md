@@ -15,24 +15,24 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 | Dataset | Variety | Tokens | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | pt-PT+pt-BR | 27604 | 74.70 | 72.20 | 68.42 | 91.15 | 78.86 | 80.14 |
+| bosque | pt-PT+pt-BR | 27604 | 74.70 | 72.20 | 68.42 | 91.15 | 78.91 | 80.19 |
 | bosque pt-BR | pt-BR | 10313 | 75.58 | 72.62 | 68.45 | 90.98 | 79.99 | 80.93 |
-| bosque pt-PT | pt-PT | 17291 | 74.18 | 71.96 | 68.40 | 91.24 | 78.19 | 79.68 |
-| gsd | pt-BR | 31477 | 75.59 | 72.71 | 67.37 | 71.64 | 80.39 | 81.26 |
-| pud | unspecified | 23407 | 74.38 | 72.90 | 69.62 | 79.69 | 79.53 | 81.50 |
-| cintil | pt-PT (inferred) | 82298 | 68.94 | 66.49 | 62.48 | 79.16 | 74.79 | 76.84 |
+| bosque pt-PT | pt-PT | 17291 | 74.18 | 71.96 | 68.40 | 91.24 | 78.27 | 79.75 |
+| gsd | pt-BR | 31477 | 75.59 | 72.71 | 67.37 | 71.64 | 80.41 | 81.28 |
+| pud | unspecified | 23407 | 74.38 | 72.90 | 69.62 | 79.69 | 79.51 | 81.48 |
+| cintil | pt-PT (inferred) | 82298 | 68.94 | 66.49 | 62.48 | 79.16 | 74.84 | 76.89 |
 | petrogold | pt-BR | 29623 | 76.02 | 73.30 | 72.96 | 87.03 | 80.22 | 79.45 |
-| porttinari | pt-BR (inferred) | 33580 | 75.78 | 74.15 | 70.59 | 77.16 | 80.37 | 82.46 |
-| dantestocks | pt-BR | 10061 | 56.17 | 55.59 | 53.27 | 66.03 | 61.73 | 62.60 |
-| portjur | pt-BR (inferred) | 20345 | 76.07 | 74.19 | 72.80 | 79.13 | 79.90 | 81.00 |
+| porttinari | pt-BR (inferred) | 33580 | 75.78 | 74.15 | 70.59 | 77.16 | 80.39 | 82.48 |
+| dantestocks | pt-BR | 10061 | 56.17 | 55.59 | 53.27 | 66.03 | 61.74 | 62.61 |
+| portjur | pt-BR (inferred) | 20345 | 76.07 | 74.19 | 72.80 | 79.13 | 79.92 | 81.02 |
 | pprincipe | pt-BR (inferred) | 16800 | 71.85 | 75.79 | 74.34 | 84.18 | 75.60 | 81.99 |
 | alienista | pt-BR (inferred) | 10099 | 73.14 | 74.08 | 71.50 | 81.19 | 77.09 | 81.02 |
-| floresta-bosque | pt-PT+pt-BR | 206508 | 76.20 | 76.89 | 75.47 | 92.83 | 80.80 | 84.66 |
-| floresta-bosque pt-BR | pt-BR | 77201 | 77.06 | 77.56 | 76.19 | 94.10 | 81.71 | 85.39 |
-| floresta-bosque pt-PT | pt-PT | 129307 | 75.68 | 76.49 | 75.04 | 92.07 | 80.25 | 84.22 |
+| floresta-bosque | pt-PT+pt-BR | 206508 | 76.20 | 76.89 | 75.47 | 92.83 | 80.81 | 84.68 |
+| floresta-bosque pt-BR | pt-BR | 77201 | 77.06 | 77.56 | 76.19 | 94.10 | 81.70 | 85.39 |
+| floresta-bosque pt-PT | pt-PT | 129307 | 75.68 | 76.49 | 75.04 | 92.07 | 80.28 | 84.25 |
 | macmorpho | pt-BR | 121657 | 75.41 | 74.24 | 69.79 | 65.34 | 79.87 | 82.29 |
-| tycho | historical, mixed | 93641 | 69.45 | 71.04 | 67.93 | 79.77 | 73.02 | 77.20 |
-| cordial-sin | pt-PT dialects | 66032 | 71.82 | 75.18 | 74.63 | 74.97 | 77.50 | 82.01 |
+| tycho | historical, mixed | 93641 | 69.45 | 71.04 | 67.93 | 79.77 | 73.05 | 77.23 |
+| cordial-sin | pt-PT dialects | 66032 | 71.82 | 75.18 | 74.63 | 74.97 | 77.52 | 82.03 |
 
 The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph`, `lexicon`, `brill` and `rules+extras` run with them installed. A treebank with sentence-level varieties has one extra row for each variety.
 
@@ -44,7 +44,7 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file.
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache. CORDIAL-SIN (CC BY-NC-ND) also downloads to the cache, for evaluation only. The corpora behind a registration or click-through licence read from the directory in `TUGATAGGER_BENCH_<NAME>_DIR`, for example `TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR`.
 - Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page. Result files are always regenerated for all engines together.
-- Tagger version: tugatagger 0.6.1a1.
+- Tagger version: tugatagger 0.6.2a2.
 
 ## FEATS
 
@@ -98,18 +98,18 @@ Three scores, each in percent, over the scored tokens of the gold:
 | AllTags (UPOS and FEATS) | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | bosque | – | – | – | – | – | 36.42 |
-| gsd | – | – | – | – | – | 56.60 |
+| gsd | – | – | – | – | – | 56.62 |
 | pud | – | – | – | – | – | 32.49 |
-| cintil | – | – | – | – | – | 38.70 |
+| cintil | – | – | – | – | – | 38.75 |
 | petrogold | – | – | – | – | – | 35.78 |
-| porttinari | – | – | – | – | – | 45.24 |
-| dantestocks | – | – | – | – | – | 36.48 |
-| portjur | – | – | – | – | – | 39.68 |
+| porttinari | – | – | – | – | – | 45.26 |
+| dantestocks | – | – | – | – | – | 36.49 |
+| portjur | – | – | – | – | – | 39.70 |
 | pprincipe | – | – | – | – | – | 45.30 |
 | alienista | – | – | – | – | – | 42.68 |
-| floresta-bosque | – | – | – | – | – | 60.72 |
-| tycho | – | – | – | – | – | 58.64 |
-| cordial-sin | – | – | – | – | – | 68.30 |
+| floresta-bosque | – | – | – | – | – | 60.73 |
+| tycho | – | – | – | – | – | 58.66 |
+| cordial-sin | – | – | – | – | – | 68.32 |
 
 The next table gives the accuracy on each feature separately. A feature is scored on the tokens where the gold has it, and the engine counts as wrong when it predicts another value or none. The cell shows the accuracy and, in brackets, the number of gold tokens. The engine reads Number and Gender on verbs and participles only, so a nominal token with a gold Number or Gender counts as wrong.
 
