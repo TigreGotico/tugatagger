@@ -8,9 +8,9 @@
  "variety_evidence": "README: 'a collection of Brazilian Portuguese tweets on the stock market domain'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 501,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 55.44,
+   "accuracy": 55.59,
    "unaligned_tokens": 0,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 53.16,
+   "accuracy": 53.27,
    "unaligned_tokens": 393,
    "feats": null
   },
@@ -37,7 +37,7 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 61.74,
+   "accuracy": 61.73,
    "unaligned_tokens": 1758,
    "feats": null
   },
@@ -83,8 +83,8 @@
      },
      "Number": {
       "tokens": 3579,
-      "correct": 522,
-      "accuracy": 14.59
+      "correct": 520,
+      "accuracy": 14.53
      },
      "Gender": {
       "tokens": 2659,
@@ -137,7 +137,7 @@
      },
      "Mood=Cnd": {
       "gold": 7,
-      "predicted": 18,
+      "predicted": 16,
       "correct": 6
      },
      "Mood=Imp": {
@@ -147,7 +147,7 @@
      },
      "Mood=Ind": {
       "gold": 540,
-      "predicted": 433,
+      "predicted": 432,
       "correct": 345
      },
      "Mood=Sub": {
@@ -162,12 +162,12 @@
      },
      "Number=Sing": {
       "gold": 2926,
-      "predicted": 459,
-      "correct": 419
+      "predicted": 457,
+      "correct": 417
      },
      "Person=1": {
       "gold": 108,
-      "predicted": 111,
+      "predicted": 109,
       "correct": 48
      },
      "Person=2": {
@@ -192,7 +192,7 @@
      },
      "Tense=Past": {
       "gold": 146,
-      "predicted": 164,
+      "predicted": 163,
       "correct": 122
      },
      "Tense=Pres": {
@@ -202,7 +202,7 @@
      },
      "VerbForm=Fin": {
       "gold": 715,
-      "predicted": 483,
+      "predicted": 480,
       "correct": 396
      },
      "VerbForm=Ger": {

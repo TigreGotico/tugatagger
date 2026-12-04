@@ -8,9 +8,9 @@
  "variety_evidence": "CORDIAL-SIN is the Syntax-oriented Corpus of Portuguese Dialects: spoken dialectal European Portuguese from 42 locations",
  "words": "the words of the corpus, tags converted from cordial_sin by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 7179,
@@ -272,12 +272,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 75.07,
+   "accuracy": 75.18,
    "unaligned_tokens": 3759,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 74.57,
+   "accuracy": 74.63,
    "unaligned_tokens": 3759,
    "feats": null
   },
@@ -287,7 +287,7 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 77.49,
+   "accuracy": 77.5,
    "unaligned_tokens": 3814,
    "feats": null
   },
@@ -307,7 +307,7 @@
     },
     "alltags": {
      "tokens": 66032,
-     "correct": 45100,
+     "correct": 45102,
      "accuracy": 68.3
     },
     "features": {
@@ -387,7 +387,7 @@
      },
      "Mood=Cnd": {
       "gold": 0,
-      "predicted": 57,
+      "predicted": 50,
       "correct": 0
      },
      "Mood=Imp": {
@@ -397,7 +397,7 @@
      },
      "Mood=Ind": {
       "gold": 9253,
-      "predicted": 7667,
+      "predicted": 7592,
       "correct": 7192
      },
      "Mood=Sub": {
@@ -412,17 +412,17 @@
      },
      "Number=Sing": {
       "gold": 8121,
-      "predicted": 6813,
+      "predicted": 6805,
       "correct": 5935
      },
      "Person=1": {
       "gold": 1496,
-      "predicted": 2888,
+      "predicted": 2881,
       "correct": 1110
      },
      "Person=2": {
       "gold": 141,
-      "predicted": 86,
+      "predicted": 85,
       "correct": 20
      },
      "Person=3": {
@@ -442,7 +442,7 @@
      },
      "Tense=Past": {
       "gold": 4011,
-      "predicted": 1339,
+      "predicted": 1265,
       "correct": 1074
      },
      "Tense=Pqp": {
@@ -452,22 +452,22 @@
      },
      "Tense=Pres": {
       "gold": 5489,
-      "predicted": 4273,
+      "predicted": 4272,
       "correct": 4012
      },
      "VerbForm=Fin": {
       "gold": 9812,
-      "predicted": 8059,
+      "predicted": 7977,
       "correct": 7586
      },
      "VerbForm=Ger": {
       "gold": 184,
-      "predicted": 153,
+      "predicted": 149,
       "correct": 145
      },
      "VerbForm=Inf": {
       "gold": 2023,
-      "predicted": 1535,
+      "predicted": 1534,
       "correct": 1320
      },
      "VerbForm=Part": {

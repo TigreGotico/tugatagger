@@ -6,7 +6,7 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-dark.svg">
-  <img alt="UPOS accuracy of the best engine per dataset: bosque 91.2%, bosque pt-BR 91.0%, bosque pt-PT 91.2%, gsd 81.2%, pud 81.5%, cintil 79.2%, petrogold 87.0%, porttinari 82.4%, dantestocks 66.0%, portjur 81.0%, pprincipe 84.2%, alienista 81.2%, floresta-bosque 92.8%, floresta-bosque pt-BR 94.1%, floresta-bosque pt-PT 92.1%, macmorpho 82.2%, tycho 79.8%, cordial-sin 82.0%" src="img/benchmarks.svg">
+  <img alt="UPOS accuracy of the best engine per dataset: bosque 91.2%, bosque pt-BR 91.0%, bosque pt-PT 91.2%, gsd 81.3%, pud 81.5%, cintil 79.2%, petrogold 87.0%, porttinari 82.5%, dantestocks 66.0%, portjur 81.0%, pprincipe 84.2%, alienista 81.2%, floresta-bosque 92.8%, floresta-bosque pt-BR 94.1%, floresta-bosque pt-PT 92.1%, macmorpho 82.3%, tycho 79.8%, cordial-sin 82.0%" src="img/benchmarks.svg">
 </picture>
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`.
@@ -15,24 +15,24 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 | Dataset | Variety | Tokens | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | pt-PT+pt-BR | 27604 | 74.70 | 72.04 | 68.32 | 91.15 | 78.92 | 80.11 |
-| bosque pt-BR | pt-BR | 10313 | 75.58 | 72.46 | 68.37 | 90.98 | 80.00 | 80.92 |
-| bosque pt-PT | pt-PT | 17291 | 74.18 | 71.78 | 68.28 | 91.24 | 78.28 | 79.63 |
-| gsd | pt-BR | 31477 | 75.59 | 72.48 | 67.26 | 71.64 | 80.41 | 81.18 |
-| pud | unspecified | 23407 | 74.38 | 72.66 | 69.43 | 79.69 | 79.51 | 81.48 |
-| cintil | pt-PT (inferred) | 82298 | 68.94 | 66.31 | 62.36 | 79.16 | 74.86 | 76.78 |
-| petrogold | pt-BR | 29623 | 76.02 | 73.18 | 72.86 | 87.03 | 80.21 | 79.44 |
-| porttinari | pt-BR (inferred) | 33580 | 75.78 | 74.03 | 70.49 | 77.16 | 80.40 | 82.41 |
-| dantestocks | pt-BR | 10061 | 56.17 | 55.44 | 53.16 | 66.03 | 61.74 | 62.60 |
-| portjur | pt-BR (inferred) | 20345 | 76.07 | 74.09 | 72.71 | 79.13 | 79.93 | 80.99 |
-| pprincipe | pt-BR (inferred) | 16800 | 71.85 | 75.80 | 74.33 | 84.18 | 75.58 | 81.98 |
-| alienista | pt-BR (inferred) | 10099 | 73.14 | 74.04 | 71.40 | 81.19 | 77.09 | 81.02 |
-| floresta-bosque | pt-PT+pt-BR | 206508 | 76.20 | 76.75 | 75.35 | 92.83 | 80.82 | 84.65 |
-| floresta-bosque pt-BR | pt-BR | 77201 | 77.06 | 77.40 | 76.05 | 94.10 | 81.71 | 85.39 |
-| floresta-bosque pt-PT | pt-PT | 129307 | 75.68 | 76.36 | 74.93 | 92.07 | 80.29 | 84.22 |
-| macmorpho | pt-BR | 121657 | 75.41 | 74.02 | 69.65 | 65.34 | 79.90 | 82.24 |
-| tycho | historical, mixed | 93641 | 69.45 | 71.01 | 67.86 | 79.77 | 73.06 | 77.13 |
-| cordial-sin | pt-PT dialects | 66032 | 71.82 | 75.07 | 74.57 | 74.97 | 77.49 | 82.01 |
+| bosque | pt-PT+pt-BR | 27604 | 74.70 | 72.20 | 68.42 | 91.15 | 78.86 | 80.14 |
+| bosque pt-BR | pt-BR | 10313 | 75.58 | 72.62 | 68.45 | 90.98 | 79.99 | 80.93 |
+| bosque pt-PT | pt-PT | 17291 | 74.18 | 71.96 | 68.40 | 91.24 | 78.19 | 79.68 |
+| gsd | pt-BR | 31477 | 75.59 | 72.71 | 67.37 | 71.64 | 80.39 | 81.26 |
+| pud | unspecified | 23407 | 74.38 | 72.90 | 69.62 | 79.69 | 79.53 | 81.50 |
+| cintil | pt-PT (inferred) | 82298 | 68.94 | 66.49 | 62.48 | 79.16 | 74.79 | 76.84 |
+| petrogold | pt-BR | 29623 | 76.02 | 73.30 | 72.96 | 87.03 | 80.22 | 79.45 |
+| porttinari | pt-BR (inferred) | 33580 | 75.78 | 74.15 | 70.59 | 77.16 | 80.37 | 82.46 |
+| dantestocks | pt-BR | 10061 | 56.17 | 55.59 | 53.27 | 66.03 | 61.73 | 62.60 |
+| portjur | pt-BR (inferred) | 20345 | 76.07 | 74.19 | 72.80 | 79.13 | 79.90 | 81.00 |
+| pprincipe | pt-BR (inferred) | 16800 | 71.85 | 75.79 | 74.34 | 84.18 | 75.60 | 81.99 |
+| alienista | pt-BR (inferred) | 10099 | 73.14 | 74.08 | 71.50 | 81.19 | 77.09 | 81.02 |
+| floresta-bosque | pt-PT+pt-BR | 206508 | 76.20 | 76.89 | 75.47 | 92.83 | 80.80 | 84.66 |
+| floresta-bosque pt-BR | pt-BR | 77201 | 77.06 | 77.56 | 76.19 | 94.10 | 81.71 | 85.39 |
+| floresta-bosque pt-PT | pt-PT | 129307 | 75.68 | 76.49 | 75.04 | 92.07 | 80.25 | 84.22 |
+| macmorpho | pt-BR | 121657 | 75.41 | 74.24 | 69.79 | 65.34 | 79.87 | 82.29 |
+| tycho | historical, mixed | 93641 | 69.45 | 71.04 | 67.93 | 79.77 | 73.02 | 77.20 |
+| cordial-sin | pt-PT dialects | 66032 | 71.82 | 75.18 | 74.63 | 74.97 | 77.50 | 82.01 |
 
 The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph`, `lexicon`, `brill` and `rules+extras` run with them installed. A treebank with sentence-level varieties has one extra row for each variety.
 
@@ -44,7 +44,7 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file.
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache. CORDIAL-SIN (CC BY-NC-ND) also downloads to the cache, for evaluation only. The corpora behind a registration or click-through licence read from the directory in `TUGATAGGER_BENCH_<NAME>_DIR`, for example `TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR`.
 - Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page. Result files are always regenerated for all engines together.
-- Tagger version: tugatagger 0.6.0a1.
+- Tagger version: tugatagger 0.6.1a1.
 
 ## FEATS
 
@@ -98,72 +98,72 @@ Three scores, each in percent, over the scored tokens of the gold:
 | AllTags (UPOS and FEATS) | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
 | bosque | – | – | – | – | – | 36.42 |
-| gsd | – | – | – | – | – | 56.52 |
+| gsd | – | – | – | – | – | 56.60 |
 | pud | – | – | – | – | – | 32.49 |
-| cintil | – | – | – | – | – | 38.65 |
+| cintil | – | – | – | – | – | 38.70 |
 | petrogold | – | – | – | – | – | 35.78 |
-| porttinari | – | – | – | – | – | 45.19 |
+| porttinari | – | – | – | – | – | 45.24 |
 | dantestocks | – | – | – | – | – | 36.48 |
-| portjur | – | – | – | – | – | 39.67 |
+| portjur | – | – | – | – | – | 39.68 |
 | pprincipe | – | – | – | – | – | 45.30 |
 | alienista | – | – | – | – | – | 42.68 |
-| floresta-bosque | – | – | – | – | – | 60.71 |
-| tycho | – | – | – | – | – | 58.54 |
+| floresta-bosque | – | – | – | – | – | 60.72 |
+| tycho | – | – | – | – | – | 58.64 |
 | cordial-sin | – | – | – | – | – | 68.30 |
 
 The next table gives the accuracy on each feature separately. A feature is scored on the tokens where the gold has it, and the engine counts as wrong when it predicts another value or none. The cell shows the accuracy and, in brackets, the number of gold tokens. The engine reads Number and Gender on verbs and participles only, so a nominal token with a gold Number or Gender counts as wrong.
 
 | Dataset | Engine | Mood | Tense | VerbForm | Person | Number | Gender |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | rules+extras | 73.88 (1960) | 71.38 (1859) | 75.93 (3207) | 56.91 (2307) | 14.30 (16145) | 4.93 (13256) |
-| gsd | rules+extras | 78.33 (300) | 76.19 (273) | 77.62 (554) | 61.78 (348) | 6.48 (5831) | 2.05 (5265) |
-| pud | rules+extras | 82.61 (1765) | 73.12 (1704) | 77.78 (9) | 54.72 (2416) | 16.28 (13912) | 5.01 (12281) |
-| cintil | rules+extras | 76.14 (6122) | 74.14 (5951) | 77.30 (9713) | 56.96 (7333) | 16.17 (41986) | 5.24 (34780) |
-| petrogold | rules+extras | 72.99 (1644) | 72.15 (1569) | 79.41 (3511) | 69.01 (1746) | 18.13 (17450) | 11.75 (15613) |
-| porttinari | rules+extras | 73.97 (2900) | 71.95 (2827) | 77.41 (4524) | 50.33 (3775) | 17.63 (16911) | 5.59 (12909) |
-| dantestocks | rules+extras | 49.65 (715) | 56.66 (593) | 61.63 (1006) | 43.18 (799) | 14.59 (3579) | 4.63 (2659) |
-| portjur | rules+extras | 68.03 (804) | 66.88 (779) | 76.63 (1900) | 41.05 (1218) | 12.16 (10798) | 7.44 (9019) |
-| pprincipe | rules+extras | 76.48 (2253) | 75.21 (2178) | 79.59 (2925) | 37.86 (3518) | 21.87 (8842) | 3.67 (5688) |
-| alienista | rules+extras | 77.01 (996) | 71.40 (972) | 78.78 (1428) | 34.56 (1441) | 18.07 (5319) | 4.16 (3942) |
-| floresta-bosque | rules+extras | – | – | 73.19 (26537) | – | – | – |
-| tycho | rules+extras | 62.05 (10357) | 53.29 (10194) | 69.42 (15641) | – | 6.49 (8747) | 6.43 (6535) |
+| bosque | rules+extras | 73.83 (1960) | 71.38 (1859) | 75.90 (3207) | 56.91 (2307) | 14.21 (16145) | 4.93 (13256) |
+| gsd | rules+extras | 78.33 (300) | 76.19 (273) | 77.62 (554) | 61.78 (348) | 6.45 (5831) | 2.05 (5265) |
+| pud | rules+extras | 82.55 (1765) | 73.06 (1704) | 77.78 (9) | 54.72 (2416) | 16.16 (13912) | 5.01 (12281) |
+| cintil | rules+extras | 76.10 (6122) | 74.14 (5951) | 77.28 (9713) | 56.96 (7333) | 16.10 (41986) | 5.24 (34780) |
+| petrogold | rules+extras | 72.99 (1644) | 72.15 (1569) | 79.41 (3511) | 69.01 (1746) | 18.09 (17450) | 11.75 (15613) |
+| porttinari | rules+extras | 73.97 (2900) | 71.95 (2827) | 77.41 (4524) | 50.33 (3775) | 17.53 (16911) | 5.59 (12909) |
+| dantestocks | rules+extras | 49.65 (715) | 56.66 (593) | 61.63 (1006) | 43.18 (799) | 14.53 (3579) | 4.63 (2659) |
+| portjur | rules+extras | 67.79 (804) | 66.88 (779) | 76.53 (1900) | 41.05 (1218) | 12.09 (10798) | 7.44 (9019) |
+| pprincipe | rules+extras | 76.25 (2253) | 75.21 (2178) | 79.42 (2925) | 37.86 (3518) | 21.81 (8842) | 3.67 (5688) |
+| alienista | rules+extras | 76.81 (996) | 71.40 (972) | 78.64 (1428) | 34.56 (1441) | 18.01 (5319) | 4.16 (3942) |
+| floresta-bosque | rules+extras | – | – | 73.15 (26537) | – | – | – |
+| tycho | rules+extras | 61.89 (10357) | 53.26 (10194) | 69.30 (15641) | – | 6.48 (8747) | 6.43 (6535) |
 | cordial-sin | rules+extras | 75.02 (9799) | 53.45 (9709) | 74.42 (12771) | 58.80 (9897) | 54.31 (13928) | 3.97 (3828) |
 
 The same features on gold verbs and auxiliaries only (gold UPOS VERB or AUX). A verb with a gold feature counts as wrong when the engine predicts another value or none. This is the fair test for an engine that reads verb features only.
 
 | Dataset | Engine | Mood | Tense | VerbForm | Person | Number | Gender |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | rules+extras | 73.88 (1960) | 71.38 (1859) | 75.93 (3207) | 65.72 (1998) | 75.16 (2452) | 82.37 (448) |
+| bosque | rules+extras | 73.83 (1960) | 71.38 (1859) | 75.90 (3207) | 65.72 (1998) | 75.16 (2452) | 82.37 (448) |
 | gsd | rules+extras | 78.33 (300) | 76.19 (273) | 77.62 (554) | 69.81 (308) | 78.84 (397) | 83.15 (89) |
-| pud | rules+extras | 82.61 (1765) | 73.12 (1704) | 77.78 (9) | 74.02 (1786) | 82.87 (2154) | 82.07 (368) |
-| cintil | rules+extras | 76.14 (6122) | 74.14 (5951) | 77.30 (9713) | 65.26 (6401) | 75.22 (7830) | 81.22 (1427) |
+| pud | rules+extras | 82.55 (1765) | 73.06 (1704) | 77.78 (9) | 74.02 (1786) | 82.87 (2154) | 82.07 (368) |
+| cintil | rules+extras | 76.10 (6122) | 74.14 (5951) | 77.28 (9713) | 65.26 (6401) | 75.22 (7830) | 81.22 (1427) |
 | petrogold | rules+extras | 72.99 (1644) | 72.15 (1569) | 79.41 (3511) | 72.03 (1673) | 81.51 (2813) | 90.70 (1140) |
 | porttinari | rules+extras | 73.97 (2900) | 71.95 (2827) | 77.10 (4336) | 64.69 (2937) | 74.04 (3359) | 78.20 (422) |
 | dantestocks | rules+extras | 49.65 (715) | 56.66 (593) | 61.40 (1000) | 47.92 (720) | 53.10 (791) | 70.42 (71) |
-| portjur | rules+extras | 68.03 (804) | 66.88 (779) | 76.18 (1784) | 60.31 (829) | 70.92 (1372) | 79.01 (543) |
-| pprincipe | rules+extras | 76.48 (2253) | 75.21 (2178) | 79.72 (2825) | 58.91 (2261) | 75.16 (2355) | 76.60 (94) |
-| alienista | rules+extras | 77.01 (996) | 71.40 (972) | 79.16 (1358) | 49.95 (997) | 76.14 (1073) | 76.32 (76) |
-| floresta-bosque | rules+extras | – | – | 73.19 (26537) | – | – | – |
-| tycho | rules+extras | 62.05 (10357) | 53.29 (10194) | 69.42 (15641) | – | 78.38 (458) | 75.97 (516) |
+| portjur | rules+extras | 67.79 (804) | 66.88 (779) | 76.07 (1784) | 60.31 (829) | 70.85 (1372) | 79.01 (543) |
+| pprincipe | rules+extras | 76.25 (2253) | 75.21 (2178) | 79.54 (2825) | 58.91 (2261) | 75.16 (2355) | 76.60 (94) |
+| alienista | rules+extras | 76.81 (996) | 71.40 (972) | 79.01 (1358) | 49.95 (997) | 76.14 (1073) | 76.32 (76) |
+| floresta-bosque | rules+extras | – | – | 73.15 (26537) | – | – | – |
+| tycho | rules+extras | 61.89 (10357) | 53.26 (10194) | 69.30 (15641) | – | 78.38 (458) | 75.97 (516) |
 | cordial-sin | rules+extras | 75.02 (9799) | 53.45 (9709) | 74.42 (12771) | 58.80 (9897) | 74.98 (10015) | 65.26 (213) |
 
 False positives: the values that the engine predicts and the gold does not give, counted per feature over all scored tokens. A value counts when the gold token has another value or none of that feature. The counts come from the `values` block of each result file.
 
 | Dataset | Engine | Mood | Tense | VerbForm | Person | Number | Gender |
 | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | rules+extras | 379 | 412 | 817 | 442 | 159 | 59 |
-| gsd | rules+extras | 1857 | 1775 | 3269 | 1789 | 2483 | 749 |
-| pud | rules+extras | 331 | 441 | 3060 | 421 | 143 | 50 |
-| cintil | rules+extras | 1174 | 1136 | 2402 | 1393 | 865 | 260 |
-| petrogold | rules+extras | 240 | 283 | 1177 | 193 | 80 | 10 |
-| porttinari | rules+extras | 469 | 454 | 911 | 592 | 290 | 57 |
-| dantestocks | rules+extras | 128 | 129 | 243 | 96 | 45 | 3 |
-| portjur | rules+extras | 382 | 348 | 673 | 301 | 193 | 34 |
-| pprincipe | rules+extras | 141 | 167 | 206 | 426 | 38 | 5 |
-| alienista | rules+extras | 127 | 168 | 195 | 349 | 51 | 1 |
-| floresta-bosque | rules+extras | 13717 | 13060 | 4787 | 13131 | 18502 | 5371 |
-| tycho | rules+extras | 2307 | 2845 | 3078 | 8054 | 9476 | 1570 |
-| cordial-sin | rules+extras | 708 | 2813 | 1009 | 1940 | 961 | 614 |
+| bosque | rules+extras | 355 | 401 | 778 | 425 | 153 | 56 |
+| gsd | rules+extras | 1816 | 1768 | 3219 | 1755 | 2451 | 749 |
+| pud | rules+extras | 307 | 434 | 3028 | 403 | 142 | 50 |
+| cintil | rules+extras | 1080 | 1104 | 2264 | 1314 | 811 | 254 |
+| petrogold | rules+extras | 228 | 277 | 1160 | 181 | 74 | 10 |
+| porttinari | rules+extras | 435 | 441 | 868 | 571 | 285 | 57 |
+| dantestocks | rules+extras | 125 | 128 | 240 | 94 | 45 | 3 |
+| portjur | rules+extras | 369 | 341 | 656 | 288 | 188 | 34 |
+| pprincipe | rules+extras | 131 | 158 | 193 | 419 | 36 | 4 |
+| alienista | rules+extras | 116 | 158 | 181 | 346 | 51 | 1 |
+| floresta-bosque | rules+extras | 13567 | 13009 | 4631 | 12998 | 18359 | 5361 |
+| tycho | rules+extras | 2081 | 2782 | 2843 | 7864 | 9287 | 1570 |
+| cordial-sin | rules+extras | 626 | 2738 | 922 | 1932 | 953 | 614 |
 
 A treebank can give FEATS to some tokens only. This table counts what the gold itself gives, before any engine runs. A dataset with 0 tokens with FEATS has no FEATS score.
 

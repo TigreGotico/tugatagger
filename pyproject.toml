@@ -34,6 +34,7 @@ version = { attr = "tugatagger.version.VERSION_STR" }
 
 [tool.setuptools.package-data]
 "tugatagger.tagsets" = ["*.json"]
+"tugatagger.data" = ["*.json"]
 
 [tool.setuptools.packages.find]
 include = ["tugatagger*"]

@@ -8,9 +8,9 @@
  "variety_evidence": "Legal portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 401,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 74.09,
+   "accuracy": 74.19,
    "unaligned_tokens": 0,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 72.71,
+   "accuracy": 72.8,
    "unaligned_tokens": 140,
    "feats": null
   },
@@ -37,12 +37,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 79.93,
+   "accuracy": 79.9,
    "unaligned_tokens": 218,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 80.99,
+   "accuracy": 81.0,
    "unaligned_tokens": 218,
    "feats": {
     "full": {
@@ -57,14 +57,14 @@
     },
     "alltags": {
      "tokens": 20345,
-     "correct": 8071,
-     "accuracy": 39.67
+     "correct": 8073,
+     "accuracy": 39.68
     },
     "features": {
      "Mood": {
       "tokens": 804,
-      "correct": 547,
-      "accuracy": 68.03
+      "correct": 545,
+      "accuracy": 67.79
      },
      "Tense": {
       "tokens": 779,
@@ -73,8 +73,8 @@
      },
      "VerbForm": {
       "tokens": 1900,
-      "correct": 1456,
-      "accuracy": 76.63
+      "correct": 1454,
+      "accuracy": 76.53
      },
      "Person": {
       "tokens": 1218,
@@ -83,8 +83,8 @@
      },
      "Number": {
       "tokens": 10798,
-      "correct": 1313,
-      "accuracy": 12.16
+      "correct": 1305,
+      "accuracy": 12.09
      },
      "Gender": {
       "tokens": 9019,
@@ -95,8 +95,8 @@
     "verb_features": {
      "Mood": {
       "tokens": 804,
-      "correct": 547,
-      "accuracy": 68.03
+      "correct": 545,
+      "accuracy": 67.79
      },
      "Tense": {
       "tokens": 779,
@@ -105,8 +105,8 @@
      },
      "VerbForm": {
       "tokens": 1784,
-      "correct": 1359,
-      "accuracy": 76.18
+      "correct": 1357,
+      "accuracy": 76.07
      },
      "Person": {
       "tokens": 829,
@@ -115,8 +115,8 @@
      },
      "Number": {
       "tokens": 1372,
-      "correct": 973,
-      "accuracy": 70.92
+      "correct": 972,
+      "accuracy": 70.85
      },
      "Gender": {
       "tokens": 543,
@@ -137,13 +137,13 @@
      },
      "Mood=Cnd": {
       "gold": 25,
-      "predicted": 60,
-      "correct": 25
+      "predicted": 52,
+      "correct": 24
      },
      "Mood=Ind": {
       "gold": 637,
-      "predicted": 771,
-      "correct": 466
+      "predicted": 764,
+      "correct": 465
      },
      "Mood=Sub": {
       "gold": 142,
@@ -157,12 +157,12 @@
      },
      "Number=Sing": {
       "gold": 8398,
-      "predicted": 1063,
-      "correct": 894
+      "predicted": 1050,
+      "correct": 886
      },
      "Person=1": {
       "gold": 10,
-      "predicted": 217,
+      "predicted": 204,
       "correct": 2
      },
      "Person=2": {
@@ -182,12 +182,12 @@
      },
      "Tense=Imp": {
       "gold": 23,
-      "predicted": 120,
+      "predicted": 115,
       "correct": 17
      },
      "Tense=Past": {
       "gold": 131,
-      "predicted": 291,
+      "predicted": 289,
       "correct": 111
      },
      "Tense=Pqp": {
@@ -202,8 +202,8 @@
      },
      "VerbForm=Fin": {
       "gold": 804,
-      "predicted": 929,
-      "correct": 601
+      "predicted": 914,
+      "correct": 599
      },
      "VerbForm=Ger": {
       "gold": 96,
@@ -212,7 +212,7 @@
      },
      "VerbForm=Inf": {
       "gold": 341,
-      "predicted": 414,
+      "predicted": 410,
       "correct": 249
      },
      "VerbForm=Part": {

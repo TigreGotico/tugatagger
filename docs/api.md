@@ -70,7 +70,7 @@ Tags with the spaCy model, returning `(token.text, token.pos_)` per token. The m
 
 ### `tag_lexicon(sentence)`
 
-Lowercases and whitespace-tokenizes the sentence, splitting trailing `.`, `!`, `?` into their own tokens, then looks each token up in the tugalex lexicon. Known tokens get their first listed tag. Unknown tokens fall back to the heuristic `_guess_pos`. Requires the `lexicon` extra.
+Lowercases and whitespace-tokenizes the sentence, splitting trailing `.`, `!`, `?` into their own tokens, then looks each token up in the ambiguous-word table. Known tokens get their first listed tag. Unknown tokens fall back to the heuristic `_guess_pos`. Requires the `lexicon` extra.
 
 ### `tag_rules(sentence)`
 

@@ -8,9 +8,9 @@
  "variety_evidence": "Literary portion of Porttinari (O Alienista). The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.0a1",
+  "tugatagger": "0.6.1a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.8a1",
+  "tugamorph": "0.0.9a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 400,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 74.04,
+   "accuracy": 74.08,
    "unaligned_tokens": 0,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 71.4,
+   "accuracy": 71.5,
    "unaligned_tokens": 54,
    "feats": null
   },
@@ -63,8 +63,8 @@
     "features": {
      "Mood": {
       "tokens": 996,
-      "correct": 767,
-      "accuracy": 77.01
+      "correct": 765,
+      "accuracy": 76.81
      },
      "Tense": {
       "tokens": 972,
@@ -73,8 +73,8 @@
      },
      "VerbForm": {
       "tokens": 1428,
-      "correct": 1125,
-      "accuracy": 78.78
+      "correct": 1123,
+      "accuracy": 78.64
      },
      "Person": {
       "tokens": 1441,
@@ -83,8 +83,8 @@
      },
      "Number": {
       "tokens": 5319,
-      "correct": 961,
-      "accuracy": 18.07
+      "correct": 958,
+      "accuracy": 18.01
      },
      "Gender": {
       "tokens": 3942,
@@ -95,8 +95,8 @@
     "verb_features": {
      "Mood": {
       "tokens": 996,
-      "correct": 767,
-      "accuracy": 77.01
+      "correct": 765,
+      "accuracy": 76.81
      },
      "Tense": {
       "tokens": 972,
@@ -105,8 +105,8 @@
      },
      "VerbForm": {
       "tokens": 1358,
-      "correct": 1075,
-      "accuracy": 79.16
+      "correct": 1073,
+      "accuracy": 79.01
      },
      "Person": {
       "tokens": 997,
@@ -137,7 +137,7 @@
      },
      "Mood=Cnd": {
       "gold": 19,
-      "predicted": 32,
+      "predicted": 29,
       "correct": 18
      },
      "Mood=Imp": {
@@ -147,8 +147,8 @@
      },
      "Mood=Ind": {
       "gold": 911,
-      "predicted": 781,
-      "correct": 706
+      "predicted": 771,
+      "correct": 704
      },
      "Mood=Sub": {
       "gold": 61,
@@ -162,12 +162,12 @@
      },
      "Number=Sing": {
       "gold": 4291,
-      "predicted": 833,
-      "correct": 801
+      "predicted": 830,
+      "correct": 798
      },
      "Person=1": {
       "gold": 80,
-      "predicted": 319,
+      "predicted": 316,
       "correct": 19
      },
      "Person=2": {
@@ -192,7 +192,7 @@
      },
      "Tense=Past": {
       "gold": 420,
-      "predicted": 359,
+      "predicted": 349,
       "correct": 331
      },
      "Tense=Pqp": {
@@ -207,8 +207,8 @@
      },
      "VerbForm=Fin": {
       "gold": 996,
-      "predicted": 894,
-      "correct": 795
+      "predicted": 881,
+      "correct": 793
      },
      "VerbForm=Ger": {
       "gold": 62,
@@ -217,7 +217,7 @@
      },
      "VerbForm=Inf": {
       "gold": 224,
-      "predicted": 205,
+      "predicted": 202,
       "correct": 166
      },
      "VerbForm=Part": {

@@ -1,5 +1,6 @@
 from typing import List, Optional, Tuple
 
+from tugatagger import _data
 from tugatagger._data import (_CLOSED, HAS_TUGAMORPH, _SUFFIX_CAT_TO_POS,
                               _SUFFIX_RULES, _TENSE_MOOD_TO_POS, _get_morph)
 from tugatagger.rules import analyze_text
@@ -162,10 +163,9 @@ class TugaTagger:
 
         Each `Span` has the offsets of its token (`text[span.start:span.end] == span.text`),
         its UPOS, an optional lemma and features, and `source`, the evidence that set the tag.
-        tugalex readings are used when this instance loaded the lexicon (engines "rules",
-        "lexicon" and "auto", or `load_lexicon()`); tugamorph is used when installed.
+        The ambiguous-word table always applies; tugamorph is used when installed.
         """
-        return analyze_text(text, self._lexicon)
+        return analyze_text(text)
 
     def tag_rules(self, sentence: str) -> List[Tuple[str, str]]:
         """Tag a sentence with the rule-based engine; one (token, UPOS) pair per span."""
@@ -223,9 +223,9 @@ class TugaTagger:
         tokenize = lambda k: k.lower().replace(".", " .").replace("!", " !").replace("?", " ?").split()
 
         for word in tokenize(sentence):
-            if word in self._lexicon.homographs:
+            if word in _data.AMBIGUOUS_POS:
                 # TODO: how to choose postag? use surrounding context
-                tagged.append((word, next(iter(self._lexicon.homographs[word]))))
+                tagged.append((word, _data.AMBIGUOUS_POS[word][0]))
             else:
                 tagged.append((word, self._guess_pos(word)))
         return tagged
