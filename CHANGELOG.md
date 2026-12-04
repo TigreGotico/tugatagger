@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.2a1](https://github.com/TigreGotico/tugatagger/tree/0.6.2a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.1a1...0.6.2a1)
+
+**Merged pull requests:**
+
+- fix: bare noun before a finite verb, benchmark tagset and status data [\#43](https://github.com/TigreGotico/tugatagger/pull/43) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.1a1](https://github.com/TigreGotico/tugatagger/tree/0.6.1a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.0a1...0.6.1a1)
