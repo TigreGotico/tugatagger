@@ -241,7 +241,7 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - brill: its Portuguese model is `pt_bosque-ud-brill`. Its Bosque scores are in-domain, and the overlap of its training split with the Bosque test split is not checked.
 - Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file.
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache. CORDIAL-SIN (CC BY-NC-ND) also downloads to the cache, for evaluation only. The corpora behind a registration or click-through licence read from the directory in `TUGATAGGER_BENCH_<NAME>_DIR`, for example `TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR`.
-- Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page.
+- Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page. Result files are always regenerated for all engines together.
 - Tagger version: tugatagger {tugatagger}.
 
 ## FEATS
@@ -293,7 +293,7 @@ UD values that the gold has and the engine never predicts on any dataset:
 
 ## All datasets and their access
 
-Every Portuguese POS corpus in the survey has an entry. A dataset is "scored" when its data downloads on demand. It is "reader ready, data not available" when the reader exists, and the data sits behind a registration or a click-through licence: the benchmark never downloads it and never submits a form. Set the named environment variable to the directory of the corpus to score it. It is "format undocumented" when the saved notes lack the file layout or the tagset, so a reader cannot be checked. The data never enters this repository.
+Every Portuguese POS corpus in the survey has an entry. A dataset is "scored" when its data downloads on demand. It is "reader ready, data not available" when the reader exists, and the data sits behind a registration or a click-through licence: the benchmark never downloads it and never submits a form. Set the named environment variable to the directory of the corpus to score it. It is "reader unverified" when the reader exists and the saved notes give no sample of the file layout, so the layout is assumed and not checked on real data. It is "format undocumented" when the saved notes lack the file layout or the tagset and no reader exists. The data never enters this repository.
 
 {missing}
 

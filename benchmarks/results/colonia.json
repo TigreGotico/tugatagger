@@ -1,7 +1,7 @@
 {
  "dataset": "colonia",
  "status": "data not available",
- "corpus_status": "reader ready, data not available",
+ "corpus_status": "reader unverified",
  "reason": "Set TUGATAGGER_BENCH_COLONIA_DIR to the directory of the corpus. Access: The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger",
  "access": "The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger",
  "env_var": "TUGATAGGER_BENCH_COLONIA_DIR",

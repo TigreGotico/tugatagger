@@ -8,9 +8,9 @@
  "variety_evidence": "README names no variety. It is the 1000-sentence parallel PUD set",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.5.0a1",
+  "tugatagger": "0.6.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a2",
+  "tugamorph": "0.0.8a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 1000,
@@ -42,7 +42,7 @@
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 81.47,
+   "accuracy": 81.48,
    "unaligned_tokens": 54,
    "feats": {
     "full": {

@@ -67,3 +67,47 @@ def test_first_person_present_without_a_governor_is_a_verb(text, word):
 ])
 def test_noun_homograph_stays_a_noun(text, word):
     assert tag_of(text, word) == "NOUN"
+
+
+@pytest.mark.parametrize("text,word", [
+    ("Agora jogo limpo é raro.", "jogo"),
+    ("Só gosto não chega.", "gosto"),
+    ("Se acordo houver, assinamos.", "acordo"),
+    ("De manhã almoço não há.", "almoço"),
+    ("Hoje trabalho não falta.", "trabalho"),
+    ("Nunca choro de criança me incomodou.", "choro"),
+    ("Ontem almoço de empresa.", "almoço"),
+    ("Sempre jogo limpo é raro.", "jogo"),
+    ("Hoje gosto não basta.", "gosto"),
+    ("Agora trabalho não falta.", "trabalho"),
+    ("De tarde almoço não há.", "almoço"),
+    ("Se acordo houver, saímos.", "acordo"),
+    ("Nunca gosto de criança me incomodou.", "gosto"),
+    ("Ontem jogo de xadrez.", "jogo"),
+    ("Ontem trabalho não faltou.", "trabalho"),
+    ("Anteontem almoço com a equipa.", "almoço"),
+])
+def test_bare_noun_subject_before_a_finite_verb_is_a_noun(text, word):
+    assert tag_of(text, word) == "NOUN"
+
+
+@pytest.mark.parametrize("text,word", [
+    ("À noite jogo xadrez.", "jogo"),
+    ("Quando acordo, tomo café.", "acordo"),
+    ("À noite gosto de ler.", "gosto"),
+    ("Hoje almoço em casa.", "almoço"),
+    ("Se começo cedo, acabo cedo.", "começo"),
+    ("Não jogo, não.", "jogo"),
+    ("Hoje trabalho até tarde.", "trabalho"),
+    ("Agora gosto de café.", "gosto"),
+    ("Só jogo ao domingo.", "jogo"),
+    ("Se acordo cedo, saio.", "acordo"),
+    ("Quando acordo estou cansado.", "acordo"),
+    ("Sempre jogo xadrez.", "jogo"),
+    ("Hoje gosto de criança.", "gosto"),
+    ("Agora trabalho em casa.", "trabalho"),
+    ("De tarde almoço em casa.", "almoço"),
+    ("Nunca choro, não.", "choro"),
+])
+def test_first_person_verb_without_a_following_finite_verb_stays_a_verb(text, word):
+    assert tag_of(text, word) == "VERB"

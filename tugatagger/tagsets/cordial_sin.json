@@ -29,7 +29,7 @@
   {
    "tag": "CONJS",
    "upos": "SCONJ",
-   "source": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf, 'se' table: CONJS is a conditional subordinating conjunction"
+   "source": "cordial-sin/cordial-sin_pos_annotation_manual_2008.pdf, Conjunctions (CONJ, CONJS): 'Coordinating and subordinating conjunctions are attributed the CONJ and CONJS tags, respectively', so CONJS is every subordinating conjunction"
   },
   {
    "tag": "SE",
@@ -43,6 +43,11 @@
   }
  ],
  "suffix_feats": {
+  "verb": {
+   "R": {
+    "VerbForm": "Fin"
+   }
+  },
   "person": {
    "1S": {
     "Person": "1",
@@ -102,6 +107,7 @@
  ],
  "lossy": [
   "UPOS and the FEATS that Tycho Brahe suffixes give, plus Person and Number from the -1S to -3P suffixes of verb tags.",
+  "VB-R covers the future and the conditional (manual: 'Future and Conditional'), so it gets no Tense and no Mood.",
   "The suffix NEG (ADV-NEG, CONJ-NEG, P-NEG) converts to no feature.",
   "Person suffixes do not return in the conversion from UD, and SR, ET, HV and TR return as VB, as for Tycho Brahe."
  ]

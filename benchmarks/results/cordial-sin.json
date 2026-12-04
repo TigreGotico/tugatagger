@@ -8,9 +8,9 @@
  "variety_evidence": "CORDIAL-SIN is the Syntax-oriented Corpus of Portuguese Dialects: spoken dialectal European Portuguese from 42 locations",
  "words": "the words of the corpus, tags converted from cordial_sin by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.5.0a1",
+  "tugatagger": "0.6.0a1",
   "tugalex": "3.1.0a1",
-  "tugamorph": "0.0.7a2",
+  "tugamorph": "0.0.8a1",
   "brill-postagger": "0.1.3a6"
  },
  "sentences": 7179,
@@ -272,7 +272,7 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 75.06,
+   "accuracy": 75.07,
    "unaligned_tokens": 3759,
    "feats": null
   },
@@ -297,29 +297,29 @@
    "feats": {
     "full": {
      "tokens": 19670,
-     "correct": 6432,
-     "accuracy": 32.7
+     "correct": 6423,
+     "accuracy": 32.65
     },
     "core": {
      "tokens": 19670,
-     "correct": 6432,
-     "accuracy": 32.7
+     "correct": 6423,
+     "accuracy": 32.65
     },
     "alltags": {
      "tokens": 66032,
-     "correct": 45108,
-     "accuracy": 68.31
+     "correct": 45100,
+     "accuracy": 68.3
     },
     "features": {
      "Mood": {
-      "tokens": 9812,
-      "correct": 7360,
-      "accuracy": 75.01
+      "tokens": 9799,
+      "correct": 7351,
+      "accuracy": 75.02
      },
      "Tense": {
-      "tokens": 9722,
-      "correct": 5198,
-      "accuracy": 53.47
+      "tokens": 9709,
+      "correct": 5189,
+      "accuracy": 53.45
      },
      "VerbForm": {
       "tokens": 12771,
@@ -344,14 +344,14 @@
     },
     "verb_features": {
      "Mood": {
-      "tokens": 9812,
-      "correct": 7360,
-      "accuracy": 75.01
+      "tokens": 9799,
+      "correct": 7351,
+      "accuracy": 75.02
      },
      "Tense": {
-      "tokens": 9722,
-      "correct": 5198,
-      "accuracy": 53.47
+      "tokens": 9709,
+      "correct": 5189,
+      "accuracy": 53.45
      },
      "VerbForm": {
       "tokens": 12771,
@@ -396,9 +396,9 @@
       "correct": 0
      },
      "Mood=Ind": {
-      "gold": 9266,
+      "gold": 9253,
       "predicted": 7667,
-      "correct": 7201
+      "correct": 7192
      },
      "Mood=Sub": {
       "gold": 456,
@@ -431,9 +431,9 @@
       "correct": 4689
      },
      "Tense=Fut": {
-      "gold": 87,
+      "gold": 74,
       "predicted": 110,
-      "correct": 17
+      "correct": 8
      },
      "Tense=Imp": {
       "gold": 123,
@@ -485,8 +485,8 @@
   "verb_tokens": 12771,
   "verb_tokens_with_feats": 12771,
   "by_feature": {
-   "Mood": 9812,
-   "Tense": 9722,
+   "Mood": 9799,
+   "Tense": 9709,
    "VerbForm": 12771,
    "Person": 9897,
    "Number": 13928,

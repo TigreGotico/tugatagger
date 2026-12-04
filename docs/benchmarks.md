@@ -15,24 +15,24 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 | Dataset | Variety | Tokens | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | pt-PT+pt-BR | 27604 | 74.70 | 72.01 | 68.32 | 91.15 | 78.92 | 80.10 |
-| bosque pt-BR | pt-BR | 10313 | 75.58 | 72.48 | 68.37 | 90.98 | 80.00 | 80.91 |
-| bosque pt-PT | pt-PT | 17291 | 74.18 | 71.74 | 68.28 | 91.24 | 78.28 | 79.63 |
-| gsd | pt-BR | 31477 | 75.59 | 72.44 | 67.26 | 71.64 | 80.41 | 81.18 |
-| pud | unspecified | 23407 | 74.38 | 72.66 | 69.43 | 79.69 | 79.51 | 81.47 |
-| cintil | pt-PT (inferred) | 82298 | 68.94 | 66.29 | 62.36 | 79.16 | 74.86 | 76.78 |
-| petrogold | pt-BR | 29623 | 76.02 | 73.19 | 72.86 | 87.03 | 80.21 | 79.44 |
-| porttinari | pt-BR (inferred) | 33580 | 75.78 | 74.01 | 70.49 | 77.16 | 80.40 | 82.41 |
-| dantestocks | pt-BR | 10061 | 56.17 | 55.42 | 53.16 | 66.03 | 61.74 | 62.60 |
-| portjur | pt-BR (inferred) | 20345 | 76.07 | 74.06 | 72.71 | 79.13 | 79.93 | 80.99 |
+| bosque | pt-PT+pt-BR | 27604 | 74.70 | 72.04 | 68.32 | 91.15 | 78.92 | 80.11 |
+| bosque pt-BR | pt-BR | 10313 | 75.58 | 72.46 | 68.37 | 90.98 | 80.00 | 80.92 |
+| bosque pt-PT | pt-PT | 17291 | 74.18 | 71.78 | 68.28 | 91.24 | 78.28 | 79.63 |
+| gsd | pt-BR | 31477 | 75.59 | 72.48 | 67.26 | 71.64 | 80.41 | 81.18 |
+| pud | unspecified | 23407 | 74.38 | 72.66 | 69.43 | 79.69 | 79.51 | 81.48 |
+| cintil | pt-PT (inferred) | 82298 | 68.94 | 66.31 | 62.36 | 79.16 | 74.86 | 76.78 |
+| petrogold | pt-BR | 29623 | 76.02 | 73.18 | 72.86 | 87.03 | 80.21 | 79.44 |
+| porttinari | pt-BR (inferred) | 33580 | 75.78 | 74.03 | 70.49 | 77.16 | 80.40 | 82.41 |
+| dantestocks | pt-BR | 10061 | 56.17 | 55.44 | 53.16 | 66.03 | 61.74 | 62.60 |
+| portjur | pt-BR (inferred) | 20345 | 76.07 | 74.09 | 72.71 | 79.13 | 79.93 | 80.99 |
 | pprincipe | pt-BR (inferred) | 16800 | 71.85 | 75.80 | 74.33 | 84.18 | 75.58 | 81.98 |
-| alienista | pt-BR (inferred) | 10099 | 73.14 | 74.03 | 71.40 | 81.19 | 77.09 | 81.02 |
+| alienista | pt-BR (inferred) | 10099 | 73.14 | 74.04 | 71.40 | 81.19 | 77.09 | 81.02 |
 | floresta-bosque | pt-PT+pt-BR | 206508 | 76.20 | 76.75 | 75.35 | 92.83 | 80.82 | 84.65 |
-| floresta-bosque pt-BR | pt-BR | 77201 | 77.06 | 77.41 | 76.05 | 94.10 | 81.71 | 85.38 |
+| floresta-bosque pt-BR | pt-BR | 77201 | 77.06 | 77.40 | 76.05 | 94.10 | 81.71 | 85.39 |
 | floresta-bosque pt-PT | pt-PT | 129307 | 75.68 | 76.36 | 74.93 | 92.07 | 80.29 | 84.22 |
-| macmorpho | pt-BR | 121657 | 75.41 | 73.99 | 69.65 | 65.34 | 79.90 | 82.24 |
-| tycho | historical, mixed | 93641 | 69.45 | 71.00 | 67.86 | 79.77 | 73.06 | 77.13 |
-| cordial-sin | pt-PT dialects | 66032 | 71.82 | 75.06 | 74.57 | 74.97 | 77.49 | 82.01 |
+| macmorpho | pt-BR | 121657 | 75.41 | 74.02 | 69.65 | 65.34 | 79.90 | 82.24 |
+| tycho | historical, mixed | 93641 | 69.45 | 71.01 | 67.86 | 79.77 | 73.06 | 77.13 |
+| cordial-sin | pt-PT dialects | 66032 | 71.82 | 75.07 | 74.57 | 74.97 | 77.49 | 82.01 |
 
 The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph`, `lexicon`, `brill` and `rules+extras` run with them installed. A treebank with sentence-level varieties has one extra row for each variety.
 
@@ -43,8 +43,8 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - brill: its Portuguese model is `pt_bosque-ud-brill`. Its Bosque scores are in-domain, and the overlap of its training split with the Bosque test split is not checked.
 - Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file.
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache. CORDIAL-SIN (CC BY-NC-ND) also downloads to the cache, for evaluation only. The corpora behind a registration or click-through licence read from the directory in `TUGATAGGER_BENCH_<NAME>_DIR`, for example `TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR`.
-- Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page.
-- Tagger version: tugatagger 0.5.0a1.
+- Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page. Result files are always regenerated for all engines together.
+- Tagger version: tugatagger 0.6.0a1.
 
 ## FEATS
 
@@ -52,7 +52,7 @@ The engines that read UD features are `rules+extras`. They take the verb feature
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-feats-dark.svg">
-  <img alt="Accuracy on each of the six features per dataset, and the exact match on the six features: bosque 12.4%, gsd 6.2%, pud 0.0%, cintil 14.5%, petrogold 14.1%, porttinari 16.9%, dantestocks 14.3%, portjur 11.5%, pprincipe 18.8%, alienista 14.1%, floresta-bosque 15.5%, tycho 9.9%, cordial-sin 32.7%" src="img/benchmarks-feats.svg">
+  <img alt="Accuracy on each of the six features per dataset, and the exact match on the six features: bosque 12.4%, gsd 6.2%, pud 0.0%, cintil 14.5%, petrogold 14.1%, porttinari 16.9%, dantestocks 14.3%, portjur 11.5%, pprincipe 18.8%, alienista 14.1%, floresta-bosque 15.5%, tycho 9.9%, cordial-sin 32.6%" src="img/benchmarks-feats.svg">
 </picture>
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/benchmarks-feats.json`.
@@ -77,7 +77,7 @@ Three scores, each in percent, over the scored tokens of the gold:
 | alienista | – | – | – | – | – | 12.96 |
 | floresta-bosque | – | – | – | – | – | 6.95 |
 | tycho | – | – | – | – | – | 9.92 |
-| cordial-sin | – | – | – | – | – | 32.70 |
+| cordial-sin | – | – | – | – | – | 32.65 |
 
 | Exact match on the six features | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -93,7 +93,7 @@ Three scores, each in percent, over the scored tokens of the gold:
 | alienista | – | – | – | – | – | 14.14 |
 | floresta-bosque | – | – | – | – | – | 15.49 |
 | tycho | – | – | – | – | – | 9.92 |
-| cordial-sin | – | – | – | – | – | 32.70 |
+| cordial-sin | – | – | – | – | – | 32.65 |
 
 | AllTags (UPOS and FEATS) | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -109,7 +109,7 @@ Three scores, each in percent, over the scored tokens of the gold:
 | alienista | – | – | – | – | – | 42.68 |
 | floresta-bosque | – | – | – | – | – | 60.71 |
 | tycho | – | – | – | – | – | 58.54 |
-| cordial-sin | – | – | – | – | – | 68.31 |
+| cordial-sin | – | – | – | – | – | 68.30 |
 
 The next table gives the accuracy on each feature separately. A feature is scored on the tokens where the gold has it, and the engine counts as wrong when it predicts another value or none. The cell shows the accuracy and, in brackets, the number of gold tokens. The engine reads Number and Gender on verbs and participles only, so a nominal token with a gold Number or Gender counts as wrong.
 
@@ -127,7 +127,7 @@ The next table gives the accuracy on each feature separately. A feature is score
 | alienista | rules+extras | 77.01 (996) | 71.40 (972) | 78.78 (1428) | 34.56 (1441) | 18.07 (5319) | 4.16 (3942) |
 | floresta-bosque | rules+extras | – | – | 73.19 (26537) | – | – | – |
 | tycho | rules+extras | 62.05 (10357) | 53.29 (10194) | 69.42 (15641) | – | 6.49 (8747) | 6.43 (6535) |
-| cordial-sin | rules+extras | 75.01 (9812) | 53.47 (9722) | 74.42 (12771) | 58.80 (9897) | 54.31 (13928) | 3.97 (3828) |
+| cordial-sin | rules+extras | 75.02 (9799) | 53.45 (9709) | 74.42 (12771) | 58.80 (9897) | 54.31 (13928) | 3.97 (3828) |
 
 The same features on gold verbs and auxiliaries only (gold UPOS VERB or AUX). A verb with a gold feature counts as wrong when the engine predicts another value or none. This is the fair test for an engine that reads verb features only.
 
@@ -145,7 +145,7 @@ The same features on gold verbs and auxiliaries only (gold UPOS VERB or AUX). A 
 | alienista | rules+extras | 77.01 (996) | 71.40 (972) | 79.16 (1358) | 49.95 (997) | 76.14 (1073) | 76.32 (76) |
 | floresta-bosque | rules+extras | – | – | 73.19 (26537) | – | – | – |
 | tycho | rules+extras | 62.05 (10357) | 53.29 (10194) | 69.42 (15641) | – | 78.38 (458) | 75.97 (516) |
-| cordial-sin | rules+extras | 75.01 (9812) | 53.47 (9722) | 74.42 (12771) | 58.80 (9897) | 74.98 (10015) | 65.26 (213) |
+| cordial-sin | rules+extras | 75.02 (9799) | 53.45 (9709) | 74.42 (12771) | 58.80 (9897) | 74.98 (10015) | 65.26 (213) |
 
 False positives: the values that the engine predicts and the gold does not give, counted per feature over all scored tokens. A value counts when the gold token has another value or none of that feature. The counts come from the `values` block of each result file.
 
@@ -163,7 +163,7 @@ False positives: the values that the engine predicts and the gold does not give,
 | alienista | rules+extras | 127 | 168 | 195 | 349 | 51 | 1 |
 | floresta-bosque | rules+extras | 13717 | 13060 | 4787 | 13131 | 18502 | 5371 |
 | tycho | rules+extras | 2307 | 2845 | 3078 | 8054 | 9476 | 1570 |
-| cordial-sin | rules+extras | 699 | 2804 | 1009 | 1940 | 961 | 614 |
+| cordial-sin | rules+extras | 708 | 2813 | 1009 | 1940 | 961 | 614 |
 
 A treebank can give FEATS to some tokens only. This table counts what the gold itself gives, before any engine runs. A dataset with 0 tokens with FEATS has no FEATS score.
 
@@ -182,7 +182,7 @@ A treebank can give FEATS to some tokens only. This table counts what the gold i
 | floresta-bosque | 206508 | 59113 | 26537 | 26537 (100.0%) | 0 | 0 | 26537 | 0 | 0 | 0 |
 | macmorpho | 121657 | 0 | 14082 | 0 (0.0%) | 0 | 0 | 0 | 0 | 0 | 0 |
 | tycho | 93641 | 28649 | 15642 | 15641 (100.0%) | 10357 | 10194 | 15641 | 0 | 8747 | 6535 |
-| cordial-sin | 66032 | 19670 | 12771 | 12771 (100.0%) | 9812 | 9722 | 12771 | 9897 | 13928 | 3828 |
+| cordial-sin | 66032 | 19670 | 12771 | 12771 (100.0%) | 9799 | 9709 | 12771 | 9897 | 13928 | 3828 |
 
 UD values that the gold has and the engine never predicts on any dataset:
 
@@ -216,7 +216,7 @@ UD values that the gold has and the engine never predicts on any dataset:
 
 ## All datasets and their access
 
-Every Portuguese POS corpus in the survey has an entry. A dataset is "scored" when its data downloads on demand. It is "reader ready, data not available" when the reader exists, and the data sits behind a registration or a click-through licence: the benchmark never downloads it and never submits a form. Set the named environment variable to the directory of the corpus to score it. It is "format undocumented" when the saved notes lack the file layout or the tagset, so a reader cannot be checked. The data never enters this repository.
+Every Portuguese POS corpus in the survey has an entry. A dataset is "scored" when its data downloads on demand. It is "reader ready, data not available" when the reader exists, and the data sits behind a registration or a click-through licence: the benchmark never downloads it and never submits a form. Set the named environment variable to the directory of the corpus to score it. It is "reader unverified" when the reader exists and the saved notes give no sample of the file layout, so the layout is assumed and not checked on real data. It is "format undocumented" when the saved notes lack the file layout or the tagset and no reader exists. The data never enters this repository.
 
 | Dataset | Variety | License | Status | Access | Gap in the format notes |
 | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -235,12 +235,12 @@ Every Portuguese POS corpus in the survey has an entry. A dataset is "scored" wh
 | tycho | historical, mixed | Academic and pedagogic use only, no commercial use, no redistribution (Tycho Brahe terms of use) | scored | Downloads on demand | – |
 | cordial-sin | pt-PT dialects | CC BY-NC-ND 4.0 (stated in the XML of the corpus). Evaluate only, never redistribute | scored | Downloads on demand | – |
 | cintil-definitions | pt-PT | CC BY 3.0 | reader ready, data not available | PORTULAN CLARIN, CC BY click-through licence, no account: https://portulanclarin.net/repository/download/2f2a00e4b92f11e1a404080027e73ea2eccd095ad8b0407989b2adb143ab6095/ | The ctag set is the CINTIL set of the concordancer tables. No standalone tagset document is saved |
-| cintil-upos | pt-PT | CC BY-NC-ND | format undocumented | PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/ | The page has no format document or sample. The reader assumes CoNLL-U |
-| cintil-corpus | pt-PT | ELRA end-user licence, academic non-commercial use | reader ready, data not available | PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/ | The notes give four columns and no sample: the tab separator and the '#' between POS and inflection are assumed |
-| cetempublico | pt-PT | Free to registered users, research use only (Leia-me) | reader ready, data not available | Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version | No raw vertical sample is saved: the column order word, lemma, pos follows the CWB attribute list of the AC/DC page |
-| cetenfolha | pt-BR | Free text by FTP, licence text not found | reader ready, data not available | FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version | No annotated vertical documentation for CETENFolha is saved: the layout of CETEMPúblico is assumed |
+| cintil-upos | pt-PT | CC BY-NC-ND | reader unverified | PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/ | The page has no format document or sample. The reader assumes CoNLL-U |
+| cintil-corpus | pt-PT | ELRA end-user licence, academic non-commercial use | reader unverified | PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/ | The notes give four columns and no sample: the tab separator and the '#' between POS and inflection are assumed |
+| cetempublico | pt-PT | Free to registered users, research use only (Leia-me) | reader unverified | Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version | No raw vertical sample is saved: the column order word, lemma, pos follows the CWB attribute list of the AC/DC page |
+| cetenfolha | pt-BR | Free text by FTP, licence text not found | reader unverified | FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version | No annotated vertical documentation for CETENFolha is saved: the layout of CETEMPúblico is assumed |
 | c-oral-rom | pt-PT | Academic non-commercial use | format undocumented | PORTULAN CLARIN, click-through licence, no account (C-ORAL-ROM_EXM): https://portulanclarin.net/repository/download/362a2020cf5711e1a404080027e73ea28eaaf998e9aa47739841451ea4e16f51/ | No sample lines or file names, and no tagset document (Mendes, Amaro and Nascimento 2004 is not saved) |
-| colonia | historical, mixed | Not verified | reader ready, data not available | The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger | No file samples or host: three columns token, tag, lemma follow the paper. One file layout is assumed |
+| colonia | historical, mixed | Not verified | reader unverified | The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger | No file samples or host: three columns token, tag, lemma follow the paper. One file layout is assumed |
 
 ## Add a dataset
 
