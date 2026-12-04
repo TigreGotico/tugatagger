@@ -37,12 +37,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 74.64,
+   "accuracy": 74.86,
    "unaligned_tokens": 6024,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 76.75,
+   "accuracy": 76.78,
    "unaligned_tokens": 6024,
    "feats": {
     "full": {
@@ -73,8 +73,8 @@
      },
      "VerbForm": {
       "tokens": 9713,
-      "correct": 7509,
-      "accuracy": 77.31
+      "correct": 7508,
+      "accuracy": 77.3
      },
      "Person": {
       "tokens": 7333,
@@ -83,7 +83,7 @@
      },
      "Number": {
       "tokens": 41986,
-      "correct": 6790,
+      "correct": 6789,
       "accuracy": 16.17
      },
      "Gender": {
@@ -105,8 +105,8 @@
      },
      "VerbForm": {
       "tokens": 9713,
-      "correct": 7509,
-      "accuracy": 77.31
+      "correct": 7508,
+      "accuracy": 77.3
      },
      "Person": {
       "tokens": 6401,
@@ -137,7 +137,7 @@
      },
      "Mood=Cnd": {
       "gold": 166,
-      "predicted": 288,
+      "predicted": 287,
       "correct": 134
      },
      "Mood=Imp": {
@@ -162,12 +162,12 @@
      },
      "Number=Sing": {
       "gold": 30331,
-      "predicted": 5366,
-      "correct": 4616
+      "predicted": 5365,
+      "correct": 4615
      },
      "Person=1": {
       "gold": 461,
-      "predicted": 1181,
+      "predicted": 1180,
       "correct": 237
      },
      "Person=2": {
@@ -207,7 +207,7 @@
      },
      "VerbForm=Fin": {
       "gold": 6005,
-      "predicted": 5836,
+      "predicted": 5835,
       "correct": 4730
      },
      "VerbForm=Ger": {
@@ -217,8 +217,8 @@
      },
      "VerbForm=Inf": {
       "gold": 1936,
-      "predicted": 1835,
-      "correct": 1380
+      "predicted": 1827,
+      "correct": 1379
      },
      "VerbForm=Part": {
       "gold": 1617,

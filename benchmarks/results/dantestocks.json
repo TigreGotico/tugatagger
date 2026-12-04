@@ -37,12 +37,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 61.68,
+   "accuracy": 61.74,
    "unaligned_tokens": 1758,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 62.56,
+   "accuracy": 62.6,
    "unaligned_tokens": 1758,
    "feats": {
     "full": {
@@ -212,7 +212,7 @@
      },
      "VerbForm=Inf": {
       "gold": 148,
-      "predicted": 199,
+      "predicted": 196,
       "correct": 113
      },
      "VerbForm=Part": {

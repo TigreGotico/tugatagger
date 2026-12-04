@@ -21,6 +21,9 @@ _AMBIGUOUS_TENSES = frozenset({"pres_ind", "subj_pres"})
 _VERBAL_KEYS = frozenset({"tense_mood", "person", "number", "clitics"})
 _PRESENT_ENDINGS = ("amos", "emos", "imos", "ais", "eis", "as", "es", "am", "em", "is", "o", "a", "e")
 _CLITIC_PRONOUNS = frozenset({"me", "te", "se", "lhe", "lhes", "nos", "vos"})
+_VERBAL_CUES = frozenset("não quando só nunca sempre hoje agora ontem amanhã".split())
+_DEMONSTRATIVES = frozenset(
+    "este esta estes estas esse essa esses essas aquele aquela aqueles aquelas".split())
 
 
 def _closed(word: str, lower: str) -> Optional[Span]:
@@ -156,17 +159,24 @@ def _determiner_noun(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> O
 
 
 def _noun_after_determiner(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
-    """A verb reading from morphology after a determiner is a noun: "o poder", "a mulher".
+    """A verb reading from morphology or a suffix after a determiner is a noun: "o poder", "a mulher".
 
     Inside a sentence "a" before an infinitive is a preposition ("começou a chorar"),
-    so that reading is left to `a_before_infinitive`.
+    so that reading is left to `a_before_infinitive`. A demonstrative that the closed
+    table tags PRON counts as a determiner before an infinitive-shaped word: "este mar".
     """
     span = spans[i]
-    if span.source != "morph" or span.upos != "VERB" or i == 0 or spans[i - 1].upos != "DET":
+    if span.upos != "VERB" or i == 0:
+        return None
+    previous = spans[i - 1]
+    infinitive_shaped = span.features.get("tense_mood") == "infinitive" \
+        or (span.source == "suffix" and span.text.lower().endswith(("ar", "er", "ir")))
+    if previous.text.lower() in _DEMONSTRATIVES:
+        return "NOUN" if infinitive_shaped else None
+    if span.source not in ("morph", "suffix") or previous.upos != "DET":
         return None
     sentence_start = i == 1 or spans[i - 2].text in _SENTENCE_END
-    if spans[i - 1].text.lower() == "a" and span.features.get("tense_mood") == "infinitive" \
-            and not sentence_start:
+    if previous.text.lower() == "a" and infinitive_shaped and not sentence_start:
         return None
     return "NOUN"
 
@@ -176,6 +186,33 @@ def _a_before_infinitive(spans: List[Span], alts: List[FrozenSet[str]], i: int) 
     if spans[i].text.lower() == "a" and i + 1 < len(spans) \
             and spans[i + 1].features.get("tense_mood") in ("none", "infinitive"):
         return "ADP"
+    return None
+
+
+def _bare_first_person(spans: List[Span], alts: List[FrozenSet[str]], i: int) -> Optional[str]:
+    """A noun homograph in -o is a first person verb after a time adverb, "não", "quando",
+    "Se" at the sentence start, an adverbial phrase at the clause start, or a clause
+    that this rule made verbal: "Quando acordo, tomo café", "Hoje almoço", "À noite jogo xadrez".
+
+    A sentence end after it keeps the noun reading, and so does a bare noun at the start
+    of the sentence: "Jogo de xadrez às nove."
+    """
+    span = spans[i]
+    if span.upos != "NOUN" or "VERB" not in alts[i] or not span.text.lower().endswith("o") \
+            or i == 0 or i + 1 >= len(spans) or spans[i + 1].text in _SENTENCE_END:
+        return None
+    previous = spans[i - 1]
+    if previous.text.lower() in _VERBAL_CUES or previous.text == "Se":
+        return "VERB"
+    if previous.upos == "NOUN" and i >= 2 and spans[i - 2].upos == "ADP" \
+            and (i == 2 or spans[i - 3].text in _SENTENCE_END):
+        return "VERB"
+    if previous.text == ",":
+        start = i - 1
+        while start > 0 and spans[start - 1].text not in _SENTENCE_END:
+            start -= 1
+        if any(s.features.get("rule") == "bare_first_person" for s in spans[start:i - 1]):
+            return "VERB"
     return None
 
 
@@ -192,6 +229,7 @@ CONTEXT_RULES: List[tuple] = [
     ("relative_que", _relative_que),
     ("subject_pronoun_verb", _subject_pronoun_verb),
     ("determiner_noun", _determiner_noun),
+    ("bare_first_person", _bare_first_person),
 ]
 
 
