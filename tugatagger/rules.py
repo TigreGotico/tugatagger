@@ -4,6 +4,7 @@ Evidence order for one token: closed-class table, ambiguous-word readings,
 tugamorph verbal analysis, mid-sentence capital, suffix guess, NOUN. Context
 rules then revise homographs from the neighbouring tags.
 """
+import re
 from dataclasses import replace
 from typing import Dict, FrozenSet, List, Optional
 
@@ -11,9 +12,10 @@ from tugatagger import _data
 from tugatagger._data import (_CLOSED, _CLOSED_VERB_ALT, _CONTRACTIONS, _ENCLITICS,
                               _RULES_EXTRA, _SUBJECT_PRONOUNS, _SUFFIX_CAT_TO_POS, _SUFFIX_RULES,
                               _TENSE_MOOD_TO_POS)
-from tugatagger.span import Span, tokenize
+from tugatagger.span import ADDRESS, Span, tokenize
 from tugatagger.tagsets import verb_feats
 
+_ADDRESS = re.compile(ADDRESS)
 _RULES_CLOSED = {**_CLOSED, **_RULES_EXTRA}
 _SENTENCE_END = frozenset(".!?")
 # tugamorph reads a plural noun as a 2nd person present verb ("pessoas").
@@ -101,8 +103,10 @@ def _mid_sentence_capital(word: str, initial: bool) -> bool:
 
 def _read(word: str, initial: bool) -> Span:
     lower = word.lower()
-    if not word[0].isalnum() and not (len(word) > 1 and word[0] == "-"):
+    if not word[0].isalnum() and not (len(word) > 1 and word[0] == "-" and word[1].isalpha()):
         return Span(word, 0, 0, "PUNCT", source="closed")
+    if _ADDRESS.fullmatch(word):
+        return Span(word, 0, 0, "SYM", source="closed")
     if word[0].isdigit():
         return Span(word, 0, 0, "NUM", source="closed")
     span = _closed(word, lower)

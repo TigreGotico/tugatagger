@@ -68,3 +68,52 @@ def test_offsets_slice_the_input_for_200_sentences():
 ])
 def test_dummy_tags_joined_tokens(sentence, word, upos):
     assert dict(TugaTagger("dummy").tag(sentence))[word] == upos
+
+
+# Issue 55, row 9: a stop does not join a capitalised word.
+@pytest.mark.parametrize("text, tokens", [
+    ("Fim.Início", ["Fim", ".", "Início"]),
+    ("eu vi.Ele", ["eu", "vi", ".", "Ele"]),
+    ("D.Maria", ["D", ".", "Maria"]),
+    ("Ela canta... e -- foi!! ?!", ["Ela", "canta", "...", "e", "--", "foi", "!!", "?", "!"]),
+    ("isto '' e ** fim", ["isto", "''", "e", "**", "fim"]),
+])
+def test_issue_55_tokens(text, tokens):
+    assert [m.group() for m in tokenize(text)] == tokens
+
+
+# Issue 55, row 10. The macmorpho gold keeps "((" and "))" as one token each, so the
+# repeat rule still joins brackets. The row stays open until the gold decides it.
+@pytest.mark.xfail(strict=True, reason="issue 55 row 10: macmorpho gold joins '((' and '))'")
+def test_issue_55_each_bracket_is_one_token():
+    assert [m.group() for m in tokenize("(a (b))")] == ["(", "a", "(", "b", ")", ")"]
+
+
+# Issue 55, row 9: the dotted forms that must keep their tokens.
+@pytest.mark.parametrize("text, tokens", [
+    ("S.A.", ["S.A."]),
+    ("E.U.A.", ["E.U.A."]),
+    ("a.C.", ["a.C."]),
+    ("p.ex.", ["p.ex."]),
+    ("www.exemplo.pt", ["www.exemplo.pt"]),
+    ("3.5", ["3.5"]),
+    ("1.000,50", ["1.000,50"]),
+    ("v1.2.3", ["v", "1.2.3"]),
+    ("ficheiro.txt", ["ficheiro", ".", "txt"]),
+    ("Sr.", ["Sr."]),
+    ("n.º", ["n.º"]),
+    ("Sul.jpg", ["Sul.jpg"]),
+])
+def test_issue_55_dotted_forms_keep_their_tokens(text, tokens):
+    assert [m.group() for m in tokenize(text)] == tokens
+
+
+# Issue 55, rows 12 and 13. The URL tag is SYM: 218 of the 222 URL tokens of the cached UD treebanks.
+@pytest.mark.parametrize("engine, sentence, word, upos", [
+    ("rules", "a -- b", "--", "PUNCT"),
+    ("rules", "Veja http://exemplo.pt/a agora.", "http://exemplo.pt/a", "SYM"),
+    ("dummy", "Veja http://exemplo.pt/a agora.", "http://exemplo.pt/a", "SYM"),
+    ("dummy", "Far-se-á tudo.", "Far-se-á", "VERB"),
+])
+def test_issue_55_tags(engine, sentence, word, upos):
+    assert dict(TugaTagger(engine).tag(sentence))[word] == upos
