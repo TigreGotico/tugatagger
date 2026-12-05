@@ -8,22 +8,22 @@
  "variety_evidence": "README: 'a collection of Brazilian Portuguese tweets on the stock market domain'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.2a2",
-  "tugalex": "3.1.0a1",
-  "tugamorph": "0.1.1a1",
-  "brill-postagger": "0.1.3a6"
+  "tugatagger": "0.6.3a1",
+  "tugalex": "3.10.0a1",
+  "tugamorph": "0.1.4a1",
+  "brill-postagger": "0.1.4a1"
  },
  "sentences": 501,
  "tokens": 10061,
  "engines": {
   "dummy": {
-   "accuracy": 56.17,
-   "unaligned_tokens": 0,
+   "accuracy": 53.93,
+   "unaligned_tokens": 1758,
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 55.59,
-   "unaligned_tokens": 0,
+   "accuracy": 53.35,
+   "unaligned_tokens": 1758,
    "feats": null
   },
   "lexicon": {

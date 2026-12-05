@@ -1,97 +1,58 @@
 # TugaTagger
+<!-- agent-hint
+covers: what the library does, how to install it, one quickstart, and the links into docs/
+source: tugatagger/__init__.py, pyproject.toml
+generated: no
+verify: .venv/bin/python -m pytest -q tests/test_docs.py -k README
+see: docs/index.md
+-->
 
-TugaTagger is a wrapper for Portuguese part-of-speech (POS) tagging. It gives you one interface over several backends, so you can swap engines without changing your code. Use it to benchmark different tagging approaches or to keep tagging consistent across multiple services.
+TugaTagger is a wrapper for Portuguese part-of-speech (POS) tagging. It gives one `tag()` method over several backends, so you can change the engine without changing your code.
 
-## Features
-
-- One `tag()` method works the same way regardless of the backend.
-- Supports spaCy, Stanza (neural), a Brill-style tagger, and a lexicon lookup.
-- The `auto` engine tries the best available trained backend first, then falls back to the rules engine if no trained backend is installed.
-- The heuristic tagger has no dependencies, so it always works, even with no NLP models installed.
-
-## Installation
-
-Install the backend you plan to use.
+## Install
 
 ```bash
-pip install tugatagger[brill,lexicon,tugamorph]
-
-# To use spaCy
-pip install tugatagger[spacy]
-python -m spacy download pt_core_news_lg
-
-# To use Stanza (neural; downloads the pt models on first run)
-pip install tugatagger[stanza]
+uv pip install tugatagger
+uv pip install "tugatagger[brill,lexicon,tugamorph]"
 ```
 
-## Usage
+The core install has no NLP dependencies. Install an extra for each backend that you want. See [Quickstart](docs/quickstart.md) for the extras and their engines.
 
-### Quick start
-
-The `auto` engine is the default. It uses the first loaded trained backend in the order Brill, spaCy. If neither loads, it uses the rules engine.
+## Quickstart
 
 ```python
 from tugatagger import TugaTagger
 
-tagger = TugaTagger(engine="auto")
-text = "O gato preto pulou o muro."
-
-tags = tagger.tag(text)
-for word, pos in tags:
+tagger = TugaTagger(engine="dummy")
+for word, pos in tagger.tag("Ela correu rapidamente."):
     print(f"{word} -> {pos}")
-
 ```
 
-### Spans with offsets
-
-`analyze()` returns one `Span` per token. Each span has its character offsets, UPOS, lemma, features and the evidence that set the tag. See [docs/spans.md](docs/spans.md).
-
-```python
-span = TugaTagger(engine="rules").analyze("Eu falo")[1]
-print(span.text, span.upos, span.source, span.start, span.end)  # falo VERB context 3 7  (needs tugamorph)
+```text
+Ela -> PRON
+correu -> VERB
+rapidamente -> ADV
+. -> PUNCT
 ```
 
-### Choosing a specific engine
+The `dummy` engine needs no extra. The `brill` engine reads the context of each word. See [Advanced](docs/advanced.md) for a comparison.
 
-Force a specific backend for benchmarking or for production stability.
+## Documentation
 
-| Engine | Description                                    | Best for...                                |
-| --- |------------------------------------------------|--------------------------------------------|
-| `spacy` | Uses `pt_core_news_lg` (or your choice).       | High accuracy and context awareness.       |
-| `stanza` | Stanford neural pipeline (downloads pt models). | Highest accuracy; heavier and slower.      |
-| `brill` | Transformation-based learning tagger.          | Fast performance with good accuracy.       |
-| `lexicon` | Dictionary lookup from `tugalex`.              | Word-lookup tagging.                       |
-| `rules` | Closed-class table, ambiguous-word table, tugamorph and context rules; gives `Span` objects. | Offsets and the evidence for each tag. |
-| `dummy` | Heuristics based on suffixes and common words. | Low-resource or no-dependency environments. |
-
-```python
-# Force spaCy with a specific model
-tagger = TugaTagger(engine="spacy", spacy_model="pt_core_news_sm")
-
-```
-
-## How the heuristic tagger works
-
-When you use `engine="dummy"`, TugaTagger applies a multi-stage guessing rule:
-
-1. Identify punctuation (`PUNCT`) and numbers (`NUM`).
-2. Look up common Portuguese functional words (for example, "o", "de", "com", "mas").
-3. Analyze word endings (for example, `-mente` maps to `ADV`, `-ar`/`-er`/`-ir` maps to `VERB`, `-ção` maps to `NOUN`).
-4. Tag capitalized words as `PROPN` (proper nouns).
-5. Tag anything left over as `NOUN`.
+| Page | What you get there |
+| :--- | :--- |
+| [Index](docs/index.md) | The reading order and a summary of every page. |
+| [Quickstart](docs/quickstart.md) | Install, the first call, and the engines. |
+| [API reference](docs/api.md) | The `TugaTagger` class, its methods and its tag set. |
+| [Spans](docs/spans.md) | `analyze()`, the `Span` fields and the rules engine. |
+| [Advanced](docs/advanced.md) | How to choose an engine, how `auto` falls back, and how to add a backend. |
+| [Benchmarks](docs/benchmarks.md) | UPOS accuracy of every engine on the Portuguese treebanks. |
+| [Tagset converters](docs/tagsets.md) | Conversion between native tagsets and UD. |
 
 ## Related projects
 
-- [tugalex](https://github.com/TigreGotico/tugalex) — the Portuguese lexicon used by the `lexicon` backend.
-- [tugamorph](https://github.com/TigreGotico/tugamorph) — Portuguese morphological analysis, an optional extra.
-
-## Contributing
-
-To add a new engine (for example, Stanza or NLTK):
-
-1. Add a `tag_newengine` method to the `TugaTagger` class.
-2. Update the `engines` dictionary in the `tag()` method.
-3. Add the matching loading logic in `__init__`.
+- [tugalex](https://github.com/TigreGotico/tugalex): the Portuguese lexicon for the `lexicon` engine.
+- [tugamorph](https://github.com/TigreGotico/tugamorph): Portuguese morphological analysis, an optional extra.
 
 ## License
 

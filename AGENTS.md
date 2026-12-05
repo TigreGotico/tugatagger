@@ -17,7 +17,7 @@ One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is 
 
 ## Engines
 
-`dummy` (heuristic, no dependency), `rules` (spans through `analyze()`), `lexicon` (tugalex), `brill` (brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, and `auto`. `auto` uses the first loaded backend in the order Brill, spaCy, lexicon, then `dummy`. tugamorph, when installed, improves only the `dummy` and `lexicon` heuristics.
+`dummy` (heuristic, no dependency), `rules` (spans through `analyze()`), `lexicon` (tugalex), `brill` (brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, and `auto`. `auto` uses the first loaded backend in the order Brill, spaCy, then `rules`. tugamorph, when installed, feeds the `_guess_pos` heuristic (used by `dummy` and `lexicon`) and the `rules` engine.
 
 ## Setup and test
 
@@ -33,4 +33,5 @@ uv venv && uv pip install -p .venv/bin/python --prerelease=allow -e ".[lexicon,t
 - Expected values in tests come from the UD gold, never from the tagger tables.
 - A token that an engine tags wrong is a strict xfail with its reason. Remove the mark when the engine is fixed.
 - No bare `except`. Catch `ImportError` only where an optional backend loads.
+- Docs: `tests/test_docs.py` runs every example of `README.md` and `docs/*.md` and checks each `text` block that follows it. A docs change runs `.venv/bin/python -m pytest -q tests/test_docs.py`.
 - Do not change engine behaviour in a cleanup commit.

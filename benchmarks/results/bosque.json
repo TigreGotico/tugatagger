@@ -8,22 +8,22 @@
  "variety_evidence": "README: 'contains both European (CETEMPúblico) and Brazilian (CETENFolha) variants'. Sent_id prefix CP is European, CF is Brazilian",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.2a2",
-  "tugalex": "3.1.0a1",
-  "tugamorph": "0.1.1a1",
-  "brill-postagger": "0.1.3a6"
+  "tugatagger": "0.6.3a1",
+  "tugalex": "3.10.0a1",
+  "tugamorph": "0.1.4a1",
+  "brill-postagger": "0.1.4a1"
  },
  "sentences": 1167,
  "tokens": 27604,
  "engines": {
   "dummy": {
-   "accuracy": 74.7,
-   "unaligned_tokens": 0,
+   "accuracy": 74.27,
+   "unaligned_tokens": 222,
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 72.2,
-   "unaligned_tokens": 0,
+   "accuracy": 71.77,
+   "unaligned_tokens": 222,
    "feats": null
   },
   "lexicon": {
@@ -243,8 +243,8 @@
    "sentences": 521,
    "tokens": 10313,
    "engines": {
-    "dummy": 75.58,
-    "dummy+tugamorph": 72.62,
+    "dummy": 75.25,
+    "dummy+tugamorph": 72.29,
     "lexicon": 68.45,
     "brill": 90.98,
     "rules": 79.99,
@@ -255,8 +255,8 @@
    "sentences": 646,
    "tokens": 17291,
    "engines": {
-    "dummy": 74.18,
-    "dummy+tugamorph": 71.96,
+    "dummy": 73.69,
+    "dummy+tugamorph": 71.46,
     "lexicon": 68.4,
     "brill": 91.24,
     "rules": 78.27,

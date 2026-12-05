@@ -8,10 +8,10 @@
  "variety_evidence": "CORDIAL-SIN is the Syntax-oriented Corpus of Portuguese Dialects: spoken dialectal European Portuguese from 42 locations",
  "words": "the words of the corpus, tags converted from cordial_sin by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.6.2a2",
-  "tugalex": "3.1.0a1",
-  "tugamorph": "0.1.1a1",
-  "brill-postagger": "0.1.3a6"
+  "tugatagger": "0.6.3a1",
+  "tugalex": "3.10.0a1",
+  "tugamorph": "0.1.4a1",
+  "brill-postagger": "0.1.4a1"
  },
  "sentences": 7179,
  "tokens": 66032,
@@ -268,12 +268,12 @@
  "engines": {
   "dummy": {
    "accuracy": 71.82,
-   "unaligned_tokens": 3759,
+   "unaligned_tokens": 3814,
    "feats": null
   },
   "dummy+tugamorph": {
    "accuracy": 75.18,
-   "unaligned_tokens": 3759,
+   "unaligned_tokens": 3814,
    "feats": null
   },
   "lexicon": {
@@ -292,7 +292,7 @@
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 82.03,
+   "accuracy": 82.05,
    "unaligned_tokens": 3814,
    "feats": {
     "full": {
@@ -307,8 +307,8 @@
     },
     "alltags": {
      "tokens": 66032,
-     "correct": 45113,
-     "accuracy": 68.32
+     "correct": 45125,
+     "accuracy": 68.34
     },
     "features": {
      "Mood": {

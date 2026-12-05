@@ -1,78 +1,92 @@
 # Advanced
+<!-- agent-hint
+covers: how to choose an engine, how auto falls back, how the heuristic tagger and the lexicon engine tag a token, and how to add a backend
+source: tugatagger/__init__.py:TugaTagger.tag_auto, tugatagger/__init__.py:_guess_pos, tugatagger/data/ambiguous_pos.json
+generated: no
+verify: .venv/bin/python -m pytest -q tests/test_docs.py -k advanced
+see: benchmarks.md
+-->
+
+This page covers the trade-offs between the engines, the rules that the `dummy` engine applies, and how to add a backend.
 
 ## Choosing an engine
 
-All four real backends satisfy the same `(token, tag)` contract, so the choice is about accuracy, speed, and what you can install.
+All backends return the same `(token, tag)` pairs. The choice depends on accuracy, speed and what you can install.
 
-| Engine | Dependency | Context-aware | Notes |
-|---|---|---|---|
-| `spacy` | `spacy` + model | yes | Highest accuracy. Heaviest install. |
-| `brill` | `brill_postaggers` | yes | Fast, good accuracy, small footprint. |
-| `lexicon` | `tugalex` | no | Dictionary lookup. First listed tag wins. |
+| Engine | Dependency | Reads context | Notes |
+| :--- | :--- | :--- | :--- |
+| `spacy` | `spacy` and a model | yes | Statistical model. The heaviest install. |
+| `brill` | `brill-postagger` | yes | Fast, with good accuracy and a small footprint. |
+| `lexicon` | `tugalex` | no | Lookup in the ambiguous-word table, then the heuristic. |
 | `dummy` | none | no | Heuristic rules. Always available. |
-| `auto` | any of the above | depends | Best installed trained backend, rules as floor. |
+| `auto` | any of the above | depends | The first loaded trained backend, with the rules engine as the floor. |
 
-The same input shows the differences. `preto` is an adjective and `pulou` a verb, but only the context-aware backends recover that:
+The same sentence shows the difference. The `dummy` engine tags `preto` as a noun, which is wrong. The `brill` engine reads the context and tags it as an adjective:
 
 ```python
 from tugatagger import TugaTagger
 
-s = "O gato preto pulou o muro."
-print(TugaTagger(engine="dummy").tag(s))
-# ('preto', 'NOUN') ('pulou', 'NOUN')   <- heuristic can't disambiguate
-print(TugaTagger(engine="brill").tag(s))
-# ('preto', 'ADJ')  ('pulou', 'VERB')   <- context resolves it
+sentence = "O gato preto pulou o muro."
+print(TugaTagger(engine="dummy").tag(sentence))
+print(TugaTagger(engine="brill").tag(sentence))
+```
+
+```text
+[('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+[('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
 ```
 
 ## How `auto` falls back
 
-`auto` loads spaCy and Brill non-strictly at construction. At tag time it tries `brill`, then `spacy`, and uses the first backend that loaded. When neither loaded, it uses `rules`. One code path runs in every environment:
+`auto` tries to load Brill and spaCy when the tagger is created. A backend that fails to load is skipped. At tag time, `auto` uses Brill if it loaded, then spaCy, and otherwise the rules engine. The same code runs in every environment:
 
 ```python
-tagger = TugaTagger()                 # engine="auto"
-tagger.tag("Ela correu rapidamente") # brill if installed, else spacy if installed, else rules
+from tugatagger import TugaTagger
+
+tagger = TugaTagger()
+print(tagger.tag("Ela correu rapidamente."))
 ```
 
-If you need to know which backend produced the tags, call the engine methods explicitly instead of relying on `auto`.
+```text
+[('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
+```
+
+The output above is from an environment with the `brill` extra installed. Without it, `auto` uses the rules engine. To learn which backend produced the tags, call the engine method directly, such as `tag_brill()`, instead of `auto`.
 
 ## The heuristic tagger
 
-The `dummy` engine and the lexicon's unknown-word path run `_guess_pos`, a context-free rule cascade applied per token:
+The `dummy` engine and the unknown-word path of the lexicon engine run `_guess_pos`. It is a context-free rule cascade that tags one token at a time:
 
 1. **Punctuation.** A token that is not alphanumeric is `PUNCT`.
 2. **Numbers.** An all-digit token is `NUM`.
-3. **Closed-class table.** A small dictionary of functional words (articles, prepositions, conjunctions, pronouns, copulas, common adverbs) covers common cases:
-   `o/a/os/as` maps to `DET`, `de/em/com/para` maps to `ADP`, `e/mas/ou` maps to `CCONJ`,
-   `que/se` maps to `SCONJ`, `eu/ele/ela` maps to `PRON`, `é/foi/ser/ter` maps to `AUX`,
-   `não/sim/muito/mais` maps to `ADV`.
-4. **Suffix morphology.** Word endings apply, longest first.
-   `-mente` maps to `ADV`. `-ando/-endo/-indo`, `-aram/-eram/-iram`, `-ava`,
-   `-ria`, `-ar/-er/-ir` map to `VERB`. `-ção/-são/-dade/-ismo/-ista/-dor`
-   maps to `NOUN`. `-oso/-osa/-vel/-al` maps to `ADJ`. A suffix only fires if the word is longer than the suffix, so short words like `lar` are not misread.
-5. **Capitalization.** A title-case token (`Lisboa`) is `PROPN`.
-6. **Fallback.** Anything left over is `NOUN`.
+3. **Closed-class table.** A small table of function words maps `o/a/os/as` to `DET`, `de/em/com/para` to `ADP`, `e/mas/ou` to `CCONJ`, `que/se` to `SCONJ`, `eu/ele/ela` to `PRON`, `é/foi/ser/ter` to `AUX`, and `não/sim/muito/mais` to `ADV`.
+4. **Suffix morphology.** The endings apply, longest first. `-mente` gives `ADV`. `-ando`, `-endo`, `-indo`, `-aram`, `-eram`, `-iram`, `-ava`, `-ria`, `-ar`, `-er` and `-ir` give `VERB`. `-ção`, `-são`, `-dade`, `-ismo`, `-ista` and `-dor` give `NOUN`. `-oso`, `-osa`, `-vel` and `-al` give `ADJ`. A suffix applies only when the word is longer than the suffix, so `lar` keeps its tag.
+5. **Capitalization.** A title-case token is `PROPN`, even at the start of a sentence: `Lisboa` and `Gato` are `PROPN`.
+6. **Fallback.** Any other token is `NOUN`.
 
-Because the heuristic is context-free, it tags the first word of a sentence as `PROPN` whenever it is capitalized. `O` is in the closed-class table and escapes this, but `Ela` does not. This is expected for a zero-dependency fallback. Use `brill` or `spacy` when you need sentence context.
+When tugamorph is installed, step 4 uses its verbal and suffix analysis before the suffix table. The cascade reads one token at a time, so it cannot use the context. Use `brill` or `spacy` when the context matters.
 
-## The lexicon backend
+## The lexicon engine
 
-`tag_lexicon` lowercases the sentence and splits trailing `.`, `!`, `?` into their own tokens. A token in the ambiguous-word table takes the first tag that the table lists for it, with no disambiguation. The table is `tugatagger/data/ambiguous_pos.json`. It maps 27 words to the UPOS values they can take, and each entry names its source:
+`tag_lexicon` lowercases the sentence and splits the final `.`, `!` and `?` into their own tokens. A token in the ambiguous-word table takes the first tag that the table lists for it, without a context check. The table is `tugatagger/data/ambiguous_pos.json`. It maps 27 words to the UPOS values that they can take, and each entry names its source:
 
 ```python
 import json
 from importlib.resources import files
 
 table = json.loads(files("tugatagger").joinpath("data/ambiguous_pos.json").read_text(encoding="utf-8"))
-print(table["para"]["upos"])   # ['ADP', 'VERB']  -> backend picks 'ADP'
+print(table["para"]["upos"])
 ```
 
-The table ships with the package, so the `lexicon` backend and the rules engine use it with or without `tugalex` installed.
+```text
+['ADP', 'VERB']
+```
 
-Every other token goes to `_guess_pos`.
+The `lexicon` engine picks `ADP` for `para`, the first listed value. The table ships with the package, so the rules engine uses it with or without `tugalex`. Every other token goes to `_guess_pos`.
 
-## Benchmarking across engines
+## Comparing engines
 
-The shared interface makes engine comparison a loop. Build each tagger you can load, run them on the same sentence, and line up the tags:
+The shared interface makes engine comparison a loop. Build each tagger that loads, run it on the same sentence, and print the tags:
 
 ```python
 from tugatagger import TugaTagger
@@ -83,21 +97,27 @@ for engine in ("dummy", "lexicon", "brill", "spacy"):
     try:
         results[engine] = TugaTagger(engine=engine).tag(sentence)
     except Exception:
-        pass  # backend not installed in this environment
+        pass  # the backend does not load in this environment
 
 for engine, tags in results.items():
     print(engine, tags)
 ```
 
-See [examples/05_benchmark_engines.py](../examples/05_benchmark_engines.py) for a runnable version that aligns the columns.
+```text
+dummy [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+lexicon [('o', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+brill [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+```
+
+The `lexicon` engine lowercases the sentence, so its first token is `o`. The `spacy` engine is absent from the output because spaCy is not installed in the test environment. [examples/05_benchmark_engines.py](../examples/05_benchmark_engines.py) runs the same comparison as a script.
 
 ## Adding a backend
 
-To wire in a new tagger (for example, NLTK or Stanza):
+To add a tagger, for example one from NLTK or Stanza:
 
 1. Add a `tag_<name>` method that returns `List[Tuple[str, str]]`.
-2. Add a `load_<name>(strict=True)` loader and call it from `__init__` for the matching `engine` value (and from `auto` non-strictly).
-3. Register `tag_<name>` in the `engines` dict inside `tag()`.
+2. Add a `load_<name>(strict=True)` loader, and call it from `__init__` for the matching `engine` value. Call it from `auto` in non-strict mode when `auto` should use it.
+3. Register `tag_<name>` in the `engines` dictionary of `tag()`.
 
 ---
-[← API reference](api.md) · [Home](../README.md)
+[← Spans](spans.md) · [Home](index.md) · [Benchmarks →](benchmarks.md)
