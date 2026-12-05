@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.6a1](https://github.com/TigreGotico/tugatagger/tree/0.6.6a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.5a1...0.6.6a1)
+
+**Merged pull requests:**
+
+- fix: tokenizer keeps capitalised words whole, rules tags -- and URLs, far-se-á is VERB [\#61](https://github.com/TigreGotico/tugatagger/pull/61) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.5a1](https://github.com/TigreGotico/tugatagger/tree/0.6.5a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.4a2...0.6.5a1)
