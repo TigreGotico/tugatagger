@@ -4,7 +4,7 @@ from tugatagger import _data
 from tugatagger._data import (_CLOSED, HAS_TUGAMORPH, _SUFFIX_CAT_TO_POS,
                               _SUFFIX_RULES, _TENSE_MOOD_TO_POS, _get_morph)
 from tugatagger.rules import analyze_text
-from tugatagger.span import Span
+from tugatagger.span import Span, tokenize
 
 __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
@@ -30,7 +30,7 @@ class TugaTagger:
                 - "brill": preload the Brill tagger in strict mode.
                 - "lexicon": preload the tugalex lexicon in strict mode.
                 - "rules": load tugalex when installed (not strict); tugamorph is used when installed.
-                - "auto": attempt to preload spaCy, Brill and lexicon (not strict).
+                - "auto": attempt to preload spaCy and Brill (not strict).
             spacy_model (str): Name of the spaCy Portuguese model to load when using spaCy (default "pt_core_news_lg").
             stanza_lang (str): Language code for the Stanza pipeline (default "pt").
 
@@ -47,7 +47,7 @@ class TugaTagger:
             self.load_spacy(spacy_model, strict=(engine == "spacy"))
         if engine in ["brill", "auto"]:
             self.load_brill(strict=(engine == "brill"))
-        if engine in ["lexicon", "auto", "rules"]:
+        if engine in ["lexicon", "rules"]:
             self.load_lexicon(strict=(engine == "lexicon"))
         if engine == "stanza":
             self.load_stanza(stanza_lang, strict=True)
@@ -173,17 +173,15 @@ class TugaTagger:
 
     def tag_auto(self, sentence: str) -> List[Tuple[str, str]]:
         """
-        Tag a sentence with the first loaded backend, in the order Brill, spaCy, lexicon.
+        Tag a sentence with the first loaded trained backend, in the order Brill, spaCy.
 
-        Falls back to the dummy tagger when no backend loaded.
+        Falls back to the rules engine when neither loaded.
         """
         if self._brill is not None:
             return self.tag_brill(sentence)
         if self._spacy is not None:
             return self.tag_spacy(sentence)
-        if self._lexicon is not None:
-            return self.tag_lexicon(sentence)
-        return self.tag_dummy(sentence)
+        return self.tag_rules(sentence)
 
     def tag_brill(self, sentence: str) -> List[Tuple[str, str]]:
         """
@@ -233,12 +231,12 @@ class TugaTagger:
     @classmethod
     def tag_dummy(cls, sentence: str) -> List[Tuple[str, str]]:
         """
-        Split the sentence on whitespace and tag each token with the heuristic.
+        Split the sentence with the rules tokenizer and tag each token with the heuristic.
 
         Closed-class words, digits and punctuation come from tables. Other words use
         tugamorph when installed, then a suffix table, then NOUN or PROPN.
         """
-        return [(word, cls._guess_pos(word)) for word in sentence.split()]
+        return [(m.group(), cls._guess_pos(m.group())) for m in tokenize(sentence)]
 
     @staticmethod
     def _guess_pos(word: str) -> str:

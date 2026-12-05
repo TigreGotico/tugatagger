@@ -10,7 +10,7 @@ All four real backends satisfy the same `(token, tag)` contract, so the choice i
 | `brill` | `brill_postaggers` | yes | Fast, good accuracy, small footprint. |
 | `lexicon` | `tugalex` | no | Dictionary lookup. First listed tag wins. |
 | `dummy` | none | no | Heuristic rules. Always available. |
-| `auto` | any of the above | depends | Best installed backend, dummy as floor. |
+| `auto` | any of the above | depends | Best installed trained backend, rules as floor. |
 
 The same input shows the differences. `preto` is an adjective and `pulou` a verb, but only the context-aware backends recover that:
 
@@ -26,18 +26,18 @@ print(TugaTagger(engine="brill").tag(s))
 
 ## How `auto` falls back
 
-`auto` loads spaCy, Brill, and tugalex non-strictly at construction. At tag time it tries `brill`, then `spacy`, then `lexicon`, then `dummy`, and uses the first backend that loaded. One code path runs in every environment:
+`auto` loads spaCy and Brill non-strictly at construction. At tag time it tries `brill`, then `spacy`, and uses the first backend that loaded. When neither loaded, it uses `rules`. One code path runs in every environment:
 
 ```python
 tagger = TugaTagger()                 # engine="auto"
-tagger.tag("Ela correu rapidamente") # brill if installed, else dummy
+tagger.tag("Ela correu rapidamente") # brill if installed, else spacy if installed, else rules
 ```
 
 If you need to know which backend produced the tags, call the engine methods explicitly instead of relying on `auto`.
 
 ## The heuristic tagger
 
-The `dummy` engine, the `auto` floor, and the lexicon's unknown-word path all run `_guess_pos`, a context-free rule cascade applied per token:
+The `dummy` engine and the lexicon's unknown-word path run `_guess_pos`, a context-free rule cascade applied per token:
 
 1. **Punctuation.** A token that is not alphanumeric is `PUNCT`.
 2. **Numbers.** An all-digit token is `NUM`.
