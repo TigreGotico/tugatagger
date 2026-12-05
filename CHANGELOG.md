@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.4a1](https://github.com/TigreGotico/tugatagger/tree/0.6.4a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.3a1...0.6.4a1)
+
+**Merged pull requests:**
+
+- fix: auto falls back to the rules engine, dummy splits punctuation [\#54](https://github.com/TigreGotico/tugatagger/pull/54) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.3a1](https://github.com/TigreGotico/tugatagger/tree/0.6.3a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.2a2...0.6.3a1)
