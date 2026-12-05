@@ -8,6 +8,7 @@ One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is 
 - `tugatagger/span.py`: the `Span` dataclass and the tokenizer.
 - `tugatagger/rules.py`: the `rules` engine behind `analyze()`: readers in evidence order, then `CONTEXT_RULES`.
 - `tugatagger/_data.py`: constant tables and the tugamorph loader.
+- `tugatagger/onnx_engine.py`: `OnnxTagger`, the `onnx` engine. `tugatagger/features.py`: the versioned feature specs that models and training share.
 - `tugatagger/version.py`: version source. Never edit it by hand. The release workflow bumps it.
 - `tests/gold_pud.py`: 20 UD pt_pud sentences with verbatim UPOS, and the tokens each engine gets wrong.
 - `tests/test_gold_pud.py`: one test per token per engine.
@@ -17,12 +18,12 @@ One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is 
 
 ## Engines
 
-`dummy` (heuristic, no dependency), `rules` (spans through `analyze()`), `lexicon` (tugalex), `brill` (brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, and `auto`. `auto` uses the first loaded backend in the order Brill, spaCy, then `rules`. tugamorph, when installed, feeds the `_guess_pos` heuristic (used by `dummy` and `lexicon`) and the `rules` engine.
+`dummy` (heuristic, no dependency), `rules` (spans through `analyze()`), `lexicon` (tugalex), `brill` (brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, `onnx` (`onnx_engine.py`, features from `features.py`), and `auto`. `auto` uses the ONNX model `DEFAULT_MODEL`, else `rules`; it never uses Brill or spaCy. tugamorph, when installed, feeds the `_guess_pos` heuristic (used by `dummy` and `lexicon`) and the `rules` engine.
 
 ## Setup and test
 
 ```bash
-uv venv && uv pip install -p .venv/bin/python --prerelease=allow -e ".[lexicon,tugamorph,brill]" pytest
+uv venv && uv pip install -p .venv/bin/python --prerelease=allow -e ".[lexicon,tugamorph,brill,onnx,test]" pytest
 .venv/bin/python -m pytest tests
 ```
 

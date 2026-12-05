@@ -1,7 +1,7 @@
 # Advanced
 <!-- agent-hint
 covers: how to choose an engine, how auto falls back, how the heuristic tagger and the lexicon engine tag a token, and how to add a backend
-source: tugatagger/__init__.py:TugaTagger.tag_auto, tugatagger/__init__.py:_guess_pos, tugatagger/data/ambiguous_pos.json
+source: tugatagger/__init__.py:TugaTagger.load_onnx_or_rules, tugatagger/__init__.py:_guess_pos, tugatagger/data/ambiguous_pos.json
 generated: no
 verify: .venv/bin/python -m pytest -q tests/test_docs.py -k advanced
 see: benchmarks.md
@@ -19,7 +19,8 @@ All backends return the same `(token, tag)` pairs. The choice depends on accurac
 | `brill` | `brill-postagger` | yes | Fast, with good accuracy and a small footprint. |
 | `lexicon` | `tugalex` | no | Lookup in the ambiguous-word table, then the heuristic. |
 | `dummy` | none | no | Heuristic rules. Always available. |
-| `auto` | any of the above | depends | The first loaded trained backend, with the rules engine as the floor. |
+| `onnx` | `onnxruntime`, `numpy`, `huggingface_hub` | yes | A trained ONNX model. See [ONNX models](onnx.md). |
+| `auto` | none | yes | The default ONNX model, else the rules engine. |
 
 The same sentence shows the difference. The `dummy` engine tags `preto` as a noun, which is wrong. The `brill` engine reads the context and tags it as an adjective:
 
@@ -38,7 +39,7 @@ print(TugaTagger(engine="brill").tag(sentence))
 
 ## How `auto` falls back
 
-`auto` tries to load Brill and spaCy when the tagger is created. A backend that fails to load is skipped. At tag time, `auto` uses Brill if it loaded, then spaCy, and otherwise the rules engine. The same code runs in every environment:
+`auto` tries to load the default ONNX model when the tagger is created. When the model does not load, `auto` logs one warning and uses the rules engine. The same code runs in every environment:
 
 ```python
 from tugatagger import TugaTagger
@@ -51,7 +52,7 @@ print(tagger.tag("Ela correu rapidamente."))
 [('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
 ```
 
-The output above is from an environment with the `brill` extra installed. Without it, `auto` uses the rules engine. To learn which backend produced the tags, call the engine method directly, such as `tag_brill()`, instead of `auto`.
+No default model is published, so the output above is from the rules engine. `auto` does not use Brill or spaCy. [ONNX models](onnx.md) lists each cause of the fallback.
 
 ## The heuristic tagger
 
@@ -116,8 +117,8 @@ The `lexicon` engine lowercases the sentence, so its first token is `o`. The `sp
 To add a tagger, for example one from NLTK or Stanza:
 
 1. Add a `tag_<name>` method that returns `List[Tuple[str, str]]`.
-2. Add a `load_<name>(strict=True)` loader, and call it from `__init__` for the matching `engine` value. Call it from `auto` in non-strict mode when `auto` should use it.
+2. Add a `load_<name>(strict=True)` loader, and call it from `__init__` for the matching `engine` value. 
 3. Register `tag_<name>` in the `engines` dictionary of `tag()`.
 
 ---
-[← Spans](spans.md) · [Home](index.md) · [Benchmarks →](benchmarks.md)
+[← ONNX models](onnx.md) · [Home](index.md) · [Benchmarks →](benchmarks.md)

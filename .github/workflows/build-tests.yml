@@ -12,5 +12,5 @@ jobs:
     uses: OpenVoiceOS/gh-automations/.github/workflows/build-tests.yml@dev
     with:
       python_versions: '["3.11", "3.12", "3.13", "3.14"]'
-      install_extras: 'lexicon,tugamorph,brill'
+      install_extras: 'lexicon,tugamorph,brill,onnx,test'
       test_path: 'tests'

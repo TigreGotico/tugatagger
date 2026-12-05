@@ -45,6 +45,7 @@ The `dummy` engine needs no extra. The `brill` engine reads the context of each 
 | [Quickstart](docs/quickstart.md) | Install, the first call, and the engines. |
 | [API reference](docs/api.md) | The `TugaTagger` class, its methods and its tag set. |
 | [Spans](docs/spans.md) | `analyze()`, the `Span` fields and the rules engine. |
+| [ONNX models](docs/onnx.md) | The `onnx` engine, the model contract and the feature specs. |
 | [Advanced](docs/advanced.md) | How to choose an engine, how `auto` falls back, and how to add a backend. |
 | [Benchmarks](docs/benchmarks.md) | UPOS accuracy of every engine on the Portuguese treebanks. |
 | [Tagset converters](docs/tagsets.md) | Conversion between native tagsets and UD. |

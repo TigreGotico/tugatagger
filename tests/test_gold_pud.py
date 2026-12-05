@@ -68,10 +68,3 @@ def test_one_tag_per_gold_token(engine, request):
     tagged = request.getfixturevalue("tagged")
     for (sent_id, tokens), out in zip(GOLD, tagged[engine]):
         assert [w.lower() for w, _ in out] == [w.lower() for w, _ in tokens], sent_id
-
-
-def test_auto_engine_uses_brill_first():
-    pytest.importorskip("brill_postaggers")
-    assert TugaTagger(engine="auto").tag("Não o chamo de besta levemente .") == \
-        TugaTagger(engine="brill").tag("Não o chamo de besta levemente .")
-
