@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.6a2](https://github.com/TigreGotico/tugatagger/tree/0.6.6a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.6a1...0.6.6a2)
+
+**Merged pull requests:**
+
+- refactor: simplify the code [\#63](https://github.com/TigreGotico/tugatagger/pull/63) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.6a1](https://github.com/TigreGotico/tugatagger/tree/0.6.6a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.5a1...0.6.6a1)
