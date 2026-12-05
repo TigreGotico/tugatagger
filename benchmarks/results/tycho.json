@@ -8,8 +8,8 @@
  "variety_evidence": "Tycho Brahe catalog: authors born in Brazil, Portugal and Africa, 1380 to 1978",
  "words": "the words of the corpus, tags converted from tycho by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.6.3a1",
-  "tugalex": "3.10.0a1",
+  "tugatagger": "0.6.4a1",
+  "tugalex": "3.10.1a1",
   "tugamorph": "0.1.4a1",
   "brill-postagger": "0.1.4a1"
  },
@@ -176,17 +176,17 @@
  },
  "engines": {
   "dummy": {
-   "accuracy": 69.33,
-   "unaligned_tokens": 316,
+   "accuracy": 69.62,
+   "unaligned_tokens": 185,
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 70.92,
-   "unaligned_tokens": 316,
+   "accuracy": 71.21,
+   "unaligned_tokens": 185,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 67.93,
+   "accuracy": 68.05,
    "unaligned_tokens": 136,
    "feats": null
   },
@@ -196,13 +196,13 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 73.05,
-   "unaligned_tokens": 316,
+   "accuracy": 73.17,
+   "unaligned_tokens": 185,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 77.24,
-   "unaligned_tokens": 316,
+   "accuracy": 77.36,
+   "unaligned_tokens": 185,
    "feats": {
     "full": {
      "tokens": 28649,
@@ -216,8 +216,8 @@
     },
     "alltags": {
      "tokens": 93641,
-     "correct": 54939,
-     "accuracy": 58.67
+     "correct": 55054,
+     "accuracy": 58.79
     },
     "features": {
      "Mood": {

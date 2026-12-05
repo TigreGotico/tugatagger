@@ -1,0 +1,19 @@
+{
+ "source": "Gold tokens that end in a full stop and occur 3 times or more in the test splits of UD Portuguese r2.19: Bosque, GSD, PUD, CINTIL, PetroGold, Porttinari, DANTEStocks, PortJur, PPrincipe, Alienista. Not included: one capital letter and a full stop (a separate tokenizer rule), and 'sal.' (3 times, each time the noun 'sal' followed by a separate full stop).",
+ "abbreviations": {
+  "art.": 51,
+  "al.": 32,
+  "arts.": 12,
+  "Sr.": 9,
+  "sr.": 8,
+  "Inc.": 8,
+  "n.": 8,
+  "vs.": 8,
+  "etc.": 7,
+  "Co.": 6,
+  "Dr.": 5,
+  "dr.": 4,
+  "Av.": 3,
+  "Sra.": 3
+ }
+}
