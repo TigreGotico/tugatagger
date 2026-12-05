@@ -1,0 +1,123 @@
+# Advanced
+<!-- agent-hint
+covers: how to choose an engine, how auto falls back, how the heuristic tagger and the lexicon engine tag a token, and how to add a backend
+source: tugatagger/__init__.py:TugaTagger.tag_auto, tugatagger/__init__.py:_guess_pos, tugatagger/data/ambiguous_pos.json
+generated: no
+verify: .venv/bin/python -m pytest -q tests/test_docs.py -k advanced
+see: benchmarks.md
+-->
+
+This page covers the trade-offs between the engines, the rules that the `dummy` engine applies, and how to add a backend.
+
+## Choosing an engine
+
+All backends return the same `(token, tag)` pairs. The choice depends on accuracy, speed and what you can install.
+
+| Engine | Dependency | Reads context | Notes |
+| :--- | :--- | :--- | :--- |
+| `spacy` | `spacy` and a model | yes | Statistical model. The heaviest install. |
+| `brill` | `brill-postagger` | yes | Fast, with good accuracy and a small footprint. |
+| `lexicon` | `tugalex` | no | Lookup in the ambiguous-word table, then the heuristic. |
+| `dummy` | none | no | Heuristic rules. Always available. |
+| `auto` | any of the above | depends | The first loaded trained backend, with the rules engine as the floor. |
+
+The same sentence shows the difference. The `dummy` engine tags `preto` as a noun, which is wrong. The `brill` engine reads the context and tags it as an adjective:
+
+```python
+from tugatagger import TugaTagger
+
+sentence = "O gato preto pulou o muro."
+print(TugaTagger(engine="dummy").tag(sentence))
+print(TugaTagger(engine="brill").tag(sentence))
+```
+
+```text
+[('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+[('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+```
+
+## How `auto` falls back
+
+`auto` tries to load Brill and spaCy when the tagger is created. A backend that fails to load is skipped. At tag time, `auto` uses Brill if it loaded, then spaCy, and otherwise the rules engine. The same code runs in every environment:
+
+```python
+from tugatagger import TugaTagger
+
+tagger = TugaTagger()
+print(tagger.tag("Ela correu rapidamente."))
+```
+
+```text
+[('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
+```
+
+The output above is from an environment with the `brill` extra installed. Without it, `auto` uses the rules engine. To learn which backend produced the tags, call the engine method directly, such as `tag_brill()`, instead of `auto`.
+
+## The heuristic tagger
+
+The `dummy` engine and the unknown-word path of the lexicon engine run `_guess_pos`. It is a context-free rule cascade that tags one token at a time:
+
+1. **Punctuation.** A token that is not alphanumeric is `PUNCT`.
+2. **Numbers.** An all-digit token is `NUM`.
+3. **Closed-class table.** A small table of function words maps `o/a/os/as` to `DET`, `de/em/com/para` to `ADP`, `e/mas/ou` to `CCONJ`, `que/se` to `SCONJ`, `eu/ele/ela` to `PRON`, `é/foi/ser/ter` to `AUX`, and `não/sim/muito/mais` to `ADV`.
+4. **Suffix morphology.** The endings apply, longest first. `-mente` gives `ADV`. `-ando`, `-endo`, `-indo`, `-aram`, `-eram`, `-iram`, `-ava`, `-ria`, `-ar`, `-er` and `-ir` give `VERB`. `-ção`, `-são`, `-dade`, `-ismo`, `-ista` and `-dor` give `NOUN`. `-oso`, `-osa`, `-vel` and `-al` give `ADJ`. A suffix applies only when the word is longer than the suffix, so `lar` keeps its tag.
+5. **Capitalization.** A title-case token is `PROPN`, even at the start of a sentence: `Lisboa` and `Gato` are `PROPN`.
+6. **Fallback.** Any other token is `NOUN`.
+
+When tugamorph is installed, step 4 uses its verbal and suffix analysis before the suffix table. The cascade reads one token at a time, so it cannot use the context. Use `brill` or `spacy` when the context matters.
+
+## The lexicon engine
+
+`tag_lexicon` lowercases the sentence and splits the final `.`, `!` and `?` into their own tokens. A token in the ambiguous-word table takes the first tag that the table lists for it, without a context check. The table is `tugatagger/data/ambiguous_pos.json`. It maps 27 words to the UPOS values that they can take, and each entry names its source:
+
+```python
+import json
+from importlib.resources import files
+
+table = json.loads(files("tugatagger").joinpath("data/ambiguous_pos.json").read_text(encoding="utf-8"))
+print(table["para"]["upos"])
+```
+
+```text
+['ADP', 'VERB']
+```
+
+The `lexicon` engine picks `ADP` for `para`, the first listed value. The table ships with the package, so the rules engine uses it with or without `tugalex`. Every other token goes to `_guess_pos`.
+
+## Comparing engines
+
+The shared interface makes engine comparison a loop. Build each tagger that loads, run it on the same sentence, and print the tags:
+
+```python
+from tugatagger import TugaTagger
+
+sentence = "O gato preto pulou o muro."
+results = {}
+for engine in ("dummy", "lexicon", "brill", "spacy"):
+    try:
+        results[engine] = TugaTagger(engine=engine).tag(sentence)
+    except Exception:
+        pass  # the backend does not load in this environment
+
+for engine, tags in results.items():
+    print(engine, tags)
+```
+
+```text
+dummy [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+lexicon [('o', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+brill [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+```
+
+The `lexicon` engine lowercases the sentence, so its first token is `o`. The `spacy` engine is absent from the output because spaCy is not installed in the test environment. [examples/05_benchmark_engines.py](../examples/05_benchmark_engines.py) runs the same comparison as a script.
+
+## Adding a backend
+
+To add a tagger, for example one from NLTK or Stanza:
+
+1. Add a `tag_<name>` method that returns `List[Tuple[str, str]]`.
+2. Add a `load_<name>(strict=True)` loader, and call it from `__init__` for the matching `engine` value. Call it from `auto` in non-strict mode when `auto` should use it.
+3. Register `tag_<name>` in the `engines` dictionary of `tag()`.
+
+---
+[← Spans](spans.md) · [Home](index.md) · [Benchmarks →](benchmarks.md)

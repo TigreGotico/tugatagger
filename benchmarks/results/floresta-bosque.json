@@ -1,0 +1,285 @@
+{
+ "dataset": "floresta-bosque",
+ "treebank": "floresta-bosque",
+ "release": "Bosque_CP_8.0.ad.txt.gz; Bosque_CF_8.0.ad.txt.gz",
+ "split": "all (Bosque 8.0 has no split)",
+ "license": "No license stated: free download, formal licensing needs the consent of the text owners, the PALAVRAS owner and the Floresta team",
+ "variety": "pt-PT+pt-BR",
+ "variety_evidence": "Linguateca page: CP is Público (Portugal) and CF is Folha (Brazil). Sent_id prefix CP or CF gives the variety",
+ "words": "the words of the corpus, tags converted from visl_floresta by tugatagger.tagsets",
+ "versions": {
+  "tugatagger": "0.6.4a1",
+  "tugalex": "3.10.1a1",
+  "tugamorph": "0.1.4a1",
+  "brill-postagger": "0.1.4a1"
+ },
+ "sentences": 9367,
+ "tokens": 206508,
+ "excluded_tokens": 9406,
+ "excluded_by_tag": {
+  "multiword": 8581,
+  "n-adj": 632,
+  "ec": 179,
+  "pp": 8,
+  "prp-": 3,
+  "np": 1,
+  "vp": 1,
+  "x": 1
+ },
+ "open_class_by_tag": {
+  "v-fin": 15877,
+  "v-inf": 5067,
+  "pron-det": 4913,
+  "v-pcp": 4730,
+  "v-ger": 863
+ },
+ "engines": {
+  "dummy": {
+   "accuracy": 76.67,
+   "unaligned_tokens": 2660,
+   "feats": null
+  },
+  "dummy+tugamorph": {
+   "accuracy": 77.37,
+   "unaligned_tokens": 2660,
+   "feats": null
+  },
+  "lexicon": {
+   "accuracy": 75.94,
+   "unaligned_tokens": 1368,
+   "feats": null
+  },
+  "brill": {
+   "accuracy": 92.83,
+   "unaligned_tokens": 2553,
+   "feats": null
+  },
+  "rules": {
+   "accuracy": 80.93,
+   "unaligned_tokens": 2660,
+   "feats": null
+  },
+  "rules+extras": {
+   "accuracy": 84.79,
+   "unaligned_tokens": 2660,
+   "feats": {
+    "full": {
+     "tokens": 59113,
+     "correct": 4110,
+     "accuracy": 6.95
+    },
+    "core": {
+     "tokens": 26537,
+     "correct": 4110,
+     "accuracy": 15.49
+    },
+    "alltags": {
+     "tokens": 206508,
+     "correct": 125663,
+     "accuracy": 60.85
+    },
+    "features": {
+     "Mood": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Tense": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "VerbForm": {
+      "tokens": 26537,
+      "correct": 19412,
+      "accuracy": 73.15
+     },
+     "Person": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Number": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Gender": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Tense": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "VerbForm": {
+      "tokens": 26537,
+      "correct": 19412,
+      "accuracy": 73.15
+     },
+     "Person": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Number": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Gender": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 0,
+      "predicted": 2007,
+      "correct": 0
+     },
+     "Gender=Masc": {
+      "gold": 0,
+      "predicted": 3354,
+      "correct": 0
+     },
+     "Mood=Cnd": {
+      "gold": 0,
+      "predicted": 558,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 0,
+      "predicted": 12109,
+      "correct": 0
+     },
+     "Mood=Sub": {
+      "gold": 0,
+      "predicted": 900,
+      "correct": 0
+     },
+     "Number=Plur": {
+      "gold": 0,
+      "predicted": 5325,
+      "correct": 0
+     },
+     "Number=Sing": {
+      "gold": 0,
+      "predicted": 13034,
+      "correct": 0
+     },
+     "Person=1": {
+      "gold": 0,
+      "predicted": 2688,
+      "correct": 0
+     },
+     "Person=2": {
+      "gold": 0,
+      "predicted": 594,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 0,
+      "predicted": 9716,
+      "correct": 0
+     },
+     "Tense=Fut": {
+      "gold": 0,
+      "predicted": 1099,
+      "correct": 0
+     },
+     "Tense=Imp": {
+      "gold": 0,
+      "predicted": 1817,
+      "correct": 0
+     },
+     "Tense=Past": {
+      "gold": 0,
+      "predicted": 4676,
+      "correct": 0
+     },
+     "Tense=Pqp": {
+      "gold": 0,
+      "predicted": 1,
+      "correct": 0
+     },
+     "Tense=Pres": {
+      "gold": 0,
+      "predicted": 5416,
+      "correct": 0
+     },
+     "VerbForm=Fin": {
+      "gold": 15877,
+      "predicted": 13567,
+      "correct": 11618
+     },
+     "VerbForm=Ger": {
+      "gold": 863,
+      "predicted": 672,
+      "correct": 646
+     },
+     "VerbForm=Inf": {
+      "gold": 5067,
+      "predicted": 4443,
+      "correct": 3464
+     },
+     "VerbForm=Part": {
+      "gold": 4730,
+      "predicted": 5361,
+      "correct": 3684
+     }
+    }
+   }
+  }
+ },
+ "feats_gold": {
+  "tokens_with_feats": 59113,
+  "tokens_with_core_feats": 26537,
+  "verb_tokens": 26537,
+  "verb_tokens_with_feats": 26537,
+  "by_feature": {
+   "Mood": 0,
+   "Tense": 0,
+   "VerbForm": 26537,
+   "Person": 0,
+   "Number": 0,
+   "Gender": 0
+  }
+ },
+ "by_variety": {
+  "pt-BR": {
+   "sentences": 4212,
+   "tokens": 77201,
+   "engines": {
+    "dummy": 77.61,
+    "dummy+tugamorph": 78.11,
+    "lexicon": 76.72,
+    "brill": 94.1,
+    "rules": 81.77,
+    "rules+extras": 85.46
+   }
+  },
+  "pt-PT": {
+   "sentences": 5155,
+   "tokens": 129307,
+   "engines": {
+    "dummy": 76.11,
+    "dummy+tugamorph": 76.92,
+    "lexicon": 75.48,
+    "brill": 92.07,
+    "rules": 80.43,
+    "rules+extras": 84.39
+   }
+  }
+ }
+}

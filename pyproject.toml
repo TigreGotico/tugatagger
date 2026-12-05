@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tugatagger"
+dynamic = ["version"]
+description = "A unified wrapper for Portuguese POS tagging and benchmarking."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "JarbasAI" }]
+requires-python = ">=3.11"
+dependencies = []
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Natural Language :: Portuguese",
+]
+
+[project.optional-dependencies]
+spacy = ["spacy"]
+stanza = ["stanza"]
+lexicon = ["tugalex>=3.0.0a4"]
+tugamorph = ["tugamorph>=0.0.7a1"]
+brill = ["brill-postagger>=0.1.3a6"]
+
+[project.urls]
+Homepage = "https://github.com/TigreGotico/tugatagger"
+
+[tool.setuptools.dynamic]
+version = { attr = "tugatagger.version.VERSION_STR" }
+
+[tool.setuptools.package-data]
+"tugatagger.tagsets" = ["*.json"]
+"tugatagger.data" = ["*.json"]
+
+[tool.setuptools.packages.find]
+include = ["tugatagger*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

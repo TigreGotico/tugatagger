@@ -1,0 +1,181 @@
+# Changelog
+
+## [0.6.5a1](https://github.com/TigreGotico/tugatagger/tree/0.6.5a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.4a2...0.6.5a1)
+
+**Merged pull requests:**
+
+- fix: abbreviations, times, addresses and hyphenated words are one token [\#57](https://github.com/TigreGotico/tugatagger/pull/57) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.4a2](https://github.com/TigreGotico/tugatagger/tree/0.6.4a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.4a1...0.6.4a2)
+
+**Merged pull requests:**
+
+- docs: examples match executed output, pages follow the docs standard [\#56](https://github.com/TigreGotico/tugatagger/pull/56) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.4a1](https://github.com/TigreGotico/tugatagger/tree/0.6.4a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.3a1...0.6.4a1)
+
+**Merged pull requests:**
+
+- fix: auto falls back to the rules engine, dummy splits punctuation [\#54](https://github.com/TigreGotico/tugatagger/pull/54) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.3a1](https://github.com/TigreGotico/tugatagger/tree/0.6.3a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.2a2...0.6.3a1)
+
+**Merged pull requests:**
+
+- fix: a capitalised ambiguous word keeps PROPN [\#49](https://github.com/TigreGotico/tugatagger/pull/49) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.2a2](https://github.com/TigreGotico/tugatagger/tree/0.6.2a2) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.2a1...0.6.2a2)
+
+**Merged pull requests:**
+
+- refactor: read ambiguous-word UPOS from an own data file, not tugalex homographs [\#45](https://github.com/TigreGotico/tugatagger/pull/45) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.2a1](https://github.com/TigreGotico/tugatagger/tree/0.6.2a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.1a1...0.6.2a1)
+
+**Merged pull requests:**
+
+- fix: bare noun before a finite verb, benchmark tagset and status data [\#43](https://github.com/TigreGotico/tugatagger/pull/43) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.1a1](https://github.com/TigreGotico/tugatagger/tree/0.6.1a1) (2026-12-04)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.0a1...0.6.1a1)
+
+**Merged pull requests:**
+
+- fix\(rules\): noun after demonstrative or suffix verb, bare first-person verb [\#41](https://github.com/TigreGotico/tugatagger/pull/41) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.6.0a1](https://github.com/TigreGotico/tugatagger/tree/0.6.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.5.0a1...0.6.0a1)
+
+**Merged pull requests:**
+
+- feat: readers for the gated Portuguese POS corpora, CORDIAL-SIN score, verb-only FEATS tables [\#37](https://github.com/TigreGotico/tugatagger/pull/37) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.5.0a1](https://github.com/TigreGotico/tugatagger/tree/0.5.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.4.0a1...0.5.0a1)
+
+**Merged pull requests:**
+
+- feat: UD FEATS from tugamorph and a FEATS score in the benchmark [\#34](https://github.com/TigreGotico/tugatagger/pull/34) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.4.0a1](https://github.com/TigreGotico/tugatagger/tree/0.4.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.3.0a1...0.4.0a1)
+
+**Merged pull requests:**
+
+- feat: tagset converters and non-UD corpora in the benchmark [\#31](https://github.com/TigreGotico/tugatagger/pull/31) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.3.0a1](https://github.com/TigreGotico/tugatagger/tree/0.3.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.2.1a1...0.3.0a1)
+
+**Merged pull requests:**
+
+- feat: benchmark every engine on the open UD Portuguese treebanks [\#29](https://github.com/TigreGotico/tugatagger/pull/29) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.2.1a1](https://github.com/TigreGotico/tugatagger/tree/0.2.1a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.2.0a1...0.2.1a1)
+
+**Merged pull requests:**
+
+- fix: rules engine context defects and tugamorph config [\#28](https://github.com/TigreGotico/tugatagger/pull/28) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.2.0a1](https://github.com/TigreGotico/tugatagger/tree/0.2.0a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.2a1...0.2.0a1)
+
+**Merged pull requests:**
+
+- feat: Span dataclass, analyze\(\) and a rule-based engine [\#24](https://github.com/TigreGotico/tugatagger/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.2a1](https://github.com/TigreGotico/tugatagger/tree/0.1.2a1) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.1a3...0.1.2a1)
+
+**Merged pull requests:**
+
+- fix: closed-word duplicates, pyproject, UD gold tests [\#23](https://github.com/TigreGotico/tugatagger/pull/23) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.1a3](https://github.com/TigreGotico/tugatagger/tree/0.1.1a3) (2026-12-03)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.1a2...0.1.1a3)
+
+**Merged pull requests:**
+
+- ci: call the shared OpenVoiceOS release workflows [\#21](https://github.com/TigreGotico/tugatagger/pull/21) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.1a2](https://github.com/TigreGotico/tugatagger/tree/0.1.1a2) (2026-11-29)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.1a1...0.1.1a2)
+
+**Merged pull requests:**
+
+- docs: add docs/index.md [\#19](https://github.com/TigreGotico/tugatagger/pull/19) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.1a1](https://github.com/TigreGotico/tugatagger/tree/0.1.1a1) (2026-11-25)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.0a4...0.1.1a1)
+
+**Merged pull requests:**
+
+- fix: tag lexicon words from the tugalex homograph table [\#17](https://github.com/TigreGotico/tugatagger/pull/17) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.0a4](https://github.com/TigreGotico/tugatagger/tree/0.1.0a4) (2026-09-28)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.0a3...0.1.0a4)
+
+**Merged pull requests:**
+
+- ci: run the test suite in CI [\#8](https://github.com/TigreGotico/tugatagger/pull/8) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [0.1.0a3](https://github.com/TigreGotico/tugatagger/tree/0.1.0a3) (2026-09-26)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.0a2...0.1.0a3)
+
+**Merged pull requests:**
+
+- Configure Renovate [\#1](https://github.com/TigreGotico/tugatagger/pull/1) ([renovate[bot]](https://github.com/apps/renovate))
+
+## [0.1.0a2](https://github.com/TigreGotico/tugatagger/tree/0.1.0a2) (2026-07-30)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.0a1...0.1.0a2)
+
+**Merged pull requests:**
+
+- docs: rewrite README in Simplified Technical English [\#6](https://github.com/TigreGotico/tugatagger/pull/6) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.1.0a1](https://github.com/TigreGotico/tugatagger/tree/0.1.0a1) (2026-06-12)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.0.2a1...0.1.0a1)
+
+**Merged pull requests:**
+
+- feat: add Stanza neural POS-tagging backend [\#4](https://github.com/TigreGotico/tugatagger/pull/4) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.0.2a1](https://github.com/TigreGotico/tugatagger/tree/0.0.2a1) (2026-05-29)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.0.1...0.0.2a1)
+
+**Merged pull requests:**
+
+- docs: add docs/ and examples/ [\#2](https://github.com/TigreGotico/tugatagger/pull/2) ([JarbasAl](https://github.com/JarbasAl))
+
+
+
+\* *This Changelog was automatically generated by [github_changelog_generator](https://github.com/github-changelog-generator/github-changelog-generator)*

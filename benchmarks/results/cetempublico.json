@@ -1,0 +1,12 @@
+{
+ "dataset": "cetempublico",
+ "status": "data not available",
+ "corpus_status": "reader unverified",
+ "reason": "Set TUGATAGGER_BENCH_CETEMPUBLICO_DIR to the directory of the corpus. Access: Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version",
+ "access": "Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version",
+ "env_var": "TUGATAGGER_BENCH_CETEMPUBLICO_DIR",
+ "format_gap": "No raw vertical sample is saved: the column order word, lemma, pos follows the CWB attribute list of the AC/DC page",
+ "license": "Free to registered users, research use only (Leia-me)",
+ "variety": "pt-PT",
+ "variety_evidence": "Linguateca page: European Portuguese, Público"
+}
