@@ -8,8 +8,8 @@
  "variety_evidence": "Linguateca page: CP is Público (Portugal) and CF is Folha (Brazil). Sent_id prefix CP or CF gives the variety",
  "words": "the words of the corpus, tags converted from visl_floresta by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.6.3a1",
-  "tugalex": "3.10.0a1",
+  "tugatagger": "0.6.4a1",
+  "tugalex": "3.10.1a1",
   "tugamorph": "0.1.4a1",
   "brill-postagger": "0.1.4a1"
  },
@@ -35,17 +35,17 @@
  },
  "engines": {
   "dummy": {
-   "accuracy": 75.74,
-   "unaligned_tokens": 3565,
+   "accuracy": 76.67,
+   "unaligned_tokens": 2660,
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 76.43,
-   "unaligned_tokens": 3565,
+   "accuracy": 77.37,
+   "unaligned_tokens": 2660,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 75.47,
+   "accuracy": 75.94,
    "unaligned_tokens": 1368,
    "feats": null
   },
@@ -55,13 +55,13 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 80.81,
-   "unaligned_tokens": 3565,
+   "accuracy": 80.93,
+   "unaligned_tokens": 2660,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 84.68,
-   "unaligned_tokens": 3565,
+   "accuracy": 84.79,
+   "unaligned_tokens": 2660,
    "feats": {
     "full": {
      "tokens": 59113,
@@ -75,8 +75,8 @@
     },
     "alltags": {
      "tokens": 206508,
-     "correct": 125422,
-     "accuracy": 60.73
+     "correct": 125663,
+     "accuracy": 60.85
     },
     "features": {
      "Mood": {
@@ -261,24 +261,24 @@
    "sentences": 4212,
    "tokens": 77201,
    "engines": {
-    "dummy": 76.8,
-    "dummy+tugamorph": 77.3,
-    "lexicon": 76.19,
+    "dummy": 77.61,
+    "dummy+tugamorph": 78.11,
+    "lexicon": 76.72,
     "brill": 94.1,
-    "rules": 81.7,
-    "rules+extras": 85.39
+    "rules": 81.77,
+    "rules+extras": 85.46
    }
   },
   "pt-PT": {
    "sentences": 5155,
    "tokens": 129307,
    "engines": {
-    "dummy": 75.11,
-    "dummy+tugamorph": 75.91,
-    "lexicon": 75.04,
+    "dummy": 76.11,
+    "dummy+tugamorph": 76.92,
+    "lexicon": 75.48,
     "brill": 92.07,
-    "rules": 80.28,
-    "rules+extras": 84.25
+    "rules": 80.43,
+    "rules+extras": 84.39
    }
   }
  }

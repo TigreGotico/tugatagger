@@ -8,8 +8,8 @@
  "variety_evidence": "README names no variety. It is the 1000-sentence parallel PUD set",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.3a1",
-  "tugalex": "3.10.0a1",
+  "tugatagger": "0.6.4a1",
+  "tugalex": "3.10.1a1",
   "tugamorph": "0.1.4a1",
   "brill-postagger": "0.1.4a1"
  },
@@ -17,17 +17,17 @@
  "tokens": 23407,
  "engines": {
   "dummy": {
-   "accuracy": 74.35,
-   "unaligned_tokens": 54,
+   "accuracy": 74.82,
+   "unaligned_tokens": 11,
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 72.86,
-   "unaligned_tokens": 54,
+   "accuracy": 73.34,
+   "unaligned_tokens": 11,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 69.62,
+   "accuracy": 69.9,
    "unaligned_tokens": 56,
    "feats": null
   },
@@ -37,13 +37,13 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 79.51,
-   "unaligned_tokens": 54,
+   "accuracy": 79.67,
+   "unaligned_tokens": 11,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 81.48,
-   "unaligned_tokens": 54,
+   "accuracy": 81.63,
+   "unaligned_tokens": 11,
    "feats": {
     "full": {
      "tokens": 14389,
@@ -57,8 +57,8 @@
     },
     "alltags": {
      "tokens": 23407,
-     "correct": 7606,
-     "accuracy": 32.49
+     "correct": 7611,
+     "accuracy": 32.52
     },
     "features": {
      "Mood": {

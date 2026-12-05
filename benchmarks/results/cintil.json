@@ -8,8 +8,8 @@
  "variety_evidence": "README names no variety. It credits PORTULAN CLARIN and Portuguese FCT projects and describes 'mostly newspaper text'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.3a1",
-  "tugalex": "3.10.0a1",
+  "tugatagger": "0.6.4a1",
+  "tugalex": "3.10.1a1",
   "tugamorph": "0.1.4a1",
   "brill-postagger": "0.1.4a1"
  },
@@ -17,17 +17,17 @@
  "tokens": 82298,
  "engines": {
   "dummy": {
-   "accuracy": 68.88,
-   "unaligned_tokens": 6024,
+   "accuracy": 69.83,
+   "unaligned_tokens": 5899,
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 66.43,
-   "unaligned_tokens": 6024,
+   "accuracy": 67.38,
+   "unaligned_tokens": 5899,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 62.48,
+   "accuracy": 63.26,
    "unaligned_tokens": 240,
    "feats": null
   },
@@ -37,28 +37,28 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 74.84,
-   "unaligned_tokens": 6024,
+   "accuracy": 75.0,
+   "unaligned_tokens": 5899,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 76.89,
-   "unaligned_tokens": 6024,
+   "accuracy": 77.05,
+   "unaligned_tokens": 5899,
    "feats": {
     "full": {
      "tokens": 46160,
-     "correct": 6378,
+     "correct": 6379,
      "accuracy": 13.82
     },
     "core": {
      "tokens": 44024,
-     "correct": 6378,
+     "correct": 6379,
      "accuracy": 14.49
     },
     "alltags": {
      "tokens": 82298,
-     "correct": 31893,
-     "accuracy": 38.75
+     "correct": 32009,
+     "accuracy": 38.89
     },
     "features": {
      "Mood": {
@@ -73,8 +73,8 @@
      },
      "VerbForm": {
       "tokens": 9713,
-      "correct": 7506,
-      "accuracy": 77.28
+      "correct": 7507,
+      "accuracy": 77.29
      },
      "Person": {
       "tokens": 7333,
@@ -105,8 +105,8 @@
      },
      "VerbForm": {
       "tokens": 9713,
-      "correct": 7506,
-      "accuracy": 77.28
+      "correct": 7507,
+      "accuracy": 77.29
      },
      "Person": {
       "tokens": 6401,
@@ -217,8 +217,8 @@
      },
      "VerbForm=Inf": {
       "gold": 1936,
-      "predicted": 1792,
-      "correct": 1379
+      "predicted": 1793,
+      "correct": 1380
      },
      "VerbForm=Part": {
       "gold": 1617,

@@ -8,8 +8,8 @@
  "variety_evidence": "Legal portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.3a1",
-  "tugalex": "3.10.0a1",
+  "tugatagger": "0.6.4a1",
+  "tugalex": "3.10.1a1",
   "tugamorph": "0.1.4a1",
   "brill-postagger": "0.1.4a1"
  },
@@ -17,17 +17,17 @@
  "tokens": 20345,
  "engines": {
   "dummy": {
-   "accuracy": 76.04,
-   "unaligned_tokens": 218,
+   "accuracy": 76.96,
+   "unaligned_tokens": 106,
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 74.15,
-   "unaligned_tokens": 218,
+   "accuracy": 75.07,
+   "unaligned_tokens": 106,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 72.8,
+   "accuracy": 73.08,
    "unaligned_tokens": 140,
    "feats": null
   },
@@ -37,13 +37,13 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 79.92,
-   "unaligned_tokens": 218,
+   "accuracy": 80.46,
+   "unaligned_tokens": 106,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 81.02,
-   "unaligned_tokens": 218,
+   "accuracy": 81.56,
+   "unaligned_tokens": 106,
    "feats": {
     "full": {
      "tokens": 12103,
@@ -57,8 +57,8 @@
     },
     "alltags": {
      "tokens": 20345,
-     "correct": 8077,
-     "accuracy": 39.7
+     "correct": 8085,
+     "accuracy": 39.74
     },
     "features": {
      "Mood": {

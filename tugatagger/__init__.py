@@ -1,10 +1,15 @@
+import re
 from typing import List, Optional, Tuple
 
 from tugatagger import _data
-from tugatagger._data import (_CLOSED, HAS_TUGAMORPH, _SUFFIX_CAT_TO_POS,
+from tugatagger._data import (_CLOSED, _ENCLITICS, HAS_TUGAMORPH, _SUFFIX_CAT_TO_POS,
                               _SUFFIX_RULES, _TENSE_MOOD_TO_POS, _get_morph)
 from tugatagger.rules import analyze_text
-from tugatagger.span import Span, tokenize
+from tugatagger.span import ADDRESS, NUMBER, Span, tokenize
+
+_NUMBER = re.compile(NUMBER)
+_ADDRESS = re.compile(ADDRESS)
+_JOINERS = re.compile(r"[-'’.]")
 
 __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
@@ -248,14 +253,23 @@ class TugaTagger:
         """
         lower_word = word.lower()
 
-        # Punctuation / numbers — fast path before any morphology
-        if not word.isalnum():
-            return "PUNCT"
-        if word.isdigit():
+        if _NUMBER.fullmatch(word):
             return "NUM"
+        if _ADDRESS.fullmatch(word):
+            return "SYM"
+        if not _JOINERS.sub("", word).isalnum():
+            return "PUNCT"
 
         if lower_word in _CLOSED:
             return _CLOSED[lower_word]
+
+        # UD splits "dá-lo" into VERB + PRON; one token takes the tag of its first word.
+        head, _, tail = lower_word.rpartition("-")
+        if tail in _ENCLITICS:
+            return "VERB" if head else "PRON"
+        # Morphology and suffixes read only one part of a compound: NOUN in most UD gold rows.
+        if head:
+            return "PROPN" if word[0].isupper() else "NOUN"
 
         if HAS_TUGAMORPH:
             result = _get_morph().analyze(lower_word)
