@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.5a1](https://github.com/TigreGotico/tugatagger/tree/0.6.5a1) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.4a2...0.6.5a1)
+
+**Merged pull requests:**
+
+- fix: abbreviations, times, addresses and hyphenated words are one token [\#57](https://github.com/TigreGotico/tugatagger/pull/57) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.4a2](https://github.com/TigreGotico/tugatagger/tree/0.6.4a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.4a1...0.6.4a2)
