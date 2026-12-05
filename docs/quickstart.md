@@ -1,80 +1,80 @@
 # Quickstart
+<!-- agent-hint
+covers: installing TugaTagger, the first tag() call, and the engines that the engine argument selects
+source: tugatagger/__init__.py:TugaTagger, pyproject.toml:project.optional-dependencies
+generated: no
+verify: .venv/bin/python -m pytest -q tests/test_docs.py -k quickstart
+see: api.md
+-->
 
-TugaTagger gives you one Portuguese part-of-speech tagger interface, `TugaTagger`, over several swappable backends. You always call the same `tag()` method and get back the same shape, no matter which engine does the work.
+TugaTagger gives you one Portuguese POS tagger interface, `TugaTagger`, over several backends. Every `tag()` call returns the same shape, whichever engine does the work.
 
-## 1. Install
+## Install
 
 ```bash
-pip install tugatagger              # core: the "rules" and "dummy" engines, no extras
-pip install tugatagger[brill]       # + brill_postaggers backend
-pip install tugatagger[lexicon]     # + tugalex dictionary backend
-pip install tugatagger[spacy]       # + spaCy; then download a model:
+uv pip install tugatagger                       # core: the "rules" and "dummy" engines
+uv pip install "tugatagger[brill]"              # adds the brill engine
+uv pip install "tugatagger[lexicon]"            # adds the lexicon engine (tugalex)
+uv pip install "tugatagger[tugamorph]"          # adds tugamorph verbal analysis to the rules engine
+uv pip install "tugatagger[spacy]"              # adds the spacy engine; then download a model:
 python -m spacy download pt_core_news_lg
 ```
 
-The core install has no NLP dependencies and always works. It ships a rule-based fallback tagger. Install an extra only for the backend you want.
+The core install has no NLP dependencies, so the `dummy` engine and the `rules` engine work with no extra. Install an extra only for a backend that you want.
 
-## 2. The one thing to understand
+## First call
 
-You configure a `TugaTagger` with an `engine` at construction time. Every call to `tag(sentence)` returns a `List[Tuple[str, str]]`, a list of `(token, POS_tag)` pairs:
+`tag()` takes a sentence and returns a list of `(token, UPOS)` pairs. The engine is set when the tagger is created:
 
 ```python
 from tugatagger import TugaTagger
 
 tagger = TugaTagger(engine="dummy")
-tags = tagger.tag("O gato preto pulou o muro.")
-for word, pos in tags:
+for word, pos in tagger.tag("Ela correu rapidamente."):
     print(f"{word:12} -> {pos}")
 ```
 
-```
-O            -> DET
-gato         -> NOUN
-preto        -> NOUN
-pulou        -> NOUN
-o            -> DET
-muro.        -> PUNCT
+```text
+Ela          -> PRON
+correu       -> VERB
+rapidamente  -> ADV
+.            -> PUNCT
 ```
 
-The tags follow the [Universal POS tags](https://universaldependencies.org/u/pos/) scheme:
-`DET`, `NOUN`, `VERB`, `ADJ`, `ADV`, `ADP`, `PRON`, `AUX`, `PROPN`, `NUM`,
-`PUNCT`, `CCONJ`, `SCONJ`.
+The tags follow the [Universal POS tags](https://universaldependencies.org/u/pos/) scheme. The `dummy` engine reads one word at a time, so it can tag a word wrongly when the context decides the tag. The `brill` engine reads the context, as shown below.
 
-## 3. Pick an engine
+## Choose an engine
 
-One setting, `engine`, takes five values. Each value selects a backend that fills in the same `(token, tag)` contract.
+The `engine` argument takes one of seven values:
 
-```python
-TugaTagger(engine="auto")      # default: best available backend, with fallback
-TugaTagger(engine="brill")     # transformation-based learning tagger
-TugaTagger(engine="spacy")     # pt_core_news_lg statistical model
-TugaTagger(engine="lexicon")   # tugalex dictionary lookup
-TugaTagger(engine="dummy")     # rule-based heuristic, no dependencies
-```
+| Engine | Needs | Reads context | What it does |
+| :--- | :--- | :--- | :--- |
+| `auto` | nothing extra | when Brill or spaCy loads | Uses the first loaded trained backend, in the order Brill, spaCy. Otherwise it uses `rules`. |
+| `brill` | `tugatagger[brill]` | yes | Transformation-based tagger. |
+| `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |
+| `stanza` | `tugatagger[stanza]` | yes | Stanza neural pipeline for Portuguese. |
+| `lexicon` | `tugatagger[lexicon]` | no | Lookup in the ambiguous-word table, then the heuristic. |
+| `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
+| `dummy` | nothing | no | Heuristic rules from suffixes and function words. |
 
-`auto` tries `brill`, then `spacy`, and falls back to `rules` if neither loads. The same code runs whether or not the heavy backends are installed. You get better tags when they are installed.
-
-See [api.md](api.md) for what each engine returns and [advanced.md](advanced.md) for how to choose between them.
-
-## 4. First real call
-
-If you have the Brill backend installed, it disambiguates by context where the heuristic cannot:
+The same sentence with the `brill` engine. This example needs `tugatagger[brill]`:
 
 ```python
 from tugatagger import TugaTagger
 
-tagger = TugaTagger(engine="brill")
-print(tagger.tag("O gato preto pulou o muro."))
-# [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'),
-#  ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+print(TugaTagger(engine="brill").tag("O gato preto pulou o muro."))
 ```
 
-If no backend is installed, the `dummy` engine proves the plumbing with no setup:
-
-```python
-print(TugaTagger(engine="dummy").tag("Ela correu rapidamente."))
-# [('Ela', 'PRON'), ('correu', 'NOUN'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
+```text
+[('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
 ```
+
+`auto` is the default. The same code runs with or without the heavy backends, and the tags improve when they are installed.
+
+## Next steps
+
+- [API reference](api.md): the constructor, each method and the tag set.
+- [Advanced](advanced.md): how to choose an engine and how `auto` falls back.
 
 ---
-[Home](../README.md) · [API reference →](api.md)
+[Home](index.md) · [API reference →](api.md)

@@ -1,12 +1,38 @@
 # TugaTagger documentation
+<!-- agent-hint
+covers: the reading order of the docs and one line for each page
+source: docs/
+generated: no
+verify: .venv/bin/python -m pytest -q tests/test_docs.py -k index
+see: ../README.md
+-->
 
-TugaTagger is a wrapper for Portuguese part-of-speech (POS) tagging that gives you one interface over several backends.
+TugaTagger gives one interface, `TugaTagger.tag()`, over several Portuguese part-of-speech taggers. On the Bosque treebank, the `brill` engine reaches 91.15% UPOS accuracy.
 
-| Page | Contents |
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-dark.svg">
+  <img alt="UPOS accuracy of the best engine per dataset, from 66.0% on dantestocks to 94.1% on floresta-bosque pt-BR" src="img/benchmarks.svg">
+</picture>
+
+## Quickstart
+
+```python
+from tugatagger import TugaTagger
+
+print(TugaTagger(engine="dummy").tag("Ela correu rapidamente."))
+```
+
+```text
+[('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
+```
+
+## Pages
+
+| Page | What you get there |
 | :--- | :--- |
-| [Quickstart](quickstart.md) | One `TugaTagger` interface over several swappable backends, from install to the first `tag()` call. |
-| [API reference](api.md) | The `TugaTagger` class, importable from the package root. |
-| [Spans](spans.md) | `analyze()`, the `Span` fields, tokenization rules and the `rules` engine. |
-| [Advanced](advanced.md) | How to choose an engine by accuracy, speed and what you can install. |
-| [Benchmarks](benchmarks.md) | UPOS accuracy of every engine on the open UD Portuguese treebanks, and how to add a dataset. |
-| [Tagset converters](tagsets.md) | Convert EAGLES, CINTIL, Floresta, Mac-Morpho, Tycho Brahe, CORDIAL-SIN, AC/DC and Colonia tags to and from UD. |
+| [Quickstart](quickstart.md) | Install an extra, make the first call, and pick an engine. |
+| [API reference](api.md) | The constructor, the tagging methods and the tag set. |
+| [Spans](spans.md) | `analyze()`, the fields of a `Span` and the evidence for each tag. |
+| [Advanced](advanced.md) | How to choose an engine, how `auto` falls back and how to add a backend. |
+| [Benchmarks](benchmarks.md) | UPOS accuracy of every engine on the open Portuguese treebanks. |
+| [Tagset converters](tagsets.md) | Conversion between eight native Portuguese tagsets and UD. |

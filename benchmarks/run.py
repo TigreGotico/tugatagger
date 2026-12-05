@@ -174,7 +174,10 @@ def feats_gold(stats):
 def versions():
     out = {}
     for pkg in ("tugatagger", "tugalex", "tugamorph", "brill-postagger"):
-        out[pkg] = importlib.metadata.version(pkg)
+        try:
+            out[pkg] = importlib.metadata.version(pkg)
+        except importlib.metadata.PackageNotFoundError:
+            out[pkg] = "not installed"
     return out
 
 

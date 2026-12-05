@@ -8,22 +8,22 @@
  "variety_evidence": "README names no variety. It credits PORTULAN CLARIN and Portuguese FCT projects and describes 'mostly newspaper text'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.2a2",
-  "tugalex": "3.1.0a1",
-  "tugamorph": "0.1.1a1",
-  "brill-postagger": "0.1.3a6"
+  "tugatagger": "0.6.3a1",
+  "tugalex": "3.10.0a1",
+  "tugamorph": "0.1.4a1",
+  "brill-postagger": "0.1.4a1"
  },
  "sentences": 3840,
  "tokens": 82298,
  "engines": {
   "dummy": {
-   "accuracy": 68.94,
-   "unaligned_tokens": 0,
+   "accuracy": 68.88,
+   "unaligned_tokens": 6024,
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 66.49,
-   "unaligned_tokens": 0,
+   "accuracy": 66.43,
+   "unaligned_tokens": 6024,
    "feats": null
   },
   "lexicon": {
