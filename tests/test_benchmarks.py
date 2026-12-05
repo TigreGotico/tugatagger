@@ -1,5 +1,6 @@
 """Loader, alignment and docs-freshness checks for the benchmark harness. No network."""
 import gzip
+import importlib.metadata
 import io
 import json
 import sys
@@ -14,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 from benchmarks import report  # noqa: E402
 from benchmarks import datasets  # noqa: E402
 from benchmarks.datasets import DATASETS, _bosque_variety, parse_conllu  # noqa: E402
-from benchmarks.run import accepts, align  # noqa: E402
+from benchmarks.run import accepts, align, versions  # noqa: E402
 
 CONLLU = """\
 # sent_id = CF1-1
@@ -58,6 +59,18 @@ def test_align_engine_splits_a_gold_token():
 
 def test_align_engine_changed_the_text():
     assert align(["ab", "c"], [("ab", "X")]) == [None, None]
+
+
+def test_versions_reports_a_missing_optional_package(monkeypatch):
+    real_version = importlib.metadata.version
+
+    def without_brill(name):
+        if name == "brill-postagger":
+            raise importlib.metadata.PackageNotFoundError(name)
+        return real_version(name)
+
+    monkeypatch.setattr(importlib.metadata, "version", without_brill)
+    assert versions()["brill-postagger"] == "not installed"
 
 
 def test_accepts_a_set_of_upos_values():
