@@ -225,9 +225,7 @@ class TugaTagger:
         tagged = []
 
         # TODO: improve this
-        tokenize = lambda k: k.lower().replace(".", " .").replace("!", " !").replace("?", " ?").split()
-
-        for word in tokenize(sentence):
+        for word in sentence.lower().replace(".", " .").replace("!", " !").replace("?", " ?").split():
             if word in _data.AMBIGUOUS_POS:
                 # TODO: how to choose postag? use surrounding context
                 tagged.append((word, _data.AMBIGUOUS_POS[word][0]))
