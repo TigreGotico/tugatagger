@@ -35,11 +35,12 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 ## How `auto` uses ONNX
 
-`auto` loads the `model` argument. Without it, `auto` loads `tugatagger.DEFAULT_MODEL` at `tugatagger.DEFAULT_REVISION`. When the model does not load, `auto` logs one warning on the `tugatagger` logger and uses the `rules` engine. These causes give the fallback:
+`auto` loads the `model` argument. Without it, `auto` loads `tugatagger.DEFAULT_MODEL` at `tugatagger.DEFAULT_REVISION`. When `DEFAULT_MODEL` is `None` and you give no `model`, `auto` uses the `rules` engine with no warning. No default model is published, so this is the result in every install.
 
-- `DEFAULT_MODEL` is `None`. No default model is published, so this is the result in every install.
+When a model is set but does not load, `auto` logs one warning on the `tugatagger` logger and uses the `rules` engine. These causes give the fallback:
+
 - `onnxruntime` or another package of the `onnx` extra is not installed.
-- A model file is missing, or the Hugging Face download fails, for example offline.
+- A model file is missing or corrupt, `tagger.json` is not valid, or the Hugging Face download fails, for example offline.
 - `tagger.json` names a feature spec that the package does not know.
 
 `auto` does not use Brill or spaCy. Use `engine="brill"` or `engine="spacy"` to tag with them.

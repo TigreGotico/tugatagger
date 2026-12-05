@@ -39,7 +39,7 @@ print(TugaTagger(engine="brill").tag(sentence))
 
 ## How `auto` falls back
 
-`auto` tries to load the default ONNX model when the tagger is created. When the model does not load, `auto` logs one warning and uses the rules engine. The same code runs in every environment:
+`auto` tries to load the default ONNX model when the tagger is created. When no model is set, `auto` uses the rules engine. When a model is set but does not load, `auto` logs one warning and uses the rules engine. The same code runs in every environment:
 
 ```python
 from tugatagger import TugaTagger

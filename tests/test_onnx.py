@@ -111,9 +111,27 @@ def _assert_rules_with_one_warning(caplog, **kwargs):
     assert "'rules' engine" in caplog.records[0].getMessage()
 
 
-def test_auto_without_default_model_uses_rules(caplog, monkeypatch):
+def test_auto_without_default_model_uses_rules_silently(caplog, monkeypatch):
     monkeypatch.setattr(tugatagger, "DEFAULT_MODEL", None)
-    _assert_rules_with_one_warning(caplog)
+    with caplog.at_level(logging.WARNING, logger="tugatagger"):
+        tagger = TugaTagger("auto")
+    assert [tagger.tag(s) for s in SENTENCES] == [TugaTagger("rules").tag(s) for s in SENTENCES]
+    assert not caplog.records
+
+
+def test_auto_with_corrupt_model_uses_rules(caplog, model_dir):
+    (model_dir / "model.onnx").write_bytes(b"not a model")
+    _assert_rules_with_one_warning(caplog, model=str(model_dir))
+
+
+def test_auto_with_bad_tagger_json_uses_rules(caplog, model_dir):
+    (model_dir / "tagger.json").write_text("{")
+    _assert_rules_with_one_warning(caplog, model=str(model_dir))
+
+
+def test_auto_with_missing_model_file_uses_rules(caplog, model_dir):
+    (model_dir / "model.onnx").unlink()
+    _assert_rules_with_one_warning(caplog, model=str(model_dir))
 
 
 def test_auto_with_missing_model_uses_rules(caplog, tmp_path):

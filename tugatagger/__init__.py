@@ -46,7 +46,7 @@ class TugaTagger:
                 - "brill": preload the Brill tagger in strict mode.
                 - "lexicon": preload the tugalex lexicon in strict mode.
                 - "rules": load tugalex when installed (not strict); tugamorph is used when installed.
-                - "auto": load `model`, else DEFAULT_MODEL, as ONNX; on any failure log one warning and use "rules".
+                - "auto": load `model`, else DEFAULT_MODEL, as ONNX; with no model use "rules", and when the model fails to load log one warning and use "rules".
             spacy_model (str): Name of the spaCy Portuguese model to load when using spaCy (default "pt_core_news_lg").
             stanza_lang (str): Language code for the Stanza pipeline (default "pt").
             model (str): ONNX model directory or Hugging Face repo id.
@@ -80,15 +80,21 @@ class TugaTagger:
         self._onnx = OnnxTagger.load(model, revision)
 
     def load_onnx_or_rules(self, model: Optional[str], revision: Optional[str]):
-        """Load the ONNX model; on any failure log one warning and leave `auto` on the rules engine."""
+        """Load the ONNX model; when it fails, log one warning and leave `auto` on the rules engine."""
         if model is None:
-            LOG.warning("No default ONNX model is set; the 'auto' engine uses the 'rules' engine.")
-        else:
-            try:
-                self.load_onnx(model, revision)
-            except Exception as e:  # missing extra, missing file, offline or a bad model
-                LOG.warning("ONNX model %s did not load (%s: %s); the 'auto' engine uses the 'rules' engine.",
-                            model, type(e).__name__, e)
+            LOG.debug("No default ONNX model is set; the 'auto' engine uses the 'rules' engine.")
+            return
+        try:
+            from tugatagger.onnx_engine import LOAD_ERRORS, OnnxTagger
+        except ImportError as e:
+            LOG.warning("The 'onnx' extra is not installed (%s); the 'auto' engine uses the 'rules' engine.", e)
+            return
+        try:
+            self._onnx = OnnxTagger.load(model, revision)
+        # OSError covers missing files and the Hugging Face network and offline errors.
+        except (OSError, ValueError, KeyError, *LOAD_ERRORS) as e:
+            LOG.warning("ONNX model %s did not load (%s: %s); the 'auto' engine uses the 'rules' engine.",
+                        model, type(e).__name__, e)
 
     def load_lexicon(self, strict: bool = True):
         try:

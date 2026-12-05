@@ -4,6 +4,10 @@ import os
 from typing import List, Optional, Tuple
 
 import onnxruntime as ort
+from onnxruntime.capi.onnxruntime_pybind11_state import Fail, InvalidGraph, InvalidProtobuf, NoSuchFile
+
+# What InferenceSession raises for a corrupt, invalid or missing model file.
+LOAD_ERRORS = (Fail, InvalidGraph, InvalidProtobuf, NoSuchFile)
 
 from tugatagger.features import get_spec
 from tugatagger.span import tokenize
