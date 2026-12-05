@@ -18,7 +18,7 @@ _TOKEN = re.compile(
     ADDRESS
     + "|" + NUMBER
     + r"|(?<![^\W_])(?:"
-    + r"[^\W\d_]{1,3}(?:\.[^\W\d_]{1,3})+\.?"
+    + r"[^\W\d_]{1,3}(?:\.(?![A-ZÀ-ÖØ-Þ][^\W\d_])[^\W\d_]{1,3})+\.?"
     + "|" + "|".join(map(re.escape, sorted(_ABBREVIATIONS, key=len, reverse=True)))
     + r"|[A-ZÀ-ÖØ-Þ]\.(?=\s+[^\W\d_])"
     + r")"

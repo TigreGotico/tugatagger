@@ -10,6 +10,8 @@ from tugatagger.span import ADDRESS, NUMBER, Span, tokenize
 _NUMBER = re.compile(NUMBER)
 _ADDRESS = re.compile(ADDRESS)
 _JOINERS = re.compile(r"[-'’.]")
+# Endings of the future and the conditional, which take a mesoclitic pronoun.
+_MESOCLITIC_ENDINGS = frozenset({"á", "ás", "ão", "ei", "ia", "ias"})
 
 __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
@@ -263,6 +265,10 @@ class TugaTagger:
         if lower_word in _CLOSED:
             return _CLOSED[lower_word]
 
+        # Mesoclisis: "far-se-á" is the verb "fará" with "se", one VERB token in UD.
+        parts = lower_word.split("-")
+        if len(parts) == 3 and parts[1] in _ENCLITICS and parts[2] in _MESOCLITIC_ENDINGS:
+            return "VERB"
         # UD splits "dá-lo" into VERB + PRON; one token takes the tag of its first word.
         head, _, tail = lower_word.rpartition("-")
         if tail in _ENCLITICS:
