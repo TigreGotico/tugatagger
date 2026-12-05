@@ -68,31 +68,14 @@ class TugaTagger:
                 raise
 
     def tag_stanza(self, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Tag a sentence using the Stanza Portuguese neural pipeline.
-
-        If the Stanza pipeline is not yet loaded, it will be initialized automatically.
-
-        Returns:
-            List[Tuple[str, str]]: A list of (token_text, UPOS) tuples, one per token,
-            where the tag is Stanza's universal part-of-speech label.
-        """
+        """Tag a sentence with the Stanza pipeline; returns (token, UPOS) pairs."""
         if self._stanza is None:
             self.load_stanza(self._stanza_lang, strict=True)
         doc = self._stanza(sentence)
         return [(word.text, word.upos) for sent in doc.sentences for word in sent.words]
 
     def load_spacy(self, spacy_model: str = "pt_core_news_lg", strict: bool = True):
-        """
-        Load and cache a spaCy Portuguese NLP model on the instance.
-
-        Parameters:
-            spacy_model (str): Name of the spaCy model to load (e.g., "pt_core_news_lg").
-            strict (bool): If True, re-raise any exception encountered while loading; if False, suppress the exception and leave `self._spacy` as None.
-
-        Side effects:
-            Assigns the loaded spaCy model to `self._spacy`.
-        """
+        """Load the spaCy model into `self._spacy`. Non-strict loads leave it None on failure."""
         try:
             import spacy
             self._spacy = spacy.load(spacy_model, disable=["ner", "parser"])
@@ -101,20 +84,9 @@ class TugaTagger:
                 raise
 
     def load_stanza(self, lang: str = "pt", strict: bool = True):
-        """
-        Load and cache a Stanza Portuguese neural pipeline (tokenize + POS).
+        """Load the Stanza tokenize and POS pipeline into `self._stanza`.
 
-        Stanza is a high-accuracy neural tagger. Install with
-        ``pip install tugatagger[stanza]``; the Portuguese models are downloaded
-        automatically on first use (a few hundred MB).
-
-        Parameters:
-            lang (str): Stanza language code (default "pt").
-            strict (bool): If True, re-raise any exception encountered while loading;
-                if False, suppress it and leave `self._stanza` as None.
-
-        Side effects:
-            Assigns the loaded Stanza pipeline to `self._stanza`.
+        The Portuguese models download on first use (a few hundred MB).
         """
         try:
             import stanza
@@ -126,13 +98,7 @@ class TugaTagger:
                 raise
 
     def load_brill(self, strict: bool = True):
-        """
-        Load and cache a Brill-style Portuguese POS tagger on the instance.
-
-        Parameters:
-            strict (bool): If True, re-raise any exception encountered while importing or loading the tagger;
-                if False, suppress load errors and leave `self._brill` unset when loading fails.
-        """
+        """Load the Brill tagger into `self._brill`. Non-strict loads leave it unset on failure."""
         try:
             from brill_postaggers import BrillPostagger
             self._brill = BrillPostagger.from_pretrained("pt")
@@ -141,15 +107,7 @@ class TugaTagger:
                 raise
 
     def tag(self, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Tags a sentence using the configured engine.
-
-        Args:
-            sentence (str): The Portuguese text to tag.
-
-        Returns:
-            List[Tuple[str, str]]: A list of (word, tag) tuples.
-        """
+        """Tag a sentence with the configured engine; returns (token, tag) pairs."""
         engines = {
             "auto": self.tag_auto,
             "dummy": self.tag_dummy,
@@ -179,11 +137,7 @@ class TugaTagger:
         return [(span.text, span.upos) for span in self.analyze(sentence)]
 
     def tag_auto(self, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Tag a sentence with the first loaded trained backend, in the order Brill, spaCy.
-
-        Falls back to the rules engine when neither loaded.
-        """
+        """Tag with the first loaded trained backend (Brill, then spaCy), else the rules engine."""
         if self._brill is not None:
             return self.tag_brill(sentence)
         if self._spacy is not None:
@@ -191,28 +145,13 @@ class TugaTagger:
         return self.tag_rules(sentence)
 
     def tag_brill(self, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Tag a sentence using the Brill-style POS tagger.
-
-        If the Brill tagger is not yet loaded, it will be initialized automatically.
-
-        Parameters:
-            sentence (str): Raw text sentence to be tagged.
-
-        Returns:
-            List[Tuple[str, str]]: List of (token, POS-tag) pairs for the input sentence.
-        """
+        """Tag a sentence with the Brill tagger, loading it on first use."""
         if self._brill is None:
             self.load_brill(strict=True)
         return self._brill.tag(sentence)
 
     def tag_spacy(self, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Tag a sentence using the configured spaCy Portuguese model.
-
-        Returns:
-            List[Tuple[str, str]]: A list of (token_text, POS_tag) tuples, one per token. `POS_tag` is spaCy's coarse-grained part-of-speech label.
-        """
+        """Tag a sentence with the spaCy model, loading it on first use."""
         if self._spacy is None:
             self.load_spacy(strict=True)
         doc = self._spacy(sentence)
@@ -225,9 +164,7 @@ class TugaTagger:
         tagged = []
 
         # TODO: improve this
-        tokenize = lambda k: k.lower().replace(".", " .").replace("!", " !").replace("?", " ?").split()
-
-        for word in tokenize(sentence):
+        for word in sentence.lower().replace(".", " .").replace("!", " !").replace("?", " ?").split():
             if word in _data.AMBIGUOUS_POS:
                 # TODO: how to choose postag? use surrounding context
                 tagged.append((word, _data.AMBIGUOUS_POS[word][0]))
@@ -237,22 +174,12 @@ class TugaTagger:
 
     @classmethod
     def tag_dummy(cls, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Split the sentence with the rules tokenizer and tag each token with the heuristic.
-
-        Closed-class words, digits and punctuation come from tables. Other words use
-        tugamorph when installed, then a suffix table, then NOUN or PROPN.
-        """
+        """Tag each token with the heuristic: tables, then tugamorph, then suffixes."""
         return [(m.group(), cls._guess_pos(m.group())) for m in tokenize(sentence)]
 
     @staticmethod
     def _guess_pos(word: str) -> str:
-        """Heuristic POS guess for a single word.
-
-        Uses tugamorph morphological analysis when available for better coverage of
-        verbal forms and derivational suffixes.  Falls back to a compact rule table
-        when tugamorph is not installed.
-        """
+        """Heuristic UPOS guess for one word."""
         lower_word = word.lower()
 
         if _NUMBER.fullmatch(word):

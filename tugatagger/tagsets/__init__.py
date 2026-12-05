@@ -40,6 +40,7 @@ def upos_set(upos: Upos) -> List[str]:
     return [upos] if isinstance(upos, str) else upos
 
 
+@lru_cache(maxsize=None)
 def _rows(tagset: str) -> Dict[str, dict]:
     return {r["tag"]: r for r in load(tagset)["rows"]}
 
