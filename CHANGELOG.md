@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.4a2](https://github.com/TigreGotico/tugatagger/tree/0.6.4a2) (2026-12-05)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.4a1...0.6.4a2)
+
+**Merged pull requests:**
+
+- docs: examples match executed output, pages follow the docs standard [\#56](https://github.com/TigreGotico/tugatagger/pull/56) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.4a1](https://github.com/TigreGotico/tugatagger/tree/0.6.4a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.3a1...0.6.4a1)
