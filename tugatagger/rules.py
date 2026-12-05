@@ -129,8 +129,8 @@ def _read(word: str, initial: bool) -> Span:
 def _finite_verb_form(lower: str) -> bool:
     """True when a present-tense ending leaves a stem whose infinitive tugamorph reads as a verb."""
     for ending in _PRESENT_ENDINGS:
-        stem = lower[:-len(ending)] if ending else lower
-        if lower.endswith(ending) and len(stem) > 1:
+        if lower.endswith(ending) and len(lower) - len(ending) > 1:
+            stem = lower[:-len(ending)]
             for infinitive in ("ar", "er", "ir"):
                 if _data._get_morph().analyze(stem + infinitive).verbal is not None:
                     return True
