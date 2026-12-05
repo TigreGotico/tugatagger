@@ -5,7 +5,7 @@ TugaTagger gives you one Portuguese part-of-speech tagger interface, `TugaTagger
 ## 1. Install
 
 ```bash
-pip install tugatagger              # core: the heuristic "dummy" engine only
+pip install tugatagger              # core: the "rules" and "dummy" engines, no extras
 pip install tugatagger[brill]       # + brill_postaggers backend
 pip install tugatagger[lexicon]     # + tugalex dictionary backend
 pip install tugatagger[spacy]       # + spaCy; then download a model:
@@ -52,7 +52,7 @@ TugaTagger(engine="lexicon")   # tugalex dictionary lookup
 TugaTagger(engine="dummy")     # rule-based heuristic, no dependencies
 ```
 
-`auto` tries `brill`, then `spacy`, then `lexicon`, and falls back to `dummy` if none of them load. The same code runs whether or not the heavy backends are installed. You get better tags when they are installed.
+`auto` tries `brill`, then `spacy`, and falls back to `rules` if neither loads. The same code runs whether or not the heavy backends are installed. You get better tags when they are installed.
 
 See [api.md](api.md) for what each engine returns and [advanced.md](advanced.md) for how to choose between them.
 
@@ -73,7 +73,7 @@ If no backend is installed, the `dummy` engine proves the plumbing with no setup
 
 ```python
 print(TugaTagger(engine="dummy").tag("Ela correu rapidamente."))
-# [('Ela', 'PROPN'), ('correu', 'NOUN'), ('rapidamente.', 'PUNCT')]
+# [('Ela', 'PRON'), ('correu', 'NOUN'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
 ```
 
 ---

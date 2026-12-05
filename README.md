@@ -6,7 +6,7 @@ TugaTagger is a wrapper for Portuguese part-of-speech (POS) tagging. It gives yo
 
 - One `tag()` method works the same way regardless of the backend.
 - Supports spaCy, Stanza (neural), a Brill-style tagger, and a lexicon lookup.
-- The `auto` engine tries the best available backend first, then falls back to a heuristic tagger if no backend is installed.
+- The `auto` engine tries the best available trained backend first, then falls back to the rules engine if no trained backend is installed.
 - The heuristic tagger has no dependencies, so it always works, even with no NLP models installed.
 
 ## Installation
@@ -28,7 +28,7 @@ pip install tugatagger[stanza]
 
 ### Quick start
 
-The `auto` engine is the default. It uses the first loaded backend in the order Brill, spaCy, lexicon, then falls back to a heuristic tagger if none is installed.
+The `auto` engine is the default. It uses the first loaded trained backend in the order Brill, spaCy. If neither loads, it uses the rules engine.
 
 ```python
 from tugatagger import TugaTagger
@@ -72,7 +72,7 @@ tagger = TugaTagger(engine="spacy", spacy_model="pt_core_news_sm")
 
 ## How the heuristic tagger works
 
-When you use `engine="dummy"`, or when a backend falls back to it, TugaTagger applies a multi-stage guessing rule:
+When you use `engine="dummy"`, TugaTagger applies a multi-stage guessing rule:
 
 1. Identify punctuation (`PUNCT`) and numbers (`NUM`).
 2. Look up common Portuguese functional words (for example, "o", "de", "com", "mas").

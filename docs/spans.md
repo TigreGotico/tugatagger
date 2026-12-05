@@ -93,7 +93,7 @@ Context rules then revise a tag from the tags next to it. Each rule has a name, 
 
 ## The engine in `tag()`
 
-`TugaTagger(engine="rules").tag(text)` returns `[(span.text, span.upos), ...]`. The other engines and the `auto` order do not change.
+`TugaTagger(engine="rules").tag(text)` returns `[(span.text, span.upos), ...]`. The other engines do not change. `auto` uses the rules engine when no trained backend is loaded.
 
 `analyze()` always runs the rules engine, whatever the `engine` of the instance. It reads the ambiguous-word table on every call, and it does not need tugalex.
 

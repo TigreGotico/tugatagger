@@ -75,8 +75,3 @@ def test_auto_engine_uses_brill_first():
     assert TugaTagger(engine="auto").tag("Não o chamo de besta levemente .") == \
         TugaTagger(engine="brill").tag("Não o chamo de besta levemente .")
 
-
-def test_auto_falls_back_to_dummy_without_backends():
-    tagger = TugaTagger(engine="dummy")
-    tagger.engine = "auto"
-    assert tagger.tag("O gato dorme") == TugaTagger.tag_dummy("O gato dorme")

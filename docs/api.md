@@ -20,7 +20,7 @@ The constructor eagerly loads the backend implied by `engine`:
 - `engine="spacy"` loads spaCy in **strict** mode (load failure raises).
 - `engine="brill"` loads Brill in strict mode.
 - `engine="lexicon"` loads tugalex in strict mode.
-- `engine="auto"` loads spaCy, Brill, and tugalex in **non-strict** mode.
+- `engine="auto"` loads spaCy and Brill in **non-strict** mode.
   Whichever import succeeds is kept; failures are swallowed.
 - `engine="dummy"` loads nothing.
 
@@ -58,7 +58,7 @@ Each method returns the same `List[Tuple[str, str]]` shape.
 
 ### `tag_auto(sentence)`
 
-Uses the first loaded backend in the order Brill, spaCy, lexicon. If none loaded, it returns `tag_dummy(sentence)`, so this method never fails on a missing dependency.
+Uses the first loaded trained backend in the order Brill, spaCy. If neither loaded, it returns `tag_rules(sentence)`, so this method never fails on a missing dependency.
 
 ### `tag_brill(sentence)`
 
@@ -78,11 +78,11 @@ Returns `(span.text, span.upos)` for each span of `analyze(sentence)`.
 
 ### `tag_dummy(sentence)` — classmethod
 
-Whitespace-tokenizes the sentence and tags each token with the heuristic `_guess_pos`. This method has no dependencies. Because it is a `classmethod`, you can call it without an instance:
+Tokenizes the sentence with the same tokenizer as the rules engine, so final `.`, `!`, `?` and `,` are separate tokens, and tags each token with the heuristic `_guess_pos`. This method has no dependencies. Because it is a `classmethod`, you can call it without an instance:
 
 ```python
 TugaTagger.tag_dummy("Ela canta bem.")
-# [('Ela', 'PROPN'), ('canta', 'NOUN'), ('bem.', 'PUNCT')]
+# [('Ela', 'PRON'), ('canta', 'NOUN'), ('bem', 'NOUN'), ('.', 'PUNCT')]
 ```
 
 ## Loader methods
