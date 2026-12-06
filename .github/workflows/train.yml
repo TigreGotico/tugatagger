@@ -1,6 +1,6 @@
 name: Train model (no release)
 
-# A push to a train-run/ branch runs with the default inputs.
+# A push to a train-run/<arch>-<seed> branch runs that architecture and seed; other names run logreg with seed 13.
 # Trains a model and uploads it as a workflow artifact. It publishes nothing and pushes nothing.
 on:
   push:
@@ -10,7 +10,7 @@ on:
       arch:
         description: Training architecture
         type: choice
-        options: [logreg]
+        options: [logreg, linearsvc, mlp]
         default: logreg
       treebanks:
         description: UD train splits, separated by spaces
@@ -20,9 +20,7 @@ on:
         default: "13"
 
 env:
-  ARCH: ${{ inputs.arch || 'logreg' }}
   TREEBANKS: ${{ inputs.treebanks || 'bosque' }}
-  SEED: ${{ inputs.seed || '13' }}
 
 permissions:
   contents: read
@@ -41,10 +39,21 @@ jobs:
         run: |
           uv venv
           uv pip install --prerelease=allow -e ".[onnx,test,train,brill,lexicon,tugamorph]"
+      - name: Choose the architecture and seed
+        env:
+          INPUT_ARCH: ${{ inputs.arch }}
+          INPUT_SEED: ${{ inputs.seed }}
+        run: |
+          arch="$INPUT_ARCH"; seed="$INPUT_SEED"
+          if [[ "$GITHUB_REF_NAME" =~ ^train-run/(logreg|linearsvc|mlp)-([0-9]+)$ ]]; then
+            arch="${BASH_REMATCH[1]}"; seed="${BASH_REMATCH[2]}"
+          fi
+          echo "ARCH=${arch:-logreg}" >> "$GITHUB_ENV"
+          echo "SEED=${seed:-13}" >> "$GITHUB_ENV"
       - name: Check the training data
         run: .venv/bin/python -m train.data --treebank ${{ env.TREEBANKS }}
       - name: Train, and repeat the fit with the same seed
-        run: .venv/bin/python -W ignore -m train.sklearn_logreg --out out/${{ env.ARCH }} --treebank ${{ env.TREEBANKS }} --seed ${{ env.SEED }} --repeat
+        run: .venv/bin/python -W ignore -m train.sklearn_${{ env.ARCH }} --out out/${{ env.ARCH }} --treebank ${{ env.TREEBANKS }} --seed ${{ env.SEED }} --repeat
       - name: Benchmark every engine and the model
         run: .venv/bin/python -m benchmarks.run --model out/${{ env.ARCH }}
       - uses: actions/upload-artifact@v4

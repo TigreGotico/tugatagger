@@ -5,9 +5,12 @@ import pytest
 pytest.importorskip("sklearn")
 pytest.importorskip("onnxruntime")
 from sklearn.linear_model import SGDClassifier  # noqa: E402
+from sklearn.neural_network import MLPClassifier  # noqa: E402
+from sklearn.svm import LinearSVC  # noqa: E402
 
 from train.data import in_domain, sentence_hash, sentence_key  # noqa: E402
-from train.sklearn_logreg import export, featurize, one_hot  # noqa: E402
+from train.common import export_linear, featurize, one_hot  # noqa: E402
+from train.sklearn_mlp import export as export_mlp  # noqa: E402
 from tugatagger.onnx_engine import OnnxTagger  # noqa: E402
 
 DIM = 4096
@@ -61,13 +64,28 @@ def test_one_hot_counts_repeated_ids():
     assert m[0].tolist() == [0, 0, 0, 2, 0, 1, 0, 0]
 
 
-def test_export_matches_sklearn(tmp_path):
+def round_trip(model, export, tmp_path):
+    """Fit on EXAMPLES, export, and tag the same sentences with the ONNX model."""
     ids, tags = featurize(EXAMPLES, DIM)
-    model = SGDClassifier(loss="log_loss", max_iter=20, tol=None, random_state=0).fit(one_hot(ids, DIM), tags)
+    x = one_hot(ids, DIM)
+    model.fit(x, tags)
     export(model, DIM, tmp_path)
     labels = [str(c) for c in model.classes_]
     (tmp_path / "tagger.json").write_text(
         '{"labels": %s, "features": {"name": "window-v1", "params": {"dim": %d}}}' % (str(labels).replace("'", '"'), DIM))
     tagger = OnnxTagger.load(str(tmp_path))
     onnx_tags = [t for words, _ in EXAMPLES for _, t in tagger.tag(" ".join(words))]
-    assert onnx_tags == list(model.predict(one_hot(ids, DIM)))
+    assert onnx_tags == list(model.predict(x))
+    assert onnx_tags == [t for _, tags in EXAMPLES for t in tags]
+
+
+def test_logreg_export_matches_sklearn(tmp_path):
+    round_trip(SGDClassifier(loss="log_loss", max_iter=20, tol=None, random_state=0), export_linear, tmp_path)
+
+
+def test_linearsvc_export_matches_sklearn(tmp_path):
+    round_trip(LinearSVC(C=1.0, random_state=0), export_linear, tmp_path)
+
+
+def test_mlp_export_matches_sklearn(tmp_path):
+    round_trip(MLPClassifier(hidden_layer_sizes=(16,), max_iter=300, random_state=0), export_mlp, tmp_path)
