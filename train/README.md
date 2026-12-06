@@ -54,11 +54,13 @@ The table that `python -m train.data --variant full` prints at UD r2.19, with no
 | pprincipe | 0 | 0 | 0 | 0 | 1527 | 16800 | 0 | 0 | 0 |
 | floresta-bosque | 0 | 0 | 0 | 0 | 9367 | 175058 | 0 | 0 | 0 |
 
+Some train sentences differ from a test sentence only in numbers, for example template lines in DANTEStocks, GSD and Mac-Morpho. The key keeps the digits, so the leak guard keeps these sentences, and they raise the in-domain scores.
+
 "Leak drops" counts the train and dev sentences that the leak guard removed. Most CORDIAL-SIN and Tycho Brahe drops are short spoken or formulaic sentences that are also in a test part ("Pois .", "Sim senhor ."). A sentence with an empty key, for example punctuation only, is never a leak, but train keeps only one copy of it.
 
 ### Variants
 
-`--variant clean` (the default) leaves out CORDIAL-SIN and CINTIL, the two corpora under CC BY-NC-ND. They stay test-only benchmarks, and their scores are out-of-domain for a clean model. `--variant full` trains on every source. `tagger.json` records the variant.
+`--variant clean` (the default) leaves out CORDIAL-SIN and CINTIL, the two corpora under CC BY-NC-ND. They stay test-only benchmarks, and their scores are out-of-domain for a clean model. `--variant full` trains on every source. `tagger.json` records the variant. "Clean" means without the ND corpora. It does not mean safe for commercial use: Tycho Brahe has non-commercial terms, and the commercial terms of Mac-Morpho are unverified, so a clean model also carries a non-commercial note.
 
 ### Balance
 

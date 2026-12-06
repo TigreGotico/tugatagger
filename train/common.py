@@ -12,7 +12,7 @@ from scipy import sparse
 from sklearn.base import clone
 
 from benchmarks.datasets import DATASETS, UD_RELEASE
-from train.data import add_args as data_args, build, chosen, in_domain, table, weights
+from train.data import add_args as data_args, build, chosen, in_domain, restricted, table, weights
 from tugatagger.features import WINDOW_V1_SLOTS, window_v1
 
 
@@ -153,7 +153,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
         assert accuracy(onnx_test, sk_test[name]) == 100.0, name
     print(f"ONNX == sklearn on the test part of {len(pool.test)} datasets")
 
-    nc = sorted(name for name in in_domain_sources if "NC" in DATASETS[name].license or "commercial" in DATASETS[name].license)
+    nc = restricted(in_domain_sources)
     config = {
         "labels": labels,
         "features": {"name": "window-v1", "params": {"dim": dim}},

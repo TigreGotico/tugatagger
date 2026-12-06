@@ -15,7 +15,12 @@ if [[ "$branch" == train-run/* ]]; then
     exit 1
   fi
 fi
+seed="${seed:-13}"
+if [[ ! "$seed" =~ ^[0-9]+$ ]]; then
+  echo "::error::The seed '$seed' must be a whole number." >&2
+  exit 1
+fi
 echo "ARCH=${arch:-logreg}"
-echo "SEED=${seed:-13}"
+echo "SEED=$seed"
 echo "GRID=$([[ "$grid" == true ]] && echo --grid)"
 echo "VARIANT=${variant:-clean}"

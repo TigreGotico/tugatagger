@@ -199,6 +199,12 @@ def weights(tokens: Dict[str, int], mode: str) -> Dict[str, float]:
     return {name: w * scale for name, w in raw.items()}
 
 
+def restricted(names) -> List[str]:
+    """The datasets whose terms are non-commercial or leave commercial use unverified."""
+    return sorted(n for n in names if "nc" in DATASETS[n].license.lower().replace("-", " ").split()
+                  or "commercial" in DATASETS[n].license.lower())
+
+
 def table(data: Data) -> str:
     head = ("| Dataset | Train sent. | Train tok. | Dev sent. | Dev tok. | Test sent. | Test tok. "
             "| No UPOS (train) | Leak drops | Dup drops |")

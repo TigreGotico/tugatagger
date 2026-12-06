@@ -215,6 +215,22 @@ def test_variant_clean_leaves_out_the_nd_corpora():
     assert set(full) - set(clean) == {"cordial-sin", "cintil"}
 
 
+def test_non_commercial_note_names_each_restricted_source():
+    import argparse
+    parser = argparse.ArgumentParser()
+    train_data.add_args(parser)
+    clean = train_data.restricted(train_data.chosen(parser.parse_args([])))
+    full = train_data.restricted(train_data.chosen(parser.parse_args(["--variant", "full"])))
+    assert clean == ["macmorpho", "tycho"]
+    assert full == ["cintil", "cordial-sin", "macmorpho", "tycho"]
+
+
+@pytest.mark.parametrize("seed", ["1; echo X=1", "a", "-3"])
+def test_dispatch_seed_must_be_digits(seed):
+    run = choose("dev", "logreg", seed)
+    assert run.returncode == 1 and "must be a whole number" in run.stderr and "SEED=" not in run.stdout
+
+
 def test_dispatch_inputs_and_defaults():
     assert choose("dev", "linearsvc", "5", "true").stdout.split() == ["ARCH=linearsvc", "SEED=5", "GRID=--grid", "VARIANT=clean"]
     assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13", "GRID=", "VARIANT=clean"]
