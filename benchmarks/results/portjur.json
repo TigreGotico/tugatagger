@@ -8,7 +8,7 @@
  "variety_evidence": "Legal portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "3.1.2a1",
+  "tugatagger": "2.1.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -489,6 +489,89 @@
     "bosque"
    ],
    "in_domain": false
+  },
+  "onnx:linearsvc-morph": {
+   "accuracy": 97.25,
+   "unaligned_tokens": 106,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1489,
+     "correct": 1415
+    },
+    "ADP": {
+     "tokens": 3802,
+     "correct": 3776
+    },
+    "ADV": {
+     "tokens": 413,
+     "correct": 405
+    },
+    "AUX": {
+     "tokens": 318,
+     "correct": 304
+    },
+    "CCONJ": {
+     "tokens": 730,
+     "correct": 717
+    },
+    "DET": {
+     "tokens": 3182,
+     "correct": 3152
+    },
+    "NOUN": {
+     "tokens": 4569,
+     "correct": 4505
+    },
+    "NUM": {
+     "tokens": 433,
+     "correct": 372
+    },
+    "PRON": {
+     "tokens": 515,
+     "correct": 424
+    },
+    "PROPN": {
+     "tokens": 755,
+     "correct": 723
+    },
+    "PUNCT": {
+     "tokens": 2269,
+     "correct": 2269
+    },
+    "SCONJ": {
+     "tokens": 173,
+     "correct": 114
+    },
+    "SYM": {
+     "tokens": 36,
+     "correct": 26
+    },
+    "VERB": {
+     "tokens": 1466,
+     "correct": 1423
+    },
+    "X": {
+     "tokens": 195,
+     "correct": 161
+    }
+   },
+   "surface_tokens": 18439,
+   "surface_accuracy": 96.84,
+   "surface_unaligned_tokens": 108,
+   "model": "linearsvc-morph",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
   }
  },
  "feats_gold": {

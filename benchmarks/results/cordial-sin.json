@@ -8,7 +8,7 @@
  "variety_evidence": "CORDIAL-SIN is the Syntax-oriented Corpus of Portuguese Dialects: spoken dialectal European Portuguese from 42 locations",
  "words": "the words of the corpus, tags converted from cordial_sin by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "3.1.2a1",
+  "tugatagger": "2.1.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -717,6 +717,82 @@
    "model": "pt",
    "trained_on": [
     "bosque"
+   ],
+   "in_domain": false
+  },
+  "onnx:linearsvc-morph": {
+   "accuracy": 89.87,
+   "unaligned_tokens": 3814,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1563,
+     "correct": 1375
+    },
+    "ADP": {
+     "tokens": 3862,
+     "correct": 3490
+    },
+    "ADV": {
+     "tokens": 6542,
+     "correct": 5791
+    },
+    "AUX": {
+     "tokens": 3592,
+     "correct": 3386
+    },
+    "CCONJ": {
+     "tokens": 2739,
+     "correct": 2531
+    },
+    "DET": {
+     "tokens": 6306,
+     "correct": 5811
+    },
+    "INTJ": {
+     "tokens": 369,
+     "correct": 270
+    },
+    "NOUN": {
+     "tokens": 10711,
+     "correct": 9612
+    },
+    "NUM": {
+     "tokens": 671,
+     "correct": 571
+    },
+    "PRON": {
+     "tokens": 3769,
+     "correct": 3452
+    },
+    "PROPN": {
+     "tokens": 1037,
+     "correct": 708
+    },
+    "PUNCT": {
+     "tokens": 14023,
+     "correct": 13274
+    },
+    "SCONJ": {
+     "tokens": 1881,
+     "correct": 994
+    },
+    "VERB": {
+     "tokens": 8967,
+     "correct": 8076
+    }
+   },
+   "model": "linearsvc-morph",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
    ],
    "in_domain": false
   }

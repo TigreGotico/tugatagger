@@ -8,7 +8,7 @@
  "variety_evidence": "README: 'contains both European (CETEMPúblico) and Brazilian (CETENFolha) variants'. Sent_id prefix CP is European, CF is Brazilian",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "3.1.2a1",
+  "tugatagger": "2.1.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -489,6 +489,93 @@
     "bosque"
    ],
    "in_domain": true
+  },
+  "onnx:linearsvc-morph": {
+   "accuracy": 93.99,
+   "unaligned_tokens": 83,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1407,
+     "correct": 1276
+    },
+    "ADP": {
+     "tokens": 4115,
+     "correct": 4058
+    },
+    "ADV": {
+     "tokens": 1034,
+     "correct": 946
+    },
+    "AUX": {
+     "tokens": 663,
+     "correct": 631
+    },
+    "CCONJ": {
+     "tokens": 642,
+     "correct": 639
+    },
+    "DET": {
+     "tokens": 4203,
+     "correct": 4149
+    },
+    "INTJ": {
+     "tokens": 5,
+     "correct": 1
+    },
+    "NOUN": {
+     "tokens": 5050,
+     "correct": 4779
+    },
+    "NUM": {
+     "tokens": 510,
+     "correct": 408
+    },
+    "PRON": {
+     "tokens": 970,
+     "correct": 821
+    },
+    "PROPN": {
+     "tokens": 2090,
+     "correct": 2000
+    },
+    "PUNCT": {
+     "tokens": 3605,
+     "correct": 3605
+    },
+    "SCONJ": {
+     "tokens": 663,
+     "correct": 226
+    },
+    "SYM": {
+     "tokens": 60,
+     "correct": 25
+    },
+    "VERB": {
+     "tokens": 2553,
+     "correct": 2375
+    },
+    "X": {
+     "tokens": 34,
+     "correct": 5
+    }
+   },
+   "surface_tokens": 25589,
+   "surface_accuracy": 93.38,
+   "surface_unaligned_tokens": 101,
+   "model": "linearsvc-morph",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
   }
  },
  "feats_gold": {
@@ -522,7 +609,8 @@
     "rules+tugamorph": 81.36,
     "rules+lexicon": 80.36,
     "spacy": 97.31,
-    "stanza": 97.8
+    "stanza": 97.8,
+    "onnx:linearsvc-morph": 94.34
    }
   },
   "pt-PT": {
@@ -541,7 +629,8 @@
     "rules+tugamorph": 80.37,
     "rules+lexicon": 78.88,
     "spacy": 97.91,
-    "stanza": 97.81
+    "stanza": 97.81,
+    "onnx:linearsvc-morph": 93.78
    }
   }
  }

@@ -8,7 +8,7 @@
  "variety_evidence": "README: 'a collection of Brazilian Portuguese tweets on the stock market domain'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "3.1.2a1",
+  "tugatagger": "2.1.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -489,6 +489,93 @@
     "bosque"
    ],
    "in_domain": false
+  },
+  "onnx:linearsvc-morph": {
+   "accuracy": 83.18,
+   "unaligned_tokens": 1354,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 400,
+     "correct": 361
+    },
+    "ADP": {
+     "tokens": 1049,
+     "correct": 1007
+    },
+    "ADV": {
+     "tokens": 321,
+     "correct": 297
+    },
+    "AUX": {
+     "tokens": 184,
+     "correct": 169
+    },
+    "CCONJ": {
+     "tokens": 185,
+     "correct": 184
+    },
+    "DET": {
+     "tokens": 841,
+     "correct": 829
+    },
+    "INTJ": {
+     "tokens": 22,
+     "correct": 13
+    },
+    "NOUN": {
+     "tokens": 1462,
+     "correct": 1268
+    },
+    "NUM": {
+     "tokens": 630,
+     "correct": 624
+    },
+    "PRON": {
+     "tokens": 171,
+     "correct": 148
+    },
+    "PROPN": {
+     "tokens": 1488,
+     "correct": 477
+    },
+    "PUNCT": {
+     "tokens": 1630,
+     "correct": 1629
+    },
+    "SCONJ": {
+     "tokens": 94,
+     "correct": 79
+    },
+    "SYM": {
+     "tokens": 543,
+     "correct": 441
+    },
+    "VERB": {
+     "tokens": 816,
+     "correct": 771
+    },
+    "X": {
+     "tokens": 225,
+     "correct": 72
+    }
+   },
+   "surface_tokens": 9632,
+   "surface_accuracy": 79.01,
+   "surface_unaligned_tokens": 1646,
+   "model": "linearsvc-morph",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
   }
  },
  "feats_gold": {

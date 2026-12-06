@@ -8,7 +8,7 @@
  "variety_evidence": "NLTK package and Hugging Face card: Brazilian Portuguese newspaper texts (Folha de S. Paulo, 1994)",
  "words": "the words of the corpus, tags converted from macmorpho by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "3.1.2a1",
+  "tugatagger": "2.1.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -117,6 +117,86 @@
     "bosque"
    ],
    "in_domain": false
+  },
+  "onnx:linearsvc-morph": {
+   "accuracy": 93.69,
+   "unaligned_tokens": 677,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 5816,
+     "correct": 5443
+    },
+    "ADP": {
+     "tokens": 18235,
+     "correct": 17495
+    },
+    "ADV": {
+     "tokens": 3096,
+     "correct": 2691
+    },
+    "AUX": {
+     "tokens": 3533,
+     "correct": 3002
+    },
+    "CCONJ": {
+     "tokens": 2859,
+     "correct": 2732
+    },
+    "DET": {
+     "tokens": 17320,
+     "correct": 16996
+    },
+    "INTJ": {
+     "tokens": 46,
+     "correct": 24
+    },
+    "NOUN": {
+     "tokens": 24895,
+     "correct": 22703
+    },
+    "NUM": {
+     "tokens": 1831,
+     "correct": 1746
+    },
+    "PRON": {
+     "tokens": 3684,
+     "correct": 3151
+    },
+    "PROPN": {
+     "tokens": 11258,
+     "correct": 10007
+    },
+    "PUNCT": {
+     "tokens": 17202,
+     "correct": 17201
+    },
+    "SCONJ": {
+     "tokens": 1474,
+     "correct": 976
+    },
+    "SYM": {
+     "tokens": 284,
+     "correct": 0
+    },
+    "VERB": {
+     "tokens": 10124,
+     "correct": 9808
+    }
+   },
+   "model": "linearsvc-morph",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
   }
  },
  "feats_gold": {
