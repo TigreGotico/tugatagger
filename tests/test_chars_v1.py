@@ -62,3 +62,12 @@ def test_onnx_logits_equal_torch(tmp_path, arch):
         got = tagger.session.run(["logits"], feed)[0][0]
         assert np.abs(got - expected.numpy()).max() < 1e-4
         assert tagger._tag_words(tokens) == [LABELS[i] for i in expected.argmax(-1)]
+
+
+def test_split_long_cuts_training_sentences():
+    pytest.importorskip("torch")
+    from train.bilstm_chars import split_long
+    items = [({"words": np.arange(300)}, np.arange(300), 0.5), ({"words": np.arange(5)}, np.arange(5), 1.0)]
+    pieces = split_long(items, 128)
+    assert [len(y) for _, y, _ in pieces] == [128, 128, 44, 5]
+    assert pieces[2][0]["words"][0] == 256 and pieces[2][2] == 0.5
