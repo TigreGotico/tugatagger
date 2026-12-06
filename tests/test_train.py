@@ -25,6 +25,27 @@ def test_in_domain():
     assert not in_domain("pud", ["bosque", "gsd"])
 
 
+# Bosque train and Mac-Morpho test write these sentences with other token boundaries.
+LEAKS = [
+    ("O governo teve que elevar de 15 % para 20 % o percentual de os recursos de os tributos que vão fazer parte "
+     "de o FSE para compensar a perda de recursos de o Fundo de Participação de os Estados e municípios .",
+     "O governo teve que elevar de 15 % para 20 % o percentual de os recursos de os tributos que vão fazer parte "
+     "de o FSE para compensar a perda de recursos de o Fundo de Participação dos Estados e municípios ."),
+    ("Para contatos telefônicos , ligue ( 011 ) 224-3896 entre 14h e 18h , de segunda a sexta-feira .",
+     "Para contatos telefônicos , ligue ( 011 224-3896 ) entre 14h e 18h , de segunda a sexta-feira ."),
+]
+
+
+@pytest.mark.parametrize("train, test", LEAKS)
+def test_sentence_hash_ignores_tokenization(train, test):
+    assert sentence_hash(train.split()) == sentence_hash(test.split())
+
+
+def test_sentence_hash_joins_contractions_and_cintil_underscores():
+    assert sentence_hash(["Vem", "de_", "o", "Porto"]) == sentence_hash(["vem", "do", "porto"])
+    assert sentence_hash(["vou", "a", "a", "praia"]) == sentence_hash(["vou", "à", "praia"])
+
+
 def test_sentence_hash_ignores_case():
     assert sentence_hash(["O", "Gato"]) == sentence_hash(["o", "gato"])
     assert sentence_hash(["o", "gato"]) != sentence_hash(["o", "gatos"])

@@ -19,7 +19,7 @@ The packages of the `train` extra are for training only. They are not dependenci
 python -m train.data --treebank bosque
 ```
 
-The script removes each training sentence that is also in a dataset of `benchmarks/run.py`, and prints the count for each dataset. The check compares a hash of the lowercase words. Floresta Bosque holds all of UD Bosque, so the check skips it, and its score is in-domain.
+The script removes each training sentence that is also in a dataset of `benchmarks/run.py`, and prints the count for each dataset. The check compares a hash of a key: the words in lower case, with the contractions joined (`de os` gives `dos`), and only the letters and digits. A different tokenization of a sentence gives the same key. Floresta Bosque holds all of UD Bosque, so the check skips it, and its score is in-domain.
 
 ## Train the logistic-regression model
 

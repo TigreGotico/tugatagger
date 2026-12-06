@@ -24,8 +24,33 @@ SAME_CORPUS = {"floresta-bosque": "bosque"}
 Example = Tuple[List[str], List[str]]
 
 
+_ARTICLES = ("o", "a", "os", "as")
+_DEMONSTRATIVES = ("ele", "ela", "eles", "elas", "este", "esta", "estes", "estas", "isto", "esse", "essa",
+                   "esses", "essas", "isso", "aquele", "aquela", "aqueles", "aquelas", "aquilo", "outro",
+                   "outra", "outros", "outras", "um", "uma", "uns", "umas")
+# Syntactic word pairs of UD -> the surface contraction, so "de os" and "dos" give one key.
+CONTRACTIONS = {
+    **{("de", w): "d" + w for w in _ARTICLES + _DEMONSTRATIVES + ("aqui", "ali", "aí", "onde")},
+    **{("em", w): "n" + w for w in _ARTICLES + _DEMONSTRATIVES},
+    **{("por", w): "pel" + w[1:] for w in _ARTICLES},
+    ("a", "o"): "ao", ("a", "os"): "aos", ("a", "a"): "à", ("a", "as"): "às",
+    **{("a", w): "à" + w[1:] for w in ("aquele", "aquela", "aqueles", "aquelas", "aquilo")},
+}
+
+
+def sentence_key(words: List[str]) -> str:
+    """Lower case, contractions joined, only letters and digits: tokenization does not change the key."""
+    words = [w.lower().rstrip("_") for w in words]
+    joined, i = [], 0
+    while i < len(words):
+        pair = CONTRACTIONS.get(tuple(words[i:i + 2]))
+        joined.append(pair or words[i])
+        i += 2 if pair else 1
+    return "".join(ch for ch in "".join(joined) if ch.isalnum())
+
+
 def sentence_hash(words: List[str]) -> str:
-    return hashlib.sha1(" ".join(w.lower() for w in words).encode("utf-8")).hexdigest()
+    return hashlib.sha1(sentence_key(words).encode("utf-8")).hexdigest()
 
 
 def split(name: str, part: str) -> List[Example]:
