@@ -1,4 +1,7 @@
 """The training scripts: the in-domain rule and the ONNX export of a linear model."""
+import subprocess
+from pathlib import Path
+
 import numpy as np
 import pytest
 
@@ -100,3 +103,25 @@ def test_mlp_script_writes_a_loadable_model(tmp_path, monkeypatch):
     monkeypatch.setattr("sys.argv", ["mlp", "--out", str(tmp_path), "--dim", str(DIM), "--hidden", "8"])
     common.run("", "unused", DIM, sklearn_mlp.candidates, sklearn_mlp.export, sklearn_mlp.fit, sklearn_mlp.add_args)
     assert OnnxTagger.load(str(tmp_path)).tag("O gato come .")[0][0] == "O"
+
+
+ARCH_SCRIPT = Path(__file__).parents[1] / ".github" / "scripts" / "train_arch.sh"
+
+
+def choose(branch, arch="", seed=""):
+    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed], capture_output=True, text=True)
+
+
+def test_train_branch_name_sets_arch_and_seed():
+    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7"]
+
+
+def test_dispatch_inputs_and_defaults():
+    assert choose("dev", "linearsvc", "5").stdout.split() == ["ARCH=linearsvc", "SEED=5"]
+    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13"]
+
+
+@pytest.mark.parametrize("branch", ["train-run/mlp-13-v2", "train-run/svm-1", "train-run/mlp", "train-run/mlp-"])
+def test_bad_train_branch_name_fails(branch):
+    run = choose(branch)
+    assert run.returncode == 1 and "must be named train-run/<arch>-<seed>" in run.stderr
