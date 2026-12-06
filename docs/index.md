@@ -7,7 +7,7 @@ verify: .venv/bin/python -m pytest -q tests/test_docs.py -k index
 see: ../README.md
 -->
 
-TugaTagger gives one interface, `TugaTagger.tag()`, over several Portuguese part-of-speech taggers. The default engine, `auto`, uses a trained ONNX model when one loads. Without a model it uses the Brill tagger when the `brill` extra is installed, and the `rules` engine otherwise. On UD Portuguese PUD, Brill reaches 85.41% UPOS accuracy and `rules` reaches 79.69% (81.69% with tugamorph and tugalex). The trained `onnx:linearsvc` model reaches 90.72% on the same set, which is not in its training data.
+TugaTagger gives one interface, `TugaTagger.tag()`, over several Portuguese part-of-speech taggers. The default engine, `auto`, uses the published ONNX model when it loads (it needs tugamorph and the `onnx` extra, and it downloads the model on first use). Without a model it uses the Brill tagger when the `brill` extra is installed, and the `rules` engine otherwise. On UD Portuguese PUD, Brill reaches 85.41% UPOS accuracy and `rules` reaches 79.69% (81.69% with tugamorph and tugalex). The trained `onnx:linearsvc` model reaches 90.72% on the same set, which is not in its training data.
 
 ![UPOS accuracy of the best engine per dataset, from 66.0% on dantestocks to 94.1% on floresta-bosque pt-BR](img/benchmarks.png)
 
