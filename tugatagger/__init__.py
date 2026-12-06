@@ -154,15 +154,11 @@ class TugaTagger:
 
         A non-strict load leaves it unset on failure: a debug message for ImportError (`nltk` or
         `brill-postagger` missing), one warning for OSError, UnpicklingError, EOFError, AttributeError
-        or LookupError (a missing `punkt_tab` tokenizer included).
+        or LookupError.
         """
         try:
-            import nltk
             from brill_postaggers import BrillPostagger
-            brill = BrillPostagger.from_pretrained("pt")
-            # The constructor downloads the tokenizer and ignores a failed download, for example offline.
-            nltk.data.find("tokenizers/punkt_tab")
-            self._brill = brill
+            self._brill = BrillPostagger.from_pretrained("pt")
         except ImportError as e:
             if strict:
                 raise
@@ -209,7 +205,7 @@ class TugaTagger:
         if self._onnx is not None:
             return self._onnx.tag(sentence)
         if self._brill is not None:
-            return self._brill.tag(sentence)
+            return self.tag_brill(sentence)
         return self.tag_rules(sentence)
 
     def tag_onnx(self, sentence: str) -> List[Tuple[str, str]]:
@@ -220,7 +216,7 @@ class TugaTagger:
         """Tag a sentence with the Brill tagger, loading it on first use."""
         if self._brill is None:
             self.load_brill(strict=True)
-        return self._brill.tag(sentence)
+        return self._brill.tag([m.group() for m in tokenize(sentence)])
 
     def tag_spacy(self, sentence: str) -> List[Tuple[str, str]]:
         """Tag a sentence with the spaCy model, loading it on first use."""

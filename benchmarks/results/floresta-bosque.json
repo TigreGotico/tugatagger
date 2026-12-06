@@ -11,7 +11,7 @@
   "tugatagger": "1.0.0a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
-  "brill-postagger": "0.1.4a1"
+  "brill-postagger": "0.2.1a1"
  },
  "sentences": 9367,
  "tokens": 206508,
@@ -50,8 +50,8 @@
    "feats": null
   },
   "brill": {
-   "accuracy": 92.83,
-   "unaligned_tokens": 2553,
+   "accuracy": 93.18,
+   "unaligned_tokens": 2660,
    "feats": null
   },
   "rules": {
@@ -289,7 +289,7 @@
     "dummy": 77.61,
     "dummy+tugamorph": 78.27,
     "lexicon": 76.88,
-    "brill": 94.1,
+    "brill": 94.01,
     "rules": 81.9,
     "rules+tugamorph+lexicon": 85.68,
     "onnx:logreg": 95.88,
@@ -304,7 +304,7 @@
     "dummy": 76.11,
     "dummy+tugamorph": 77.07,
     "lexicon": 75.64,
-    "brill": 92.07,
+    "brill": 92.68,
     "rules": 80.83,
     "rules+tugamorph+lexicon": 84.91,
     "onnx:logreg": 94.79,
