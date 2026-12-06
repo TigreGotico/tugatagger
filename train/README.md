@@ -103,6 +103,26 @@ The weight table of `model.onnx` has one row per hash bucket, so its size is pro
 
 `--quantize int16` is for the two linear models. It stores the weight table as int16 with one float32 scale, `max|W| / 32767`, which cuts the table to half its float32 size. The graph gathers int16 rows, casts them to float32, sums them, multiplies the sum by the scale and adds the bias. Each logit differs from the float32 logit by at most `scale / 2` for each id of the token. `tagger.json` records `quantize` (`none` or `int16`) and `scale` (null when `quantize` is `none`). The engine loads both forms with no change: the input is int64 `features` and the output is float32 `logits`.
 
+## Train a recurrent model
+
+`bilstm_chars.py` trains a neural tagger with torch. It reads the same pooled data, variants and balance weights as the sklearn scripts. Each word goes through a char embedding and a char encoder (`--char-encoder rnn` is a BiLSTM or BiGRU, `cnn` is a width-3 convolution), each with a masked max pool. The word vector joins a hashed lower-case word embedding (2^17 buckets) and, with `--morph` (the default), the mean of the embeddings of the 30 `morph-v1` ids of the word. A 2-layer sentence encoder with 256 units gives the UPOS logits. `--cell lstm|gru` sets the recurrent cell of both encoders, and `--unidirectional` makes them forward-only.
+
+Install torch for training only. The package never imports it:
+
+```bash
+uv pip install --prerelease=allow -e ".[onnx,test,train,tugamorph,train-bilstm]"
+```
+
+For a CUDA build, add `--index-strategy unsafe-best-match --extra-index-url https://download.pytorch.org/whl/cu124`.
+
+Full training on the GPU, clean variant, with morph features:
+
+```bash
+python -m train.bilstm_chars --out out/bilstm-chars-morph --device cuda --epochs 30 --patience 3 --time-budget 14400
+```
+
+Options: `--device cuda|cpu`, `--epochs`, `--patience`, `--batch` (sentences, default 32), `--lr`, `--max-sentences`, `--time-budget` (seconds), `--no-morph`, plus the data options of the other scripts. Training stops after `--patience` epochs with no gain in macro dev UPOS or at the time budget, and keeps the best epoch. The script exports `model.onnx` (opset 17, dynamic batch and token axes) and `tagger.json`, and stops when the ONNX labels differ from the torch labels on a test sentence. The spec is `chars-morph-v1`, or `chars-v1` with `--no-morph`. `chars-morph-v1` needs `tugamorph`, as `morph-v1` does. `tagger.json` records the architecture in `trained_on.architecture`. The sklearn scripts do not offer the `chars` specs.
+
 ## Benchmark a model
 
 ```bash
