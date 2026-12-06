@@ -42,7 +42,29 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 3. The Brill tagger, when no model loads and the `brill` extra is installed.
 4. The `rules` engine, when nothing above loads.
 
-`auto` uses the first model that loads. `DEFAULT_MODELS` is empty, so `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning in either install.
+`auto` uses the first model that loads. `DEFAULT_MODELS` holds one model, a `morph-v1` model, so `auto` uses it when `onnxruntime`, `huggingface_hub` and `tugamorph` are installed. Without them, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning. A `window-v1` model for installs without `tugamorph` is not yet in the list.
+
+### The published models
+
+The repo is `TigreGotico/tugatagger-models`. Each model is a branch, and `DEFAULT_MODELS` pins the commit, not the branch:
+
+| Branch | Commit | Size | Features |
+| :--- | :--- | :--- | :--- |
+| `linearsvc-morph-v1-clean` | `031fc40fca9ec54e4e24391e0ec03345f62253a7` | 18 MB | `morph-v1`, needs `tugamorph` |
+| `linearsvc-morph-v1-clean-2e16-int16` | `6fa2ad602467b3e9817757f8bc3e2ba2494391e1` | 2.2 MB | `morph-v1`, int16 weights, needs `tugamorph` |
+
+`auto` loads the first one. To load the small one, give `model` and `revision`:
+
+```python no-run
+from tugatagger import TugaTagger
+
+tagger = TugaTagger("auto", model="TigreGotico/tugatagger-models",
+                    revision="6fa2ad602467b3e9817757f8bc3e2ba2494391e1")
+```
+
+The first load downloads the model to the Hugging Face cache. When the download fails, for example offline, `auto` logs one warning and falls back to Brill or `rules`.
+
+Data terms: the training data includes Mac-Morpho and Tycho Brahe. Mac-Morpho has non-commercial terms and the commercial terms of Tycho Brahe are not verified, so check them before a commercial use. The `data_terms` key of each `tagger.json` lists the terms.
 
 A missing optional package is not an error for a default model. When `onnxruntime` or `tugamorph` is not installed, `auto` logs a debug message and tries the next item. Any other failure logs one warning for that model, and `auto` tries the next item. These causes give a warning:
 

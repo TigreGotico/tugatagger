@@ -15,7 +15,7 @@ All backends return the same `(token, tag)` pairs. The choice depends on accurac
 
 | Engine | Dependency | Reads context | Notes |
 | :--- | :--- | :--- | :--- |
-| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else Brill when the `brill` extra is installed, else the rules engine. `DEFAULT_MODELS` is empty, so `auto` uses Brill with the extra and the rules engine without it. |
+| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else Brill when the `brill` extra is installed, else the rules engine. `DEFAULT_MODELS` holds the published `morph-v1` model of `TigreGotico/tugatagger-models`, which `auto` loads when tugamorph and the `onnx` extra are installed. Without them, `auto` uses Brill with the extra and the rules engine without it. See [ONNX models](onnx.md#the-published-models). |
 | `onnx` | `onnxruntime`, `numpy`, `huggingface_hub` | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `rules` | none | yes | Rule engine that returns spans. Always available. |
 | `spacy` | `spacy` and a model | yes | Statistical model. The heaviest install. |
@@ -55,7 +55,7 @@ print(tagger.tag("Ela correu rapidamente."))
 [('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
 ```
 
-`DEFAULT_MODELS` is empty, so the output above is from Brill when the `brill` extra is installed and from the rules engine otherwise. With the rules engine and no tugamorph, `correu` is `NOUN`. `auto` does not use `spacy`. [ONNX models](onnx.md) lists each cause of the fallback.
+The output above is from the published `morph-v1` model when tugamorph and the `onnx` extra are installed (the first call downloads it), from Brill when only the `brill` extra is installed, and from the rules engine otherwise. With the rules engine and no tugamorph, `correu` is `NOUN`. `auto` does not use `spacy`. [ONNX models](onnx.md) lists each cause of the fallback.
 
 ## The heuristic tagger
 

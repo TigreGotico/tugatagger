@@ -19,9 +19,11 @@ __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
 LOG = logging.getLogger("tugatagger")
 
-# The models that `auto` tries in order, as (Hugging Face repo id, pinned revision): a morph-v1 model,
-# then a window-v1 model. Empty until a model is published.
-DEFAULT_MODELS: List[Tuple[str, str]] = []
+# The models that `auto` tries in order, as (Hugging Face repo id, pinned commit): a morph-v1 model (needs
+# tugamorph). A window-v1 model for installs without tugamorph follows.
+DEFAULT_MODELS: List[Tuple[str, str]] = [
+    ("TigreGotico/tugatagger-models", "031fc40fca9ec54e4e24391e0ec03345f62253a7"),
+]
 
 
 class TugaTagger:

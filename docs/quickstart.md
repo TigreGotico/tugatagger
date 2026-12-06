@@ -52,7 +52,7 @@ The `engine` argument takes one of eight values:
 
 | Engine | Needs | Reads context | What it does |
 | :--- | :--- | :--- | :--- |
-| `auto` | nothing extra | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else `brill` when the `brill` extra is installed, else `rules`. `DEFAULT_MODELS` is empty, so `auto` uses `brill` with the extra and `rules` without it. |
+| `auto` | nothing extra | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else `brill` when the `brill` extra is installed, else `rules`. `DEFAULT_MODELS` holds the published `morph-v1` model of `TigreGotico/tugatagger-models`, which `auto` loads when tugamorph and the `onnx` extra are installed. Without them, `auto` uses `brill` with the extra and `rules` without it. See [ONNX models](onnx.md#the-published-models). |
 | `onnx` | `tugatagger[onnx]` and a model | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
 | `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |
@@ -75,7 +75,7 @@ print(TugaTagger(engine="rules").tag("Vou ao mercado comprar pão."))
 
 The output has tugamorph installed. Without it, `rules` tags `Vou` as `NOUN` and `mercado` as `NOUN`. The `rules` engine tags `ao` correctly as `ADP`, but it tags `mercado` as `ADJ`, which is wrong. Issue #83 tracks it.
 
-`auto` is the default. The same code runs with or without the `onnx` extra. Without a model, `auto` gives the tags of the `brill` engine when the `brill` extra is installed, else the tags of the `rules` engine. With `brill`, `auto` returns UPOS tags only: `analyze()`, lemmas and features always come from `rules`.
+`auto` is the default. The same code runs with or without the `onnx` extra. Without a loadable model, `auto` gives the tags of the `brill` engine when the `brill` extra is installed, else the tags of the `rules` engine. With `brill`, `auto` returns UPOS tags only: `analyze()`, lemmas and features always come from `rules`.
 
 ## Next steps
 
