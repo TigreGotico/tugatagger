@@ -7,7 +7,7 @@ verify: .venv/bin/python -m pytest -q tests/test_docs.py -k index
 see: ../README.md
 -->
 
-TugaTagger gives one interface, `TugaTagger.tag()`, over several Portuguese part-of-speech taggers. On the Bosque treebank, the `brill` engine reaches 91.15% UPOS accuracy.
+TugaTagger gives one interface, `TugaTagger.tag()`, over several Portuguese part-of-speech taggers. The default engine, `auto`, uses a trained ONNX model and falls back to a rule engine. The `onnx:linearsvc` model reaches 90.72% UPOS accuracy on UD Portuguese PUD, a test set that is not in its training data.
 
 ![UPOS accuracy of the best engine per dataset, from 66.0% on dantestocks to 94.1% on floresta-bosque pt-BR](img/benchmarks.png)
 
@@ -16,7 +16,7 @@ TugaTagger gives one interface, `TugaTagger.tag()`, over several Portuguese part
 ```python
 from tugatagger import TugaTagger
 
-print(TugaTagger(engine="dummy").tag("Ela correu rapidamente."))
+print(TugaTagger().tag("Ela correu rapidamente."))
 ```
 
 ```text

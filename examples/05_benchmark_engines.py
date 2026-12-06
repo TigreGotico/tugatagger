@@ -15,7 +15,7 @@ SENTENCE = "O gato preto pulou o muro."
 
 def main() -> None:
     results = {}
-    for engine in ("dummy", "lexicon", "brill", "spacy"):
+    for engine in ("dummy", "lexicon", "rules", "brill", "spacy"):
         try:
             results[engine] = TugaTagger(engine=engine).tag(SENTENCE)
         except Exception:

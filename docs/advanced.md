@@ -15,26 +15,27 @@ All backends return the same `(token, tag)` pairs. The choice depends on accurac
 
 | Engine | Dependency | Reads context | Notes |
 | :--- | :--- | :--- | :--- |
+| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else the rules engine. |
+| `onnx` | `onnxruntime`, `numpy`, `huggingface_hub` | yes | A trained ONNX model. See [ONNX models](onnx.md). |
+| `rules` | none | yes | Rule engine that returns spans. Always available. |
 | `spacy` | `spacy` and a model | yes | Statistical model. The heaviest install. |
-| `brill` | `brill-postagger` | yes | Fast, with good accuracy and a small footprint. |
 | `lexicon` | `tugalex` | no | Lookup in the ambiguous-word table, then the heuristic. |
 | `dummy` | none | no | Heuristic rules. Always available. |
-| `onnx` | `onnxruntime`, `numpy`, `huggingface_hub` | yes | A trained ONNX model. See [ONNX models](onnx.md). |
-| `auto` | none | yes | The default ONNX model, else the rules engine. |
+| `brill` | `brill-postagger` | yes | Legacy baseline for benchmarks. |
 
-The same sentence shows the difference. The `dummy` engine tags `preto` as a noun, which is wrong. The `brill` engine reads the context and tags it as an adjective:
+A short sentence shows the difference. The `dummy` engine tags the preposition `ao` as a noun, which is wrong. The `rules` engine tags it as `ADP`. Both engines tag `mercado` as an adjective, which is wrong, because neither reads the full context. The ONNX models are the context-aware engines:
 
 ```python
 from tugatagger import TugaTagger
 
-sentence = "O gato preto pulou o muro."
+sentence = "Vou ao mercado comprar pão."
 print(TugaTagger(engine="dummy").tag(sentence))
-print(TugaTagger(engine="brill").tag(sentence))
+print(TugaTagger(engine="rules").tag(sentence))
 ```
 
 ```text
-[('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
-[('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+[('Vou', 'VERB'), ('ao', 'NOUN'), ('mercado', 'ADJ'), ('comprar', 'VERB'), ('pão', 'NOUN'), ('.', 'PUNCT')]
+[('Vou', 'VERB'), ('ao', 'ADP'), ('mercado', 'ADJ'), ('comprar', 'VERB'), ('pão', 'NOUN'), ('.', 'PUNCT')]
 ```
 
 ## How `auto` falls back
@@ -52,7 +53,7 @@ print(tagger.tag("Ela correu rapidamente."))
 [('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
 ```
 
-No default model is published, so the output above is from the rules engine. `auto` does not use Brill or spaCy. [ONNX models](onnx.md) lists each cause of the fallback.
+No default model is published, so the output above is from the rules engine. `auto` does not use `brill` or `spacy`. [ONNX models](onnx.md) lists each cause of the fallback.
 
 ## The heuristic tagger
 
@@ -65,7 +66,7 @@ The `dummy` engine and the unknown-word path of the lexicon engine run `_guess_p
 5. **Capitalization.** A title-case token is `PROPN`, even at the start of a sentence: `Lisboa` and `Gato` are `PROPN`.
 6. **Fallback.** Any other token is `NOUN`.
 
-When tugamorph is installed, step 4 uses its verbal and suffix analysis before the suffix table. The cascade reads one token at a time, so it cannot use the context. Use `brill` or `spacy` when the context matters.
+When tugamorph is installed, step 4 uses its verbal and suffix analysis before the suffix table. The cascade reads one token at a time, so it cannot use the context. Use `auto`, `rules` or `spacy` when the context matters.
 
 ## The lexicon engine
 
@@ -94,7 +95,7 @@ from tugatagger import TugaTagger
 
 sentence = "O gato preto pulou o muro."
 results = {}
-for engine in ("dummy", "lexicon", "brill", "spacy"):
+for engine in ("dummy", "lexicon", "rules", "spacy"):
     try:
         results[engine] = TugaTagger(engine=engine).tag(sentence)
     except Exception:
@@ -107,7 +108,7 @@ for engine, tags in results.items():
 ```text
 dummy [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
 lexicon [('o', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
-brill [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+rules [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
 ```
 
 The `lexicon` engine lowercases the sentence, so its first token is `o`. The `spacy` engine is absent from the output because spaCy is not installed in the test environment. [examples/05_benchmark_engines.py](../examples/05_benchmark_engines.py) runs the same comparison as a script.

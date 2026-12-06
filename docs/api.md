@@ -96,7 +96,7 @@ Tags with the ONNX model. It needs the `onnx` extra. See [ONNX models](onnx.md).
 
 ### `tag_brill(sentence)`
 
-Tags with the Brill transformation-based tagger. It needs the `brill` extra. The model loads on the first call when the tagger is not already loaded.
+Legacy. Tags with the Brill transformation-based tagger, kept as a benchmark baseline. It needs the `brill` extra. The model loads on the first call when the tagger is not already loaded.
 
 ### `tag_spacy(sentence)`
 
@@ -131,7 +131,7 @@ Call a loader method to load a backend after construction, for example to change
 | Method | Signature |
 | :--- | :--- |
 | `load_spacy` | `load_spacy(spacy_model="pt_core_news_lg", strict=True)` |
-| `load_brill` | `load_brill(strict=True)` |
+| `load_brill` | `load_brill(strict=True)` (legacy) |
 | `load_lexicon` | `load_lexicon(strict=True)` |
 
 ```python no-run
