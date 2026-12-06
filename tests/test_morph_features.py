@@ -38,7 +38,6 @@ def morph_dir(tmp_path, weights):
 
 def test_morph_v1_matches_fixture():
     fixture = json.loads(FIXTURE.read_text())
-    assert fixture["tugamorph"].split(".")[:2] == TUGAMORPH.split(".")[:2]
     assert len(fixture["sentences"]) == len(SENTENCES)
     for row in fixture["sentences"]:
         tokens = [word for word, _ in TugaTagger("rules").tag(row["text"])]

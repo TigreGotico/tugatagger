@@ -138,12 +138,15 @@ print(window_v1(["Lisboa", "é", "bonita", "."], dim=1000).shape)
 
 ### Speed
 
-The table gives the featurization speed on the test split of UD Portuguese-Bosque, 1,167 sentences and 27,604 tokens, on one CPU core. A cold run starts with an empty cache. `morph-v1` keeps the analysis of each word form in a cache, so a warm run analyses no word form again.
+The table gives the featurization speed on the test split of UD Portuguese-Bosque, 1,167 sentences and 27,604 tokens, on one CPU core of one laptop. The speed changes with the machine, so use the numbers to compare the specs only.
+
+- A cold run starts in a new process with an empty cache. For `morph-v1`, the cold run includes the import of `tugamorph` and the start of its analyzer, approximately 0.06 s.
+- `morph-v1` keeps the analysis of each word form in a cache. A warm run is a second pass over the same sentences, so it analyses no word form again.
 
 | Spec | Cold run, tokens/s | Warm run, tokens/s |
 | :--- | ---: | ---: |
-| `window-v1` | 135,000 | 138,000 |
-| `morph-v1` | 18,000 | 105,000 |
+| `window-v1` | 107,000–137,000 | 140,000–145,000 |
+| `morph-v1` | 15,000–16,000 | 98,000–101,000 |
 
 ---
 [← Spans](spans.md) · [Home](index.md) · [Advanced →](advanced.md)

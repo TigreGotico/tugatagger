@@ -23,7 +23,7 @@ classifiers = [
 spacy = ["spacy"]
 stanza = ["stanza"]
 lexicon = ["tugalex>=3.0.0a4"]
-tugamorph = ["tugamorph>=0.0.7a1"]
+tugamorph = ["tugamorph>=1.0.0a1"]
 brill = ["brill-postagger>=0.1.3a6"]
 onnx = ["onnxruntime", "numpy", "huggingface_hub"]
 test = ["onnx"]
