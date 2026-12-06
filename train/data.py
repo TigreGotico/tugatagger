@@ -32,7 +32,7 @@ _DEMONSTRATIVES = ("ele", "ela", "eles", "elas", "este", "esta", "estes", "estas
 CONTRACTIONS = {
     **{("de", w): "d" + w for w in _ARTICLES + _DEMONSTRATIVES + ("aqui", "ali", "aí", "onde")},
     **{("em", w): "n" + w for w in _ARTICLES + _DEMONSTRATIVES},
-    **{("por", w): "pel" + w[1:] for w in _ARTICLES},
+    **{("por", w): "pel" + w for w in _ARTICLES},
     ("a", "o"): "ao", ("a", "os"): "aos", ("a", "a"): "à", ("a", "as"): "às",
     **{("a", w): "à" + w[1:] for w in ("aquele", "aquela", "aqueles", "aquelas", "aquilo")},
 }

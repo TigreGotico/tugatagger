@@ -6,7 +6,7 @@ pytest.importorskip("sklearn")
 pytest.importorskip("onnxruntime")
 from sklearn.linear_model import SGDClassifier  # noqa: E402
 
-from train.data import in_domain, sentence_hash  # noqa: E402
+from train.data import in_domain, sentence_hash, sentence_key  # noqa: E402
 from train.sklearn_logreg import export, featurize, one_hot  # noqa: E402
 from tugatagger.onnx_engine import OnnxTagger  # noqa: E402
 
@@ -44,6 +44,11 @@ def test_sentence_hash_ignores_tokenization(train, test):
 def test_sentence_hash_joins_contractions_and_cintil_underscores():
     assert sentence_hash(["Vem", "de_", "o", "Porto"]) == sentence_hash(["vem", "do", "porto"])
     assert sentence_hash(["vou", "a", "a", "praia"]) == sentence_hash(["vou", "à", "praia"])
+
+
+def test_por_article_contracts_to_pel_plus_article():
+    assert sentence_key(["por", "o", "rio"]) == sentence_key(["pelo", "rio"])
+    assert sentence_key(["por", "as", "ruas"]) == sentence_key(["pelas", "ruas"])
 
 
 def test_sentence_hash_ignores_case():
