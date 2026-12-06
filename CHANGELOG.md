@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.0a1](https://github.com/TigreGotico/tugatagger/tree/3.2.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.3a2...3.2.0a1)
+
+**Merged pull requests:**
+
+- feat\(features\): lex-v1 spec with tugalex ambiguity classes [\#103](https://github.com/TigreGotico/tugatagger/pull/103) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.1.3a2](https://github.com/TigreGotico/tugatagger/tree/3.1.3a2) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.3a1...3.1.3a2)
