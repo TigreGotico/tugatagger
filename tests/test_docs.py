@@ -28,7 +28,7 @@ def examples():
 
 @pytest.mark.parametrize("page, code, output", list(examples()))
 def test_example_prints_its_output(page, code, output):
-    env = dict(os.environ, PYTHONPATH=str(ROOT), HF_HUB_OFFLINE="1")
+    env = dict(os.environ, PYTHONPATH=str(ROOT))
     result = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True,
                             timeout=300, env=env)
     assert result.returncode == 0, result.stderr
