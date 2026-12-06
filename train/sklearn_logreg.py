@@ -1,6 +1,7 @@
 """Train a logistic-regression UPOS tagger on window-v1 features and export it to ONNX.
 
     python -m train.sklearn_logreg --out out/logreg [--treebank bosque gsd ...] [--dim 262144]
+        [--grid] [--max-sentences N] [--repeat]
 
 The model is linear in a one-hot of the hashed ids, so the ONNX graph gathers one weight
 row per id, sums the rows of each token and adds the bias. The output directory follows
@@ -16,13 +17,23 @@ import onnx
 import onnxruntime as ort
 from onnx import TensorProto, helper, numpy_helper
 from scipy import sparse
-from sklearn.linear_model import LogisticRegression
+from sklearn.base import clone
+from sklearn.linear_model import LogisticRegression, SGDClassifier
 
 from benchmarks.datasets import DATASETS
 from train.data import SEED, build, split
 from tugatagger.features import WINDOW_V1_SLOTS, window_v1
 
+ALPHA = 1e-6
+SGD_EPOCHS = 15
 C_GRID = (0.5, 2.0, 8.0)
+
+
+def candidates(grid, seed):
+    """The default is one SGD model; `--grid` searches C of a full logistic regression."""
+    if grid:
+        return [LogisticRegression(C=c, max_iter=300, random_state=seed) for c in C_GRID]
+    return [SGDClassifier(loss="log_loss", alpha=ALPHA, max_iter=SGD_EPOCHS, tol=None, random_state=seed)]
 
 
 def featurize(examples, dim):
@@ -68,30 +79,40 @@ def main():
     parser.add_argument("--treebank", nargs="+", default=["bosque"])
     parser.add_argument("--dim", type=int, default=2 ** 18)
     parser.add_argument("--seed", type=int, default=SEED)
+    parser.add_argument("--grid", action="store_true", help="search C of LogisticRegression on dev")
+    parser.add_argument("--max-sentences", type=int, help="cut each split to N sentences, for a smoke test")
+    parser.add_argument("--repeat", action="store_true", help="fit twice and assert the same dev score")
     args = parser.parse_args()
     start = time.time()
 
     train, dev, report = build(tuple(args.treebank), args.seed)
     print(f"train sentences in {report['train_in']}, out {report['train_out']}; dropped {report['dropped_by_dataset']}")
     test = split(args.treebank[0], "test")
+    if args.max_sentences:
+        train, dev, test = (part[:args.max_sentences] for part in (train, dev, test))
     x_train, y_train = featurize(train, args.dim)
     x_dev, y_dev = featurize(dev, args.dim)
     x_test, y_test = featurize(test, args.dim)
     print(f"tokens: train {len(y_train)}, dev {len(y_dev)}, test {len(y_test)}")
 
+    x_train_1h, x_dev_1h = one_hot(x_train, args.dim), one_hot(x_dev, args.dim)
     best = None
-    for c in C_GRID:
-        model = LogisticRegression(C=c, max_iter=300, random_state=args.seed)
-        model.fit(one_hot(x_train, args.dim), y_train)
-        score = accuracy(model.predict(one_hot(x_dev, args.dim)), y_dev)
-        print(f"C={c}: dev UPOS {score}")
+    for model in candidates(args.grid, args.seed):
+        model.fit(x_train_1h, y_train)
+        score = accuracy(model.predict(x_dev_1h), y_dev)
+        print(f"{model}: dev UPOS {score}")
         if best is None or score > best[0]:
-            best = (score, c, model)
-    dev_score, c, model = best
+            best = (score, model)
+    dev_score, model = best
+    if args.repeat:
+        again = clone(model)
+        score = accuracy(again.fit(x_train_1h, y_train).predict(x_dev_1h), y_dev)
+        print(f"repeat with seed {args.seed}: dev UPOS {score}")
+        assert score == dev_score
     sk_test = model.predict(one_hot(x_test, args.dim))
     test_score = accuracy(sk_test, y_test)
     train_seconds = round(time.time() - start, 1)
-    print(f"selected C={c}: dev UPOS {dev_score}, test UPOS {test_score}, {train_seconds} s")
+    print(f"selected {model}: dev UPOS {dev_score}, test UPOS {test_score}, {train_seconds} s")
 
     args.out.mkdir(parents=True, exist_ok=True)
     export(model, args.dim, args.out)
@@ -109,7 +130,7 @@ def main():
                        "split": "train", "selection": f"dev split of {args.treebank[0]}", "seed": args.seed,
                        "sentences": report["train_out"], "tokens": len(y_train),
                        "removed_benchmark_sentences": report["dropped_by_dataset"],
-                       "model": f"sklearn LogisticRegression(C={c}, max_iter=300)", "train_seconds": train_seconds},
+                       "model": f"sklearn {model}", "train_seconds": train_seconds},
         "metrics": {"upos_dev": dev_score, f"upos_test_{args.treebank[0]}": test_score},
         "data_terms": {name: DATASETS[name].license for name in report["treebanks"]},
     }
