@@ -15,7 +15,7 @@ All backends return the same `(token, tag)` pairs. The choice depends on accurac
 
 | Engine | Dependency | Reads context | Notes |
 | :--- | :--- | :--- | :--- |
-| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else the rules engine. |
+| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else the rules engine. No model is published yet, so `auto` uses the rules engine. |
 | `onnx` | `onnxruntime`, `numpy`, `huggingface_hub` | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `rules` | none | yes | Rule engine that returns spans. Always available. |
 | `spacy` | `spacy` and a model | yes | Statistical model. The heaviest install. |
@@ -23,7 +23,7 @@ All backends return the same `(token, tag)` pairs. The choice depends on accurac
 | `dummy` | none | no | Heuristic rules. Always available. |
 | `brill` | `brill-postagger` | yes | Legacy baseline for benchmarks. |
 
-A short sentence shows the difference. The `dummy` engine tags the preposition `ao` as a noun, which is wrong. The `rules` engine tags it as `ADP`. Both engines tag `mercado` as an adjective, which is wrong, because neither reads the full context. The ONNX models are the context-aware engines:
+A short sentence shows the difference. The `dummy` engine tags the preposition `ao` as a noun, which is wrong. The `rules` engine tags it as `ADP`. Both engines tag `mercado` as an adjective, which is wrong, because the `rules` engine reads only the local context, the neighbouring words:
 
 ```python
 from tugatagger import TugaTagger
