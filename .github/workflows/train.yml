@@ -87,8 +87,8 @@ jobs:
         with:
           name: ${{ env.ARCH }}-${{ env.SEED }}${{ env.GRID && '-grid' || '' }}-${{ env.VARIANT }}-${{ env.FEATURES }}${{ env.DIM_ARG && format('-dim{0}', inputs.dim) || '' }}${{ env.QUANTIZE_ARG && '-int16' || '' }}
           path: out/${{ env.ARCH }}-${{ env.FEATURES }}
-      - name: Benchmark every engine and the model
-        run: .venv/bin/python -m benchmarks.run --model out/${{ env.ARCH }}-${{ env.FEATURES }}
+      - name: Benchmark the model
+        run: .venv/bin/python -m benchmarks.run --engine onnx --model out/${{ env.ARCH }}-${{ env.FEATURES }}
       - name: Upload the results
         if: always()
         uses: actions/upload-artifact@v4
