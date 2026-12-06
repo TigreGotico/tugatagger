@@ -13,6 +13,7 @@ TugaTagger gives you one Portuguese POS tagger interface, `TugaTagger`, over sev
 
 ```bash
 uv pip install tugatagger                       # core: the "rules" and "dummy" engines
+uv pip install "tugatagger[onnx]"               # adds the onnx engine
 uv pip install "tugatagger[brill]"              # adds the brill engine
 uv pip install "tugatagger[lexicon]"            # adds the lexicon engine (tugalex)
 uv pip install "tugatagger[tugamorph]"          # adds tugamorph verbal analysis to the rules engine
@@ -45,11 +46,12 @@ The tags follow the [Universal POS tags](https://universaldependencies.org/u/pos
 
 ## Choose an engine
 
-The `engine` argument takes one of seven values:
+The `engine` argument takes one of eight values:
 
 | Engine | Needs | Reads context | What it does |
 | :--- | :--- | :--- | :--- |
-| `auto` | nothing extra | when Brill or spaCy loads | Uses the first loaded trained backend, in the order Brill, spaCy. Otherwise it uses `rules`. |
+| `auto` | nothing extra | yes | Uses the default ONNX model. Otherwise it uses `rules`. |
+| `onnx` | `tugatagger[onnx]` and a model | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `brill` | `tugatagger[brill]` | yes | Transformation-based tagger. |
 | `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |
 | `stanza` | `tugatagger[stanza]` | yes | Stanza neural pipeline for Portuguese. |
@@ -69,7 +71,7 @@ print(TugaTagger(engine="brill").tag("O gato preto pulou o muro."))
 [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
 ```
 
-`auto` is the default. The same code runs with or without the heavy backends, and the tags improve when they are installed.
+`auto` is the default. The same code runs with or without the `onnx` extra. Without a model, `auto` gives the tags of the `rules` engine.
 
 ## Next steps
 

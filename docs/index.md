@@ -33,6 +33,7 @@ print(TugaTagger(engine="dummy").tag("Ela correu rapidamente."))
 | [Quickstart](quickstart.md) | Install an extra, make the first call, and pick an engine. |
 | [API reference](api.md) | The constructor, the tagging methods and the tag set. |
 | [Spans](spans.md) | `analyze()`, the fields of a `Span` and the evidence for each tag. |
+| [ONNX models](onnx.md) | The `onnx` engine, the model contract and the feature specs. |
 | [Advanced](advanced.md) | How to choose an engine, how `auto` falls back and how to add a backend. |
 | [Benchmarks](benchmarks.md) | UPOS accuracy of every engine on the open Portuguese treebanks. |
 | [Tagset converters](tagsets.md) | Conversion between eight native Portuguese tagsets and UD. |

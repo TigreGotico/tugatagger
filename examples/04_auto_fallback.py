@@ -1,7 +1,7 @@
 """Example — the 'auto' engine always returns tags, installed or not.
 
-auto tries brill -> spacy -> lexicon and falls back to the heuristic dummy
-tagger if none load, so the same code runs in every environment.
+auto uses the default ONNX model and falls back to the rules engine when the
+model does not load, so the same code runs in every environment.
 
 Run::
 

@@ -13,20 +13,22 @@ Everything is in one class, `TugaTagger`, which you import from the package root
 from tugatagger import TugaTagger
 ```
 
-## `TugaTagger(engine="auto", spacy_model="pt_core_news_lg", stanza_lang="pt")`
+## `TugaTagger(engine="auto", spacy_model="pt_core_news_lg", stanza_lang="pt", model=None, revision=None)`
 
-Create a tagger that uses one backend. `engine` takes one of `"auto"`, `"brill"`, `"spacy"`, `"stanza"`, `"lexicon"`, `"rules"` or `"dummy"`.
+Create a tagger that uses one backend. `engine` takes one of `"auto"`, `"onnx"`, `"brill"`, `"spacy"`, `"stanza"`, `"lexicon"`, `"rules"` or `"dummy"`.
 
 | Parameter | Type | Default | Meaning |
 | :--- | :--- | :--- | :--- |
 | `engine` | `str` | `"auto"` | The backend. See the list above. |
-| `spacy_model` | `str` | `"pt_core_news_lg"` | The spaCy model. It loads only for the `spacy` engine or for `auto`. |
+| `spacy_model` | `str` | `"pt_core_news_lg"` | The spaCy model. It loads only for the `spacy` engine. |
 | `stanza_lang` | `str` | `"pt"` | The language code of the Stanza pipeline. |
+| `model` | `str` | `None` | An ONNX model directory or Hugging Face repo id, for `onnx` and `auto`. |
+| `revision` | `str` | `None` | The Hugging Face revision of `model`. |
 
 The constructor loads the backend that `engine` names:
 
-- `"spacy"` and `"brill"` and `"stanza"` and `"lexicon"` load in strict mode. A load failure raises an error.
-- `"auto"` loads spaCy and Brill in non-strict mode. A backend that fails to load is skipped.
+- `"onnx"`, `"spacy"`, `"brill"`, `"stanza"` and `"lexicon"` load in strict mode. A load failure raises an error.
+- `"auto"` loads `model`, else `DEFAULT_MODEL`, as ONNX. With no model set, it uses the rules engine. When a set model does not load, it logs one warning and uses the rules engine. See [ONNX models](onnx.md).
 - `"rules"` loads tugalex in non-strict mode, when it is installed.
 - `"dummy"` loads nothing.
 
@@ -50,7 +52,7 @@ TugaTagger(engine="spacy", spacy_model="pt_core_news_sm")
 
 ## `tag(sentence: str) -> List[Tuple[str, str]]`
 
-Tag a sentence with the configured engine. The result is a list of `(token, UPOS)` tuples. The method raises `ValueError` when `engine` is not one of the seven names.
+Tag a sentence with the configured engine. The result is a list of `(token, UPOS)` tuples. The method raises `ValueError` when `engine` is not one of the eight names.
 
 ```python
 from tugatagger import TugaTagger
@@ -86,7 +88,11 @@ Each method returns the same `List[Tuple[str, str]]` shape as `tag()`.
 
 ### `tag_auto(sentence)`
 
-Uses the first loaded trained backend, in the order Brill, spaCy. When neither loaded, it returns `tag_rules(sentence)`, so the method runs without the optional packages.
+Tags with the ONNX model when it loaded. Otherwise it returns `tag_rules(sentence)`, so the method runs without the optional packages.
+
+### `tag_onnx(sentence)`
+
+Tags with the ONNX model. It needs the `onnx` extra. See [ONNX models](onnx.md).
 
 ### `tag_brill(sentence)`
 

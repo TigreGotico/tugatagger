@@ -1,3 +1,4 @@
+import logging
 import re
 from typing import List, Optional, Tuple
 
@@ -15,31 +16,41 @@ _MESOCLITIC_ENDINGS = frozenset({"á", "ás", "ão", "ei", "ia", "ias"})
 
 __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
+LOG = logging.getLogger("tugatagger")
+
+# The model that `auto` loads: a Hugging Face repo id at a pinned revision. None until a model is published.
+DEFAULT_MODEL: Optional[str] = None
+DEFAULT_REVISION: Optional[str] = None
+
 
 class TugaTagger:
     """
     A unified interface for Portuguese Part-of-Speech (POS) tagging.
 
     Supports multiple backends: spaCy, Stanza, Brill-style, and lexicon taggers.
-    The 'auto' mode provides a fallback mechanism to ensure tagging works
-    even if specific dependencies are missing.
+    The 'auto' mode uses the default ONNX model and falls back to the rules engine
+    when that model cannot load.
     """
 
     def __init__(self, engine: str = "auto", spacy_model: str = "pt_core_news_lg",
-                 stanza_lang: str = "pt"):
+                 stanza_lang: str = "pt", model: Optional[str] = None,
+                 revision: Optional[str] = None):
         """
         Create a TugaTagger configured for the chosen tagging engine and optionally preload backend models.
 
         Parameters:
-            engine (str): Tagging engine to use: "spacy", "stanza", "brill", "lexicon", "rules", "dummy", or "auto".
+            engine (str): Tagging engine to use: "onnx", "spacy", "stanza", "brill", "lexicon", "rules", "dummy", or "auto".
+                - "onnx": load the ONNX model `model` (a directory or a Hugging Face repo id) in strict mode.
                 - "spacy": preload the spaCy model in strict mode.
                 - "stanza": preload the Stanza neural pipeline in strict mode.
                 - "brill": preload the Brill tagger in strict mode.
                 - "lexicon": preload the tugalex lexicon in strict mode.
                 - "rules": load tugalex when installed (not strict); tugamorph is used when installed.
-                - "auto": attempt to preload spaCy and Brill (not strict).
+                - "auto": load `model`, else DEFAULT_MODEL, as ONNX; with no model use "rules", and when the model fails to load log one warning and use "rules".
             spacy_model (str): Name of the spaCy Portuguese model to load when using spaCy (default "pt_core_news_lg").
             stanza_lang (str): Language code for the Stanza pipeline (default "pt").
+            model (str): ONNX model directory or Hugging Face repo id.
+            revision (str): Hugging Face revision of `model`.
 
         Notes:
             Load failures for a backend will be propagated when that backend is loaded in strict mode.
@@ -47,17 +58,43 @@ class TugaTagger:
             (not in "auto") to avoid an unexpected model download.
         """
         self.engine = engine
-        self._spacy = self._brill = self._lexicon = self._stanza = None
+        self._spacy = self._brill = self._lexicon = self._stanza = self._onnx = None
         self._stanza_lang = stanza_lang
 
-        if engine in ["spacy", "auto"]:
-            self.load_spacy(spacy_model, strict=(engine == "spacy"))
-        if engine in ["brill", "auto"]:
-            self.load_brill(strict=(engine == "brill"))
+        if engine == "onnx":
+            self.load_onnx(model, revision)
+        if engine == "auto":
+            self.load_onnx_or_rules(model or DEFAULT_MODEL, revision or DEFAULT_REVISION)
+        if engine == "spacy":
+            self.load_spacy(spacy_model)
+        if engine == "brill":
+            self.load_brill()
         if engine in ["lexicon", "rules"]:
             self.load_lexicon(strict=(engine == "lexicon"))
         if engine == "stanza":
             self.load_stanza(stanza_lang, strict=True)
+
+    def load_onnx(self, model: str, revision: Optional[str] = None):
+        """Load an ONNX model into `self._onnx`; needs the `onnx` extra."""
+        from tugatagger.onnx_engine import OnnxTagger
+        self._onnx = OnnxTagger.load(model, revision)
+
+    def load_onnx_or_rules(self, model: Optional[str], revision: Optional[str]):
+        """Load the ONNX model; when it fails, log one warning and leave `auto` on the rules engine."""
+        if model is None:
+            LOG.debug("No default ONNX model is set; the 'auto' engine uses the 'rules' engine.")
+            return
+        try:
+            from tugatagger.onnx_engine import LOAD_ERRORS, OnnxTagger
+        except ImportError as e:
+            LOG.warning("The 'onnx' extra is not installed (%s); the 'auto' engine uses the 'rules' engine.", e)
+            return
+        try:
+            self._onnx = OnnxTagger.load(model, revision)
+        # OSError covers missing files and the Hugging Face network and offline errors.
+        except (OSError, ValueError, KeyError, *LOAD_ERRORS) as e:
+            LOG.warning("ONNX model %s did not load (%s: %s); the 'auto' engine uses the 'rules' engine.",
+                        model, type(e).__name__, e)
 
     def load_lexicon(self, strict: bool = True):
         try:
@@ -110,6 +147,7 @@ class TugaTagger:
         """Tag a sentence with the configured engine; returns (token, tag) pairs."""
         engines = {
             "auto": self.tag_auto,
+            "onnx": self.tag_onnx,
             "dummy": self.tag_dummy,
             "brill": self.tag_brill,
             "spacy": self.tag_spacy,
@@ -137,12 +175,14 @@ class TugaTagger:
         return [(span.text, span.upos) for span in self.analyze(sentence)]
 
     def tag_auto(self, sentence: str) -> List[Tuple[str, str]]:
-        """Tag with the first loaded trained backend (Brill, then spaCy), else the rules engine."""
-        if self._brill is not None:
-            return self.tag_brill(sentence)
-        if self._spacy is not None:
-            return self.tag_spacy(sentence)
+        """Tag with the ONNX model when it loaded, else with the rules engine."""
+        if self._onnx is not None:
+            return self._onnx.tag(sentence)
         return self.tag_rules(sentence)
+
+    def tag_onnx(self, sentence: str) -> List[Tuple[str, str]]:
+        """Tag a sentence with the ONNX model."""
+        return self._onnx.tag(sentence)
 
     def tag_brill(self, sentence: str) -> List[Tuple[str, str]]:
         """Tag a sentence with the Brill tagger, loading it on first use."""

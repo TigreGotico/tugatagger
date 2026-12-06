@@ -1,6 +1,4 @@
 """The `auto` fallback to the rules engine and the dummy tokenizer (issues #52 and #53)."""
-import importlib.util
-
 import pytest
 
 from tugatagger import TugaTagger
@@ -13,15 +11,9 @@ SENTENCES = [
     "Eu falo muito e ele dá-lo.",
 ]
 
-needs_no_trained_backend = pytest.mark.skipif(
-    any(importlib.util.find_spec(m) for m in ("spacy", "brill_postaggers")),
-    reason="a trained backend is importable, so auto does not fall back",
-)
 
-
-@needs_no_trained_backend
 @pytest.mark.parametrize("sentence", SENTENCES)
-def test_auto_without_trained_backend_tags_like_rules(sentence):
+def test_auto_without_onnx_model_tags_like_rules(sentence):
     assert TugaTagger("auto").tag(sentence) == TugaTagger("rules").tag(sentence)
 
 
