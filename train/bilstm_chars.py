@@ -153,6 +153,7 @@ def main():
     parser.add_argument("--morph", action=argparse.BooleanOptionalAction, default=True,
                         help="add the morph-v1 ids as a bag of embeddings (default; needs tugamorph)")
     parser.add_argument("--patience", type=int, default=3)
+    parser.add_argument("--gpu-memory-gb", type=float, help="hard cap on the GPU memory of this process, for a shared GPU")
     parser.add_argument("--max-len", type=int, default=128, help="cut longer training sentences into pieces of this many tokens")
     parser.add_argument("--batch", type=int, default=32, help="sentences per batch")
     parser.add_argument("--lr", type=float, default=0.002)
@@ -163,6 +164,9 @@ def main():
     random.seed(args.seed), np.random.seed(args.seed), torch.manual_seed(args.seed)
     rng = random.Random(args.seed)
     device = torch.device(args.device)
+    if args.gpu_memory_gb and device.type == "cuda":
+        total = torch.cuda.get_device_properties(device).total_memory
+        torch.cuda.set_per_process_memory_fraction(min(1.0, args.gpu_memory_gb * 2**30 / total), device)
 
     data = build(chosen(args), args.seed, args.max_sentences)
     for name, why in data.skipped.items():
