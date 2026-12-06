@@ -88,6 +88,12 @@ def encode(examples, labels, spec, params, weight=1.0):
             for words, tags in examples]
 
 
+def split_long(items, size):
+    """Training sentences cut into pieces of at most `size` tokens, so one long sentence cannot fill the GPU."""
+    return [({n: a[i:i + size] for n, a in f.items()}, y[i:i + size], w)
+            for f, y, w in items for i in range(0, len(y), size)]
+
+
 def batches(items, size, shuffle, rng):
     """Batches of sentences of similar length: (feature tensors, lengths, gold ids, token weights)."""
     order = sorted(range(len(items)), key=lambda i: len(items[i][1]))
@@ -109,7 +115,7 @@ def batches(items, size, shuffle, rng):
 
 
 @torch.no_grad()
-def predict(model, items, device, size=128):
+def predict(model, items, device, size=16):
     """(predicted ids, gold ids) over the tagged tokens of `items`."""
     model.eval()
     pred, gold = [], []
@@ -147,6 +153,8 @@ def main():
     parser.add_argument("--morph", action=argparse.BooleanOptionalAction, default=True,
                         help="add the morph-v1 ids as a bag of embeddings (default; needs tugamorph)")
     parser.add_argument("--patience", type=int, default=3)
+    parser.add_argument("--gpu-memory-gb", type=float, help="hard cap on the GPU memory of this process, for a shared GPU")
+    parser.add_argument("--max-len", type=int, default=128, help="cut longer training sentences into pieces of this many tokens")
     parser.add_argument("--batch", type=int, default=32, help="sentences per batch")
     parser.add_argument("--lr", type=float, default=0.002)
     parser.add_argument("--time-budget", type=float, help="stop after this many seconds of training")
@@ -156,6 +164,9 @@ def main():
     random.seed(args.seed), np.random.seed(args.seed), torch.manual_seed(args.seed)
     rng = random.Random(args.seed)
     device = torch.device(args.device)
+    if args.gpu_memory_gb and device.type == "cuda":
+        total = torch.cuda.get_device_properties(device).total_memory
+        torch.cuda.set_per_process_memory_fraction(min(1.0, args.gpu_memory_gb * 2**30 / total), device)
 
     data = build(chosen(args), args.seed, args.max_sentences)
     for name, why in data.skipped.items():
@@ -168,7 +179,7 @@ def main():
     chars = char_vocab({name: data.train[name] for name in sources})
     spec = "chars-morph-v1" if args.morph else "chars-v1"
     params = {"dim": DIM, "chars": chars}
-    train = [s for name in sources for s in encode(data.train[name], labels, spec, params, wmap[name])]
+    train = split_long([s for name in sources for s in encode(data.train[name], labels, spec, params, wmap[name])], args.max_len)
     dev = {name: encode(exs, labels, spec, params) for name, exs in data.dev.items() if exs}
     test = {name: encode(exs, labels, spec, params) for name, exs in data.test.items() if exs}
     print(f"{len(train)} train sentences, {len(labels)} labels, {len(chars)} chars")
