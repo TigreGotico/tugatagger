@@ -64,5 +64,4 @@ def export(model, dim, path):
 
 
 if __name__ == "__main__":
-    run(__doc__, "out/mlp", 2 ** 16, candidates, export, fit,
-        lambda model: {"hidden": model.hidden_layer_sizes[0]}, add_args)
+    run(__doc__, "out/mlp", 2 ** 16, candidates, export, fit, add_args)

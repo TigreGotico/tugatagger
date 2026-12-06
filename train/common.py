@@ -60,11 +60,11 @@ def export_linear(model, dim, path: Path):
         weights.shape[1], path)
 
 
-def run(description, default_out, default_dim, candidates, export, fit=None, extra_params=None, add_args=None):
+def run(description, default_out, default_dim, candidates, export, fit=None, add_args=None):
     """Train, score, export and check one model.
 
     `candidates(args)` lists the estimators to try, `export(model, dim, path)` writes model.onnx,
-    `fit(model, x, y, x_dev, y_dev)` replaces `model.fit(x, y)` and `extra_params(model)` adds to the feature params and `add_args(parser)` adds options.
+    `fit(model, x, y, x_dev, y_dev)` replaces `model.fit(x, y)` and `add_args(parser)` adds options.
     """
     fit = fit or (lambda model, x, y, x_dev, y_dev: model.fit(x, y))
     parser = argparse.ArgumentParser(description=description)
@@ -121,7 +121,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, ext
 
     config = {
         "labels": labels,
-        "features": {"name": "window-v1", "params": {"dim": args.dim, **(extra_params(model) if extra_params else {})}},
+        "features": {"name": "window-v1", "params": {"dim": args.dim}},
         "trained_on": {"ud_release": report["ud_release"], "treebanks": report["treebanks"],
                        "split": "train", "selection": f"dev split of {args.treebank[0]}", "seed": args.seed,
                        "sentences": report["train_out"], "tokens": len(y_train),

@@ -262,7 +262,9 @@ def main():
         proc = subprocess.run(
             [sys.executable, "-m", "benchmarks.run", "--worker", engine, "--dataset", *available,
              *(["--model", args.model] if args.model else [])],
-            capture_output=True, text=True, check=True)
+            capture_output=True, text=True)
+        if proc.returncode:
+            sys.exit(f"worker {engine} failed with exit code {proc.returncode}:\n{proc.stderr}")
         per_engine[engine] = json.loads(proc.stdout.splitlines()[-1])
     for name in args.dataset:
         if DATASETS[name].missing():

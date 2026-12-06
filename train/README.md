@@ -39,7 +39,7 @@ python -m train.sklearn_mlp --out out/mlp --repeat
 
 All scripts use the window-v1 features. `--repeat` fits the model again with the same seed and stops when the dev score changes. `--max-sentences 300` cuts each split for a smoke test.
 
-The two linear models export one graph: gather one weight row for each id, sum the rows of the token and add the bias. For the SVM, the decision function is the logit. The MLP applies the same sum as its first layer, then adds the bias, applies ReLU and the output layer. The MLP trains one epoch at a time (at most 15, batches of 4096), stops after two epochs with no gain on dev and keeps the best epoch. `tagger.json` of the MLP names the hidden size in the feature parameters.
+The two linear models export one graph: gather one weight row for each id, sum the rows of the token and add the bias. For the SVM, the decision function is the logit. The MLP applies the same sum as its first layer, then adds the bias, applies ReLU and the output layer. The MLP trains one epoch at a time (at most 15, batches of 4096), stops after two epochs with no gain on dev and keeps the best epoch. `tagger.json` names the hidden size in the `model` text.
 
 Each script writes `model.onnx` and `tagger.json`, and stops when the ONNX labels and the scikit-learn labels differ on one token of the test split.
 

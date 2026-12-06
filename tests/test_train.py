@@ -89,3 +89,14 @@ def test_linearsvc_export_matches_sklearn(tmp_path):
 
 def test_mlp_export_matches_sklearn(tmp_path):
     round_trip(MLPClassifier(hidden_layer_sizes=(16,), max_iter=300, random_state=0), export_mlp, tmp_path)
+
+
+def test_mlp_script_writes_a_loadable_model(tmp_path, monkeypatch):
+    """The script's own tagger.json must load: the features spec takes only the params it lists."""
+    from train import common, sklearn_mlp
+    monkeypatch.setattr(common, "build", lambda treebanks, seed: (EXAMPLES, EXAMPLES, {
+        "ud_release": "test", "treebanks": ["bosque"], "train_in": 3, "train_out": 3, "dropped_by_dataset": {}}))
+    monkeypatch.setattr(common, "split", lambda name, part: EXAMPLES)
+    monkeypatch.setattr("sys.argv", ["mlp", "--out", str(tmp_path), "--dim", str(DIM), "--hidden", "8"])
+    common.run("", "unused", DIM, sklearn_mlp.candidates, sklearn_mlp.export, sklearn_mlp.fit, sklearn_mlp.add_args)
+    assert OnnxTagger.load(str(tmp_path)).tag("O gato come .")[0][0] == "O"
