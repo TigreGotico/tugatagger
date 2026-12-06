@@ -125,6 +125,8 @@ def morph_v1(tokens: List[str], dim: int) -> np.ndarray:
 WINDOW_V1_SLOTS = 20
 MORPH_V1_SLOTS = 30
 
+SPEC_SLOTS: Dict[str, int] = {"window-v1": WINDOW_V1_SLOTS, "morph-v1": MORPH_V1_SLOTS}
+
 SPECS: Dict[str, Callable[..., np.ndarray]] = {"window-v1": window_v1, "morph-v1": morph_v1}
 
 # Specs whose ids depend on an installed package: tagger.json records its version.

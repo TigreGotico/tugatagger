@@ -13,14 +13,17 @@ from sklearn.base import clone
 
 from benchmarks.datasets import DATASETS, UD_RELEASE
 from train.data import add_args as data_args, build, chosen, in_domain, restricted, table, weights
-from tugatagger.features import WINDOW_V1_SLOTS, window_v1
+from importlib.metadata import version
+
+from tugatagger.features import SPEC_PACKAGES, SPEC_SLOTS, SPECS, get_spec
 
 
-def featurize(examples, dim):
-    """(ids [n_tokens, 20], tags) for a list of (words, tags). A token with no UPOS gives no row."""
+def featurize(examples, dim, spec="window-v1"):
+    """(ids [n_tokens, slots], tags) for a list of (words, tags). A token with no UPOS gives no row."""
     if not examples:
-        return np.zeros((0, WINDOW_V1_SLOTS), np.int64), []
-    ids = np.concatenate([window_v1(words, dim) for words, _ in examples])
+        return np.zeros((0, SPEC_SLOTS[spec]), np.int64), []
+    extract = get_spec(spec)
+    ids = np.concatenate([extract(words, dim) for words, _ in examples])
     tags = [t for _, tags in examples for t in tags]
     keep = np.array([t is not None for t in tags])
     return ids[keep], [t for t in tags if t is not None]
@@ -38,10 +41,10 @@ def accuracy(pred, gold):
 
 
 def save_onnx(nodes, name, tensors, n_labels, path: Path):
-    """Write a graph from `features` [n, 20] int64 to `logits` [n, n_labels]. `tensors` are {name: array}."""
+    """Write a graph from `features` [n, slots] int64 to `logits` [n, n_labels]. `tensors` are {name: array}."""
     graph = helper.make_graph(
         nodes, name,
-        [helper.make_tensor_value_info("features", TensorProto.INT64, [None, WINDOW_V1_SLOTS])],
+        [helper.make_tensor_value_info("features", TensorProto.INT64, [None, None])],
         [helper.make_tensor_value_info("logits", TensorProto.FLOAT, [None, n_labels])],
         [numpy_helper.from_array(a, k) for k, a in tensors.items()],
     )
@@ -66,18 +69,20 @@ def export_linear(model, dim, path: Path):
 class Pool:
     """The features of one `Data` at one dim: pooled train rows with sample weights, dev and test per dataset."""
 
-    def __init__(self, data, dim, balance):
+    def __init__(self, data, dim, balance, spec="window-v1"):
         self.dim = dim
-        train = {name: featurize(exs, dim) for name, exs in data.train.items()}
+        start = time.time()
+        train = {name: featurize(exs, dim, spec) for name, exs in data.train.items()}
         self.weights = weights({name: len(y) for name, (_, y) in train.items()}, balance)
         used = [name for name in train if train[name][1]]
         self.x = one_hot(np.concatenate([train[name][0] for name in used]), dim)
         self.y = [t for name in used for t in train[name][1]]
         self.w = np.concatenate([np.full(len(train[name][1]), self.weights[name], np.float32) for name in used])
         self.dev = {name: (one_hot(ids, dim), y) for name, exs in data.dev.items()
-                    for ids, y in [featurize(exs, dim)] if y}
-        self.test = {name: featurize(exs, dim) for name, exs in data.test.items()}
+                    for ids, y in [featurize(exs, dim, spec)] if y}
+        self.test = {name: featurize(exs, dim, spec) for name, exs in data.test.items()}
         self.test = {name: v for name, v in self.test.items() if v[1]}
+        self.seconds = round(time.time() - start, 1)
 
     def dev_scores(self, model):
         return {name: accuracy(model.predict(x), y) for name, (x, y) in self.dev.items()}
@@ -101,7 +106,9 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     """
     fit = fit or (lambda model, x, y, w, dev_score: model.fit(x, y, sample_weight=w))
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("--out", type=Path, default=Path(default_out))
+    parser.add_argument("--features", choices=sorted(SPECS), default="window-v1",
+                        help="feature spec; morph-v1 needs tugamorph")
+    parser.add_argument("--out", type=Path, help=f"model directory (default {default_out}-<features>)")
     parser.add_argument("--dim", type=int, default=default_dim)
     parser.add_argument("--grid", action="store_true", help="search the grid of the script, select on macro dev UPOS")
     parser.add_argument("--repeat", action="store_true", help="fit twice and assert the same dev score")
@@ -109,6 +116,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     if add_args:
         add_args(parser)
     args = parser.parse_args()
+    args.out = args.out or Path(f"{default_out}-{args.features}")
     start = time.time()
 
     data = build(chosen(args), args.seed, args.max_sentences)
@@ -121,8 +129,8 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     for dim, model in candidates(args):
         if dim not in pools:
             pools.clear()
-            pools[dim] = Pool(data, dim, args.balance)
-            print(f"dim {dim}: {pools[dim].x.shape[0]} train rows, {pools[dim].x.data.nbytes / 2 ** 20:.0f} MiB of one-hot values")
+            pools[dim] = Pool(data, dim, args.balance, args.features)
+            print(f"dim {dim}: {pools[dim].x.shape[0]} train rows, {pools[dim].x.data.nbytes / 2 ** 20:.0f} MiB of one-hot values, featurized in {pools[dim].seconds} s")
         pool = pools[dim]
         fit(model, pool.x, pool.y, pool.w, lambda m: macro(pool.dev_scores(m)))
         scores = pool.dev_scores(model)
@@ -130,7 +138,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
         if best is None or macro(scores) > best[0]:
             best = (macro(scores), dim, model, scores)
     dev_macro, dim, model, dev_scores = best
-    pool = pools.get(dim) or Pool(data, dim, args.balance)
+    pool = pools.get(dim) or Pool(data, dim, args.balance, args.features)
     if args.repeat:
         again = clone(model)
         fit(again, pool.x, pool.y, pool.w, lambda m: macro(pool.dev_scores(m)))
@@ -156,14 +164,15 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     nc = restricted(in_domain_sources)
     config = {
         "labels": labels,
-        "features": {"name": "window-v1", "params": {"dim": dim}},
+        "features": {"name": args.features, "params": {"dim": dim},
+                     **({package: version(package)} if (package := SPEC_PACKAGES.get(args.features)) else {})},
         "trained_on": {"ud_release": UD_RELEASE, "treebanks": in_domain_sources, "seed": args.seed,
                        "split": "train part of each dataset (train/data.py)", "selection": "macro dev UPOS over the datasets",
                        "variant": args.variant, "balance": args.balance, "weights": {k: round(v, 4) for k, v in pool.weights.items()},
                        "max_sentences": args.max_sentences, "skipped": data.skipped,
                        "datasets": data.rows, "tokens": len(pool.y),
                        "grid": [f"dim {d}, {m}" for d, m in candidates(args)] if args.grid else None,
-                       "model": f"sklearn {model}", "train_seconds": train_seconds},
+                       "model": f"sklearn {model}", "train_seconds": train_seconds, "featurize_seconds": pool.seconds},
         "metrics": {"upos_dev_macro": dev_macro, "upos_dev_micro": micro(dev_scores, pool.dev),
                     "upos_dev": dev_scores,
                     "upos_test": {name: {"accuracy": score, "in_domain": in_domain(name, in_domain_sources)}
