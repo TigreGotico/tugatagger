@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.4.2a1](https://github.com/TigreGotico/tugatagger/tree/3.4.2a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.4.1a1...3.4.2a1)
+
+**Merged pull requests:**
+
+- fix: int16 export accepts a few label flips in the parity check [\#114](https://github.com/TigreGotico/tugatagger/pull/114) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.4.1a1](https://github.com/TigreGotico/tugatagger/tree/3.4.1a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.4.0a1...3.4.1a1)
