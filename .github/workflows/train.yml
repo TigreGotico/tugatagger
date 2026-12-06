@@ -32,9 +32,9 @@ on:
         type: boolean
         default: false
       features:
-        description: Feature spec; morph-v1 needs tugamorph
+        description: Feature spec; morph-v1 needs tugamorph, lex-v1 needs tugamorph and tugalex
         type: choice
-        options: [window-v1, morph-v1]
+        options: [window-v1, morph-v1, lex-v1]
         default: window-v1
       dim:
         description: Hash table size as a power of two, for example 65536 (default empty, the dim of the script or its grid)

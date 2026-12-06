@@ -284,6 +284,19 @@ def test_morph_v1_script_round_trip(tmp_path, monkeypatch):
     assert {t for _, t in tagged} <= set(config["labels"])
 
 
+def test_lex_v1_script_round_trip(tmp_path, monkeypatch):
+    pytest.importorskip("tugamorph")
+    pytest.importorskip("tugalex")
+    from importlib.metadata import version
+    run_script(tmp_path, monkeypatch, "--features", "lex-v1")
+    out = tmp_path / "out" / "mlp-lex-v1"
+    config = json.loads((out / "tagger.json").read_text())
+    assert config["features"] == {"name": "lex-v1", "params": {"dim": DIM},
+                                  "tugamorph": version("tugamorph"), "tugalex": version("tugalex")}
+    tagged = OnnxTagger.load(str(out)).tag("O gato come .")
+    assert [w for w, _ in tagged] == ["O", "gato", "come", "."]
+
+
 def test_dim_and_quantize_inputs_become_arguments():
     out = choose("dev", "logreg", "1", "false", "clean", "window-v1", "65536", "int16").stdout
     assert "DIM_ARG=--dim 65536" in out and "QUANTIZE_ARG=--quantize int16" in out

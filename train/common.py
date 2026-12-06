@@ -125,7 +125,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     fit = fit or (lambda model, x, y, w, dev_score: model.fit(x, y, sample_weight=w))
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--features", choices=sorted(SPECS), default="window-v1",
-                        help="feature spec; morph-v1 needs tugamorph")
+                        help="feature spec; morph-v1 needs tugamorph, lex-v1 needs tugamorph and tugalex")
     parser.add_argument("--out", type=Path, help=f"model directory (default {default_out}-<features>)")
     parser.add_argument("--dim", type=int, help=f"hash table size, a power of two; fixes the dim of a grid (default {default_dim})")
     parser.add_argument("--quantize", choices=("none", "int16"), default="none",
@@ -194,7 +194,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
         "quantize": args.quantize,
         "scale": scale,
         "features": {"name": args.features, "params": {"dim": dim},
-                     **({package: version(package)} if (package := SPEC_PACKAGES.get(args.features)) else {})},
+                     **{package: version(package) for package in SPEC_PACKAGES.get(args.features, ())}},
         "trained_on": {"ud_release": UD_RELEASE, "treebanks": in_domain_sources, "seed": args.seed,
                        "split": "train part of each dataset (train/data.py)", "selection": "macro dev UPOS over the datasets",
                        "variant": args.variant, "balance": args.balance, "weights": {k: round(v, 4) for k, v in pool.weights.items()},

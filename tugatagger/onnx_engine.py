@@ -32,8 +32,7 @@ class OnnxTagger:
         except TypeError as e:
             raise ValueError(f"Feature params {self.feature_params} do not fit spec "
                              f"'{config['features']['name']}': {e}") from e
-        package = SPEC_PACKAGES.get(config["features"]["name"])
-        if package:
+        for package in SPEC_PACKAGES.get(config["features"]["name"], ()):
             trained, installed = config["features"].get(package), version(package)
             if trained is None or trained.split(".")[:2] != installed.split(".")[:2]:
                 LOG.warning("Model features were made with %s %s, %s is installed; tags can differ.",

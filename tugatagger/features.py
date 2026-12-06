@@ -11,6 +11,8 @@ from typing import Callable, Dict, List, Tuple
 
 import numpy as np
 
+from tugatagger._data import AMBIGUOUS_POS
+
 _PAD_LEFT = ("<s2>", "<s1>")
 _PAD_RIGHT = ("</s1>", "</s2>")
 
@@ -96,8 +98,7 @@ def _morph(word: str) -> Tuple[str, ...]:
             verbal.tense_mood if verbal is not None else "none", str(known))
 
 
-def morph_v1(tokens: List[str], dim: int) -> np.ndarray:
-    """window-v1 plus tugamorph analyses of w-1, w0 and w+1: 30 slots. Needs tugamorph."""
+def _morph_rows(tokens: List[str]) -> List[List[str]]:
     _analyzer()  # raises ImportError when tugamorph is missing, also for an empty sentence
     lower = [t.lower() for t in tokens]
     morphs = [_morph(t) for t in tokens]
@@ -119,18 +120,70 @@ def morph_v1(tokens: List[str], dim: int) -> np.ndarray:
             f"known={known}",
             f"m0|s3={cands}|{lower[i][-3:]}",
         ])
-    return _hash_rows(rows, dim, MORPH_V1_SLOTS)
+    return rows
+
+
+def morph_v1(tokens: List[str], dim: int) -> np.ndarray:
+    """window-v1 plus tugamorph analyses of w-1, w0 and w+1: 30 slots. Needs tugamorph."""
+    return _hash_rows(_morph_rows(tokens), dim, MORPH_V1_SLOTS)
+
+
+@lru_cache(maxsize=None)
+def _lexicon():
+    from tugalex import TugaLexicon
+    return TugaLexicon()
+
+
+@lru_cache(maxsize=200_000)
+def _lex_class(low: str) -> str:
+    """The sorted UPOS set that the tugalex lexicon allows for a lower-case word, or `none`.
+
+    Only lexicon evidence counts: the readings of the ambiguous-word table, a listed noun gender or
+    given name, a toponym, a deverbal noun or its source verb, and a gentilic. No treebank tag enters.
+    """
+    lex = _lexicon()
+    tags = set(AMBIGUOUS_POS.get(low, ()))
+    if lex.listed_noun_gender(low) or lex.source_verb(low):
+        tags.add("NOUN")
+    if lex.is_toponym(low) or lex.get_given_name_gender(low):
+        tags.add("PROPN")
+    if lex.deverbal_nouns(low):
+        tags.add("VERB")
+    if lex.gentilic(low):
+        tags.update(("NOUN", "ADJ"))
+    return "|".join(sorted(tags)) or "none"
+
+
+def lex_v1(tokens: List[str], dim: int) -> np.ndarray:
+    """morph-v1 plus tugalex ambiguity classes at offsets -2..+2 and two class pairs: 37 slots.
+
+    Needs tugamorph and tugalex.
+    """
+    _lexicon()  # raises ImportError when tugalex is missing, also for an empty sentence
+    morph_rows = _morph_rows(tokens)
+    classes = [_lex_class(t.lower()) for t in tokens]
+    padded = [*_PAD_LEFT, *classes, *_PAD_RIGHT]
+    rows = []
+    for i, row in enumerate(morph_rows):
+        c2, c1, c0, n1, n2 = padded[i:i + 5]
+        rows.append([
+            *row,
+            f"lex-2={c2}", f"lex-1={c1}", f"lex0={c0}", f"lex+1={n1}", f"lex+2={n2}",
+            f"lex0,+1={c0},{n1}", f"lex-1,0={c1},{c0}",
+        ])
+    return _hash_rows(rows, dim, LEX_V1_SLOTS)
 
 
 WINDOW_V1_SLOTS = 20
 MORPH_V1_SLOTS = 30
+LEX_V1_SLOTS = 37
 
-SPEC_SLOTS: Dict[str, int] = {"window-v1": WINDOW_V1_SLOTS, "morph-v1": MORPH_V1_SLOTS}
+SPEC_SLOTS: Dict[str, int] = {"window-v1": WINDOW_V1_SLOTS, "morph-v1": MORPH_V1_SLOTS, "lex-v1": LEX_V1_SLOTS}
 
-SPECS: Dict[str, Callable[..., np.ndarray]] = {"window-v1": window_v1, "morph-v1": morph_v1}
+SPECS: Dict[str, Callable[..., np.ndarray]] = {"window-v1": window_v1, "morph-v1": morph_v1, "lex-v1": lex_v1}
 
-# Specs whose ids depend on an installed package: tagger.json records its version.
-SPEC_PACKAGES: Dict[str, str] = {"morph-v1": "tugamorph"}
+# Specs whose ids depend on installed packages: tagger.json records their versions.
+SPEC_PACKAGES: Dict[str, Tuple[str, ...]] = {"morph-v1": ("tugamorph",), "lex-v1": ("tugamorph", "tugalex")}
 
 
 def get_spec(name: str) -> Callable[..., np.ndarray]:
