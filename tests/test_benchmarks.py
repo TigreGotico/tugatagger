@@ -230,3 +230,8 @@ def test_figure_data_matches_result_files():
     expected = report.figure_data(report.read_results())
     stored = json.loads((ROOT / "docs" / "img" / "benchmarks.json").read_text(encoding="utf-8"))
     assert stored == expected
+
+
+def test_onnx_engine_column_is_named_after_the_model_directory():
+    from benchmarks.run import onnx_label
+    assert onnx_label("out/linearsvc") == "onnx:linearsvc"

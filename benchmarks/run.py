@@ -202,6 +202,11 @@ def model_info(model):
     return {"model": Path(model).name, "trained_on": config["trained_on"]["treebanks"]}
 
 
+def onnx_label(model):
+    """The engine column of an ONNX model: one column for each model directory."""
+    return f"onnx:{Path(model).name}"
+
+
 def write(name, scores, model=None):
     ds = DATASETS[name]
     result = {
@@ -223,14 +228,17 @@ def write(name, scores, model=None):
         result["excluded_tokens"] = first["all"][4]
         result["excluded_by_tag"] = dict(sorted(first["all"][5].items(), key=lambda kv: (-kv[1], kv[0])))
         result["open_class_by_tag"] = dict(sorted(first["all"][6].items(), key=lambda kv: (-kv[1], kv[0])))
-    result["engines"] = {
+    path = RESULTS / f"{name}.json"
+    previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    result["engines"] = {e: v for e, v in previous.get("engines", {}).items() if e.startswith("onnx:")}
+    result["engines"].update({
         engine: {"accuracy": round(100 * s["all"][2] / s["all"][1], 2),
                  "unaligned_tokens": s["all"][3],
                  "feats": feats_result(s["all"][7])}
-        for engine, s in scores.items()}
-    if model and "onnx" in scores:
+        for engine, s in scores.items()})
+    if model and onnx_label(model) in scores:
         info = model_info(model)
-        result["engines"]["onnx"].update(info, in_domain=in_domain(name, info["trained_on"]))
+        result["engines"][onnx_label(model)].update(info, in_domain=in_domain(name, info["trained_on"]))
     result["feats_gold"] = feats_gold(first["all"][7])
     if ds.variety_of:
         result["by_variety"] = {
@@ -238,7 +246,10 @@ def write(name, scores, model=None):
                 "engines": {engine: round(100 * s[v][2] / s[v][1], 2)
                             for engine, s in scores.items()}}
             for v in sorted(k for k in first if k != "all")}
-    path = RESULTS / f"{name}.json"
+        for v, row in result["by_variety"].items():
+            kept = {e: a for e, a in previous.get("by_variety", {}).get(v, {}).get("engines", {}).items()
+                    if e.startswith("onnx:")}
+            row["engines"] = {**kept, **row["engines"]}
     path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{name}: {result['tokens']} tokens -> {path}")
 
@@ -262,13 +273,15 @@ def main():
         proc = subprocess.run(
             [sys.executable, "-m", "benchmarks.run", "--worker", engine, "--dataset", *available,
              *(["--model", args.model] if args.model else [])],
-            capture_output=True, text=True, check=True)
-        per_engine[engine] = json.loads(proc.stdout.splitlines()[-1])
+            capture_output=True, text=True)
+        if proc.returncode:
+            sys.exit(f"worker {engine} failed with exit code {proc.returncode}:\n{proc.stderr}")
+        per_engine[onnx_label(args.model) if engine == "onnx" else engine] = json.loads(proc.stdout.splitlines()[-1])
     for name in args.dataset:
         if DATASETS[name].missing():
             write_unavailable(name)
         else:
-            write(name, {engine: per_engine[engine][name] for engine in args.engine}, args.model)
+            write(name, {engine: runs[name] for engine, runs in per_engine.items()}, args.model)
     print(f"{len(args.dataset)} datasets in, {len(available)} scored x {len(args.engine)} engines, "
           f"{len(args.dataset) - len(available)} not available")
 
