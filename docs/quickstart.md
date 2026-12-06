@@ -55,7 +55,7 @@ The `engine` argument takes one of eight values:
 | `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
 | `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |
 | `stanza` | `tugatagger[stanza]` | yes | Stanza neural pipeline for Portuguese. |
-| `brill` | `tugatagger[brill]` | yes | Baseline: a Brill tagger, between the rules engine and the trained ONNX models. |
+| `brill` | `tugatagger[brill]` | yes | Baseline: a Brill tagger. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%. |
 | `lexicon` | `tugatagger[lexicon]` | no | Lookup in the ambiguous-word table, then the heuristic. |
 | `dummy` | nothing | no | Heuristic rules from suffixes and function words. |
 

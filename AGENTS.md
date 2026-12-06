@@ -18,7 +18,7 @@ One `TugaTagger.tag()` interface over several Portuguese POS taggers. Output is 
 
 ## Engines
 
-`dummy` (heuristic, no dependency), `rules` (spans through `analyze()`), `lexicon` (tugalex), `brill` (baseline between rules and the ONNX models; brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, `onnx` (`onnx_engine.py`, features from `features.py`), and `auto`. `auto` uses the ONNX model `DEFAULT_MODELS`, else `rules`; it never uses Brill or spaCy. tugamorph, when installed, feeds the `_guess_pos` heuristic (used by `dummy` and `lexicon`) and the `rules` engine.
+`dummy` (heuristic, no dependency), `rules` (spans through `analyze()`), `lexicon` (tugalex), `brill` (baseline; on Bosque, which it trains on, it scores between rules and the ONNX models, on PUD it ties rules, see docs/benchmarks.md; brill-postagger, import name `brill_postaggers`), `spacy`, `stanza`, `onnx` (`onnx_engine.py`, features from `features.py`), and `auto`. `auto` uses the ONNX model `DEFAULT_MODELS`, else `rules`; it never uses Brill or spaCy. tugamorph, when installed, feeds the `_guess_pos` heuristic (used by `dummy` and `lexicon`) and the `rules` engine.
 
 ## Setup and test
 

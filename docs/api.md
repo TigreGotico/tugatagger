@@ -96,7 +96,7 @@ Tags with the ONNX model. It needs the `onnx` extra. See [ONNX models](onnx.md).
 
 ### `tag_brill(sentence)`
 
-Tags with the Brill transformation-based tagger, a baseline between the rules engine and the trained ONNX models. It needs the `brill` extra. The model loads on the first call when the tagger is not already loaded.
+Tags with the Brill transformation-based tagger, a baseline. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%. It needs the `brill` extra. The model loads on the first call when the tagger is not already loaded.
 
 ### `tag_spacy(sentence)`
 
