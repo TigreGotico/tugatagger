@@ -11,7 +11,7 @@
   "tugatagger": "1.0.0a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
-  "brill-postagger": "0.1.4a1"
+  "brill-postagger": "0.2.1a1"
  },
  "sentences": 5335,
  "tokens": 121657,
@@ -44,8 +44,8 @@
    "feats": null
   },
   "brill": {
-   "accuracy": 65.34,
-   "unaligned_tokens": 30442,
+   "accuracy": 84.78,
+   "unaligned_tokens": 677,
    "feats": null
   },
   "rules": {
