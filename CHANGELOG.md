@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.4.0a1](https://github.com/TigreGotico/tugatagger/tree/3.4.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.3.0a1...3.4.0a1)
+
+**Merged pull requests:**
+
+- feat: linear-chain CRF tagger with Viterbi decoding [\#111](https://github.com/TigreGotico/tugatagger/pull/111) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.3.0a1](https://github.com/TigreGotico/tugatagger/tree/3.3.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.2.1a1...3.3.0a1)
