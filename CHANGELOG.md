@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.0a2](https://github.com/TigreGotico/tugatagger/tree/3.2.0a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.2.0a1...3.2.0a2)
+
+**Merged pull requests:**
+
+- ci: the train workflow benchmarks only the trained model [\#105](https://github.com/TigreGotico/tugatagger/pull/105) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.2.0a1](https://github.com/TigreGotico/tugatagger/tree/3.2.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.3a2...3.2.0a1)
