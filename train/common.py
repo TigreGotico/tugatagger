@@ -15,7 +15,7 @@ from benchmarks.datasets import DATASETS, UD_RELEASE
 from train.data import add_args as data_args, build, chosen, in_domain, restricted, table, weights
 from importlib.metadata import version
 
-from tugatagger.features import SPEC_PACKAGES, SPEC_SLOTS, SPECS, get_spec
+from tugatagger.features import SPEC_PACKAGES, SPEC_SLOTS, get_spec
 
 
 def featurize(examples, dim, spec="window-v1"):
@@ -124,7 +124,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     """
     fit = fit or (lambda model, x, y, w, dev_score: model.fit(x, y, sample_weight=w))
     parser = argparse.ArgumentParser(description=description)
-    parser.add_argument("--features", choices=sorted(SPECS), default="window-v1",
+    parser.add_argument("--features", choices=sorted(SPEC_SLOTS), default="window-v1",
                         help="feature spec; morph-v1 needs tugamorph, lex-v1 needs tugamorph and tugalex")
     parser.add_argument("--out", type=Path, help=f"model directory (default {default_out}-<features>)")
     parser.add_argument("--dim", type=int, help=f"hash table size, a power of two; fixes the dim of a grid (default {default_dim})")

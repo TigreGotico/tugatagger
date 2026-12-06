@@ -143,6 +143,10 @@ uv pip install "tugatagger[onnx,tugamorph,lexicon]"
 
 Without one of them, a `lex-v1` model does not load. `tagger.json` holds the version of both packages, and the loader logs one warning for each package whose major or minor version differs.
 
+### `chars-v1` and `chars-morph-v1`
+
+These specs are for recurrent models. They give named arrays, not one `features` array, and the model has one input for each name. `chars` is int64 `[n_tokens, 24]`: the id of each char of the word (2 plus its index in the `chars` vocabulary of the model, 1 for an unknown char, 0 for padding), cut to 24 chars. `words` is int64 `[n_tokens]`: the CRC-32 of the lower-case word, modulo `dim`. `chars-morph-v1` adds `morph`, int64 `[n_tokens, 30]`, the ids of `morph-v1`, and needs `tugamorph` as `morph-v1` does. The params are `dim` and `chars`. The model takes a leading batch axis on each input and gives `logits` `[batch, n_tokens, n_labels]`. The engine feeds a batch of one sentence.
+
 ### Hashing
 
 Each slot is the string `<name>=<value>`. Its id is the CRC-32 of the UTF-8 bytes, modulo `dim`. CRC-32 gives the same id in every process. The Python `hash()` function does not, because Python randomises it for each process.

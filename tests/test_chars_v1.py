@@ -1,0 +1,64 @@
+"""The `chars-v1` feature spec and the engine path for sequence models."""
+import json
+import zlib
+
+import numpy as np
+import pytest
+
+pytest.importorskip("onnx")
+pytest.importorskip("onnxruntime")
+
+from tugatagger.features import CHARS_V1_WIDTH, chars_v1, get_spec  # noqa: E402
+from tugatagger.onnx_engine import OnnxTagger  # noqa: E402
+
+CHARS = "abcdeglmnoprstuv"
+DIM = 1000
+
+
+def test_chars_v1_values():
+    out = chars_v1(["O", "gato", "Árvore"], DIM, CHARS)
+    assert out["chars"].shape == (3, CHARS_V1_WIDTH) and out["chars"].dtype == np.int64
+    # "a" is index 0 of CHARS, so id 2; "O" is not in CHARS (case kept), so id 1; pad is 0
+    assert out["chars"][0].tolist() == [1] + [0] * 23
+    assert out["chars"][1].tolist() == [2 + CHARS.index(c) for c in "gato"] + [0] * 20
+    assert out["chars"][2].tolist() == [1, 2 + CHARS.index("r"), 2 + CHARS.index("v"), 2 + CHARS.index("o"),
+                                        2 + CHARS.index("r"), 2 + CHARS.index("e")] + [0] * 18
+    assert out["words"].dtype == np.int64
+    # independent: CRC-32 of the lower-case UTF-8 word
+    assert out["words"].tolist() == [zlib.crc32(w) % DIM for w in (b"o", b"gato", "árvore".encode())]
+
+
+def test_chars_v1_cuts_long_words():
+    out = chars_v1(["a" * 40], DIM, CHARS)
+    assert out["chars"][0].tolist() == [2] * CHARS_V1_WIDTH
+
+
+torch = pytest.importorskip("torch")
+from train.bilstm_chars import CharBiLSTMTagger, export  # noqa: E402
+
+LABELS = ["NOUN", "VERB", "DET", "PUNCT", "ADJ"]
+
+
+@pytest.mark.parametrize("arch", [
+    {"cell": "lstm"}, {"cell": "gru"}, {"cell": "gru", "bidirectional": False},
+    {"cell": "lstm", "char_encoder": "cnn"}, {"cell": "gru", "morph": True}])
+def test_onnx_logits_equal_torch(tmp_path, arch):
+    spec = "chars-morph-v1" if arch.get("morph") else "chars-v1"
+    if spec == "chars-morph-v1":
+        pytest.importorskip("tugamorph")
+    torch.manual_seed(0)
+    model = CharBiLSTMTagger(len(CHARS) + 2, len(LABELS), dim=DIM, char_emb=8, char_hidden=8, word_emb=8,
+                             hidden=8, **arch).eval()
+    export(model, spec, {"dim": DIM, "chars": CHARS}, tmp_path)
+    (tmp_path / "tagger.json").write_text(json.dumps({
+        "labels": LABELS, "features": {"name": spec, "params": {"dim": DIM, "chars": CHARS}},
+        "trained_on": {}, "metrics": {}, "data_terms": {}}))
+    tagger = OnnxTagger.load(str(tmp_path))
+    for tokens in (["O", "gato", "preto", "."], ["Lisboa", "é", "bonita"]):
+        feats = get_spec(spec)(tokens, DIM, CHARS)
+        with torch.no_grad():
+            expected = model(**{n: torch.from_numpy(a)[None] for n, a in feats.items()})[0]
+        feed = {n: a[None] for n, a in feats.items()}
+        got = tagger.session.run(["logits"], feed)[0][0]
+        assert np.abs(got - expected.numpy()).max() < 1e-4
+        assert tagger._tag_words(tokens) == [LABELS[i] for i in expected.argmax(-1)]

@@ -1,13 +1,13 @@
 """Versioned feature specs shared by the ONNX engine and the training scripts.
 
-A spec maps the tokens of one sentence to an int64 array `[n_tokens, n_slots]`.
+A spec maps the tokens of one sentence to an int64 array `[n_tokens, n_slots]`. The spec `chars-v1` gives a dict of named arrays instead.
 Each cell is a hashed feature id in `[0, dim)`. The hash is CRC-32 of
 `"<slot>=<value>"` in UTF-8, so ids are the same in every process and on every
 platform. Any change to a spec's output needs a new spec name.
 """
 import zlib
 from functools import lru_cache
-from typing import Callable, Dict, List, Tuple
+from typing import Callable, Dict, List, Tuple, Union
 
 import numpy as np
 
@@ -174,19 +174,45 @@ def lex_v1(tokens: List[str], dim: int) -> np.ndarray:
     return _hash_rows(rows, dim, LEX_V1_SLOTS)
 
 
+CHARS_V1_WIDTH = 24
+CHAR_PAD, CHAR_UNK = 0, 1
+
+
+def chars_v1(tokens: List[str], dim: int, chars: str) -> Dict[str, np.ndarray]:
+    """Inputs of the char BiLSTM model: `chars` [n_tokens, 24] int64 and `words` [n_tokens] int64.
+
+    A char id is 2 plus the index of the char in the vocabulary `chars` (0 pads, 1 is unknown). A word
+    is cut to its first 24 chars. A word id is the CRC-32 of the lower-case word in UTF-8, modulo `dim`.
+    """
+    index = {c: i + 2 for i, c in enumerate(chars)}
+    ids = np.zeros((len(tokens), CHARS_V1_WIDTH), np.int64)
+    for row, token in zip(ids, tokens):
+        for k, c in enumerate(token[:CHARS_V1_WIDTH]):
+            row[k] = index.get(c, CHAR_UNK)
+    words = np.array([zlib.crc32(t.lower().encode("utf-8")) % dim for t in tokens], np.int64)
+    return {"chars": ids, "words": words}
+
+
+def chars_morph_v1(tokens: List[str], dim: int, chars: str) -> Dict[str, np.ndarray]:
+    """chars-v1 plus `morph` [n_tokens, 30] int64, the ids of morph-v1. Needs tugamorph."""
+    return {**chars_v1(tokens, dim, chars), "morph": morph_v1(tokens, dim)}
+
+
 WINDOW_V1_SLOTS = 20
 MORPH_V1_SLOTS = 30
 LEX_V1_SLOTS = 37
 
 SPEC_SLOTS: Dict[str, int] = {"window-v1": WINDOW_V1_SLOTS, "morph-v1": MORPH_V1_SLOTS, "lex-v1": LEX_V1_SLOTS}
 
-SPECS: Dict[str, Callable[..., np.ndarray]] = {"window-v1": window_v1, "morph-v1": morph_v1, "lex-v1": lex_v1}
+SPECS: Dict[str, Callable[..., Union[np.ndarray, Dict[str, np.ndarray]]]] = {"window-v1": window_v1, "morph-v1": morph_v1, "lex-v1": lex_v1,
+                                       "chars-v1": chars_v1, "chars-morph-v1": chars_morph_v1}
 
 # Specs whose ids depend on installed packages: tagger.json records their versions.
-SPEC_PACKAGES: Dict[str, Tuple[str, ...]] = {"morph-v1": ("tugamorph",), "lex-v1": ("tugamorph", "tugalex")}
+SPEC_PACKAGES: Dict[str, Tuple[str, ...]] = {"morph-v1": ("tugamorph",), "lex-v1": ("tugamorph", "tugalex"),
+                                         "chars-morph-v1": ("tugamorph",)}
 
 
-def get_spec(name: str) -> Callable[..., np.ndarray]:
+def get_spec(name: str) -> Callable[..., Union[np.ndarray, Dict[str, np.ndarray]]]:
     """The spec function for `name`; an unknown name raises ValueError."""
     if name not in SPECS:
         raise ValueError(f"Unknown feature spec '{name}'. Known specs: {sorted(SPECS)}")

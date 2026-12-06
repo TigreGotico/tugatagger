@@ -65,5 +65,9 @@ class OnnxTagger:
 
     def _tag_words(self, words: List[str]) -> List[str]:
         ids = self.extract(words, **self.feature_params)
-        logits = self.session.run(["logits"], {"features": ids})[0]
+        if isinstance(ids, dict):  # a sequence model: one array for each named input, with a batch axis
+            feed = {i.name: ids[i.name][None] for i in self.session.get_inputs()}
+            logits = self.session.run(["logits"], feed)[0][0]
+        else:
+            logits = self.session.run(["logits"], {"features": ids})[0]
         return [self.labels[i] for i in logits.argmax(axis=1)]

@@ -27,6 +27,7 @@ tugamorph = ["tugamorph>=1.0.0a1"]
 brill = ["brill-postagger>=0.2.1a1"]
 onnx = ["onnxruntime", "numpy", "huggingface_hub"]
 test = ["onnx"]
+train-bilstm = ["torch>=2.4"]
 train = ["scikit-learn>=1.7", "scipy", "onnx", "numpy"]
 
 [project.urls]
