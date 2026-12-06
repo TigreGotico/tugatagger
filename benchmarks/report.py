@@ -185,8 +185,10 @@ def render(results):
     engines = list(scored(results)[0]["engines"])
     head = "| Dataset | Variety | Tokens | " + " | ".join(engines) + " |"
     lines = [head, "|" + " :--- |" * 3 + " ---: |" * len(engines)]
+    in_domain = {r["dataset"] for r in scored(results) if r["engines"].get("onnx", {}).get("in_domain")}
     for name, variety, tokens, acc in rows(results):
-        cells = " | ".join(f"{acc[e]:.2f}" for e in engines)
+        cells = " | ".join(f"{acc[e]:.2f}" + ("*" if e == "onnx" and name.split()[0] in in_domain else "")
+                           for e in engines)
         lines.append(f"| {name} | {variety} | {tokens} | {cells} |")
     sources = ["| Dataset | Source | Release | Split | License | Evidence for the variety |",
                "| :--- | :--- | :--- | :--- | :--- | :--- |"]
@@ -238,12 +240,13 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 {table}
 
-The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph` runs with `tugamorph` installed and `tugalex` blocked. `lexicon`, `brill` and `rules+extras` run with both packages installed. A treebank with sentence-level varieties has one extra row for each variety.
+The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph` runs with `tugamorph` installed and `tugalex` blocked. `lexicon`, `brill` and `rules+extras` run with both packages installed. A treebank with sentence-level varieties has one extra row for each variety. `onnx` is the logistic-regression model of `train/sklearn_logreg.py`, and the result file names its training treebanks. A star marks an in-domain `onnx` score: the model trained on the train split of that treebank, or the dataset holds that treebank.
 
 ## Method
 
 - Gold: the syntactic words of a UD treebank, with multiword tokens split. The input to each engine is the gold words joined by one space, so a contraction such as "do" is the two words "de o". Every engine is scored on the same gold tokens.
 - Other corpora: the native tags (Mac-Morpho, Tycho Brahe, CORDIAL-SIN, Floresta) convert to UPOS through `tugatagger.tagsets`. A tag that the tagset documentation does not cover has no UPOS, and its token is excluded from the score. The result file lists the excluded count. Where the documentation leaves the class open (for example a participle can be a verb or an adjective), any listed UPOS counts as correct. Mac-Morpho, Tycho Brahe and CORDIAL-SIN have no split, so the runner scores a fixed sample of every n-th sentence, named in the split column.
+- onnx: the training data excludes every sentence that is also in a scored dataset, except in Floresta Bosque, which holds all of UD Bosque. `train/data.py` checks this by sentence hash.
 - brill: its Portuguese model is `pt_bosque-ud-brill`. Its Bosque scores are in-domain, and the overlap of its training split with the Bosque test split is not checked.
 - Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file. `unaligned_tokens` counts the scored gold tokens that no engine token covers exactly. On CINTIL most of them are the first word of a contraction, which the corpus writes with a final underscore (`de_`, `em_`): the tokenizer gives the underscore its own token.
 - Abbreviations: `tugatagger/data/abbreviations.json` comes from the same test splits that the benchmark scores. The tokenizer score on those splits is therefore in-sample.

@@ -8,9 +8,9 @@
  "variety_evidence": "Literary portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.4a1",
-  "tugalex": "3.10.1a1",
-  "tugamorph": "0.1.4a1",
+  "tugatagger": "1.0.0a1",
+  "tugalex": "3.10.2a3",
+  "tugamorph": "1.1.0a1",
   "brill-postagger": "0.1.4a1"
  },
  "sentences": 1527,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 76.14,
+   "accuracy": 76.41,
    "unaligned_tokens": 0,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 74.69,
+   "accuracy": 74.95,
    "unaligned_tokens": 222,
    "feats": null
   },
@@ -42,86 +42,86 @@
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 83.31,
+   "accuracy": 83.45,
    "unaligned_tokens": 0,
    "feats": {
     "full": {
      "tokens": 10008,
-     "correct": 1766,
-     "accuracy": 17.65
+     "correct": 2217,
+     "accuracy": 22.15
     },
     "core": {
      "tokens": 9543,
-     "correct": 1797,
-     "accuracy": 18.83
+     "correct": 2250,
+     "accuracy": 23.58
     },
     "alltags": {
      "tokens": 16800,
-     "correct": 7833,
-     "accuracy": 46.62
+     "correct": 8248,
+     "accuracy": 49.1
     },
     "features": {
      "Mood": {
       "tokens": 2253,
-      "correct": 1718,
-      "accuracy": 76.25
+      "correct": 1800,
+      "accuracy": 79.89
      },
      "Tense": {
       "tokens": 2178,
-      "correct": 1638,
-      "accuracy": 75.21
+      "correct": 1715,
+      "accuracy": 78.74
      },
      "VerbForm": {
       "tokens": 2925,
-      "correct": 2323,
-      "accuracy": 79.42
+      "correct": 2423,
+      "accuracy": 82.84
      },
      "Person": {
       "tokens": 3518,
-      "correct": 1332,
-      "accuracy": 37.86
+      "correct": 1738,
+      "accuracy": 49.4
      },
      "Number": {
       "tokens": 8842,
-      "correct": 1928,
-      "accuracy": 21.81
+      "correct": 2069,
+      "accuracy": 23.4
      },
      "Gender": {
       "tokens": 5688,
-      "correct": 209,
-      "accuracy": 3.67
+      "correct": 214,
+      "accuracy": 3.76
      }
     },
     "verb_features": {
      "Mood": {
       "tokens": 2253,
-      "correct": 1718,
-      "accuracy": 76.25
+      "correct": 1800,
+      "accuracy": 79.89
      },
      "Tense": {
       "tokens": 2178,
-      "correct": 1638,
-      "accuracy": 75.21
+      "correct": 1715,
+      "accuracy": 78.74
      },
      "VerbForm": {
       "tokens": 2825,
-      "correct": 2247,
-      "accuracy": 79.54
+      "correct": 2347,
+      "accuracy": 83.08
      },
      "Person": {
       "tokens": 2261,
-      "correct": 1332,
-      "accuracy": 58.91
+      "correct": 1738,
+      "accuracy": 76.87
      },
      "Number": {
       "tokens": 2355,
-      "correct": 1770,
-      "accuracy": 75.16
+      "correct": 1911,
+      "accuracy": 81.15
      },
      "Gender": {
       "tokens": 94,
-      "correct": 72,
-      "accuracy": 76.6
+      "correct": 77,
+      "accuracy": 81.91
      }
     },
     "values": {
@@ -132,13 +132,13 @@
      },
      "Gender=Masc": {
       "gold": 3476,
-      "predicted": 137,
-      "correct": 136
+      "predicted": 142,
+      "correct": 141
      },
      "Mood=Cnd": {
       "gold": 38,
-      "predicted": 53,
-      "correct": 34
+      "predicted": 47,
+      "correct": 36
      },
      "Mood=Imp": {
       "gold": 37,
@@ -147,86 +147,96 @@
      },
      "Mood=Ind": {
       "gold": 2062,
-      "predicted": 1704,
-      "correct": 1624
+      "predicted": 1741,
+      "correct": 1686
      },
      "Mood=Sub": {
       "gold": 116,
-      "predicted": 92,
-      "correct": 60
+      "predicted": 88,
+      "correct": 78
      },
      "Number=Plur": {
       "gold": 1494,
-      "predicted": 296,
-      "correct": 287
+      "predicted": 312,
+      "correct": 303
      },
      "Number=Sing": {
       "gold": 7348,
-      "predicted": 1668,
-      "correct": 1641
+      "predicted": 1793,
+      "correct": 1766
      },
      "Person=1": {
       "gold": 997,
-      "predicted": 719,
-      "correct": 338
+      "predicted": 293,
+      "correct": 287
      },
      "Person=2": {
       "gold": 387,
-      "predicted": 106,
-      "correct": 82
+      "predicted": 116,
+      "correct": 92
      },
      "Person=3": {
       "gold": 2134,
-      "predicted": 926,
-      "correct": 912
+      "predicted": 1478,
+      "correct": 1359
      },
      "Tense=Fut": {
       "gold": 139,
-      "predicted": 140,
-      "correct": 118
+      "predicted": 147,
+      "correct": 131
      },
      "Tense=Imp": {
       "gold": 312,
-      "predicted": 323,
-      "correct": 260
+      "predicted": 369,
+      "correct": 299
      },
      "Tense=Past": {
       "gold": 699,
-      "predicted": 639,
-      "correct": 604
+      "predicted": 617,
+      "correct": 611
      },
      "Tense=Pqp": {
       "gold": 39,
-      "predicted": 1,
-      "correct": 1
+      "predicted": 0,
+      "correct": 0
      },
      "Tense=Pres": {
       "gold": 989,
-      "predicted": 693,
-      "correct": 655
+      "predicted": 696,
+      "correct": 674
      },
      "VerbForm=Fin": {
       "gold": 2253,
-      "predicted": 1849,
-      "correct": 1792
+      "predicted": 1876,
+      "correct": 1825
      },
      "VerbForm=Ger": {
       "gold": 58,
-      "predicted": 51,
-      "correct": 50
+      "predicted": 55,
+      "correct": 54
      },
      "VerbForm=Inf": {
       "gold": 420,
-      "predicted": 403,
-      "correct": 333
+      "predicted": 461,
+      "correct": 391
      },
      "VerbForm=Part": {
       "gold": 194,
-      "predicted": 213,
-      "correct": 148
+      "predicted": 218,
+      "correct": 153
      }
     }
    }
+  },
+  "onnx": {
+   "accuracy": 90.64,
+   "unaligned_tokens": 0,
+   "feats": null,
+   "model": "logreg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
   }
  },
  "feats_gold": {

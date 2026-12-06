@@ -1,0 +1,55 @@
+name: Train model (no release)
+
+# A push to a train-run/ branch runs with the default inputs.
+# Trains a model and uploads it as a workflow artifact. It publishes nothing and pushes nothing.
+on:
+  push:
+    branches: ["train-run/**"]
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Training architecture
+        type: choice
+        options: [logreg]
+        default: logreg
+      treebanks:
+        description: UD train splits, separated by spaces
+        default: bosque
+      seed:
+        description: Random seed
+        default: "13"
+
+env:
+  ARCH: ${{ inputs.arch || 'logreg' }}
+  TREEBANKS: ${{ inputs.treebanks || 'bosque' }}
+  SEED: ${{ inputs.seed || '13' }}
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: |
+          uv venv
+          uv pip install --prerelease=allow -e ".[onnx,test,train,brill,lexicon,tugamorph]"
+      - name: Check the training data
+        run: .venv/bin/python -m train.data --treebank ${{ env.TREEBANKS }}
+      - name: Train, and repeat the fit with the same seed
+        run: .venv/bin/python -W ignore -m train.sklearn_logreg --out out/${{ env.ARCH }} --treebank ${{ env.TREEBANKS }} --seed ${{ env.SEED }} --repeat
+      - name: Benchmark every engine and the model
+        run: .venv/bin/python -m benchmarks.run --model out/${{ env.ARCH }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCH }}-${{ env.SEED }}
+          path: |
+            out/${{ env.ARCH }}
+            benchmarks/results/*.json
