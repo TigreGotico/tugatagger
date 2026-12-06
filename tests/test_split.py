@@ -25,6 +25,7 @@ DIM = 100003
     ("daquele", ["de", "aquele"]), ("nele", ["em", "ele"]),
     ("Do", ["De", "o"]), ("DO", ["DE", "O"]), ("À", ["A", "a"]),
     ("Vi-o", ["Vi", "o"]), ("dei-lho", ["dei", "lhe", "o"]), ("dá-mo", ["dá", "me", "o"]),
+    ("pô-la", ["pôr", "la"]), ("expô-la", ["expor", "la"]), ("compô-lo", ["compor", "lo"]),
     ("fazê-lo", ["fazer", "lo"]), ("dá-lo", ["dá", "lo"]), ("disse-me", ["disse", "me"]),
     ("assegurando-se-lhes", ["assegurando", "se", "lhes"]),
     ("nos", ["nos"]), ("guarda-chuva", ["guarda-chuva"]), ("far-se-á", ["far-se-á"]),
@@ -96,3 +97,14 @@ def test_parse_conllu_surface_keeps_multiword_tokens():
     [sent] = parse_conllu_surface(conllu.splitlines(keepends=True))
     assert sent.text == "Foi do Porto."
     assert sent.tokens == [("Foi", "AUX"), ("do", "ADP"), ("Porto", "PROPN"), (".", "PUNCT")]
+
+
+@pytest.mark.xfail(strict=True, reason="the split ignores context")
+@pytest.mark.parametrize("token, words", [
+    ("consigo", ["consigo"]),  # "não consigo": the verb conseguir, not com + si
+    ("Deste", ["Deste"]),  # "Deste-me": the verb dar
+    ("pelo", ["pelo"]),  # "o pelo do gato": the noun
+    ("trá-lo", ["trá", "lo"]),  # finite "traz", read as the infinitive "trar"
+])
+def test_split_is_context_free(token, words):
+    assert split_words(token) == words

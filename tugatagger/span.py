@@ -56,8 +56,9 @@ def tokenize(text: str) -> List[re.Match]:
 
 
 # Infinitives lose the final r before lo/la/los/las: "fazê-lo" is "fazer" + "lo". A one or
-# two letter head ("dá-lo", "vê-lo") is a finite form and stays.
-_INFINITIVE_ENDINGS = {"á": "ar", "ê": "er", "í": "ir", "ô": "ôr"}
+# two letter head ("dá-lo", "vê-lo") is a finite form and stays, except "pô-lo" (pôr). A finite form of
+# three or more letters ("trá-lo" from "traz") still reads as an infinitive.
+_INFINITIVE_ENDINGS = {"á": "ar", "ê": "er", "í": "ir", "ô": "or"}
 # Combined clitics: "lho" is "lhe" + "o", "mo" is "me" + "o", "to" is "te" + "o".
 _COMBINED = {("lh" if full == "lhe" else full[0]) + art: (full, art)
              for full in ("lhe", "me", "te") for art in ("o", "a", "os", "as")}
@@ -87,8 +88,11 @@ def _split_clitics(token: str) -> List[str]:
     head, *tail = token.split("-")
     if not head or not tail or not all(t.lower() in _ENCLITIC_FORMS for t in tail):
         return []
-    if tail[0].lower() in ("lo", "la", "los", "las") and len(head) > 2 and head[-1].lower() in _INFINITIVE_ENDINGS:
-        head = head[:-1] + _INFINITIVE_ENDINGS[head[-1].lower()]
+    if tail[0].lower() in ("lo", "la", "los", "las"):
+        if head.lower() == "pô":
+            head = head[:-1] + "ôr"
+        elif len(head) > 2 and head[-1].lower() in _INFINITIVE_ENDINGS:
+            head = head[:-1] + _INFINITIVE_ENDINGS[head[-1].lower()]
     words = [head]
     for t in tail:
         words.extend(_COMBINED.get(t.lower(), (t.lower(),)))
