@@ -9,16 +9,18 @@
 
     save("docs/img/per-by-language", draw, per)   # writes .json and .png
 
-save() writes the data to <stem>.json, then calls draw once on a white background.
+save() writes the data to <stem>.json, then calls draw once for each theme.
 A figure check compares the JSON with a fresh read, because the PNG bytes move
 between matplotlib versions. With DOCS_FIGURES_DATA_ONLY set, only the JSON is
 written, and matplotlib is not needed. Embed the figure with:
 
-    ![alt text that states the result](img/per-by-language.png)
+    ![<the main result, in words>](img/per-by-language.png)
+
+Each figure is one PNG on a white background. There is no dark variant and no SVG.
 
 The categorical order is fixed: series 1 takes theme["series"][0], and so on.
 Fold a ninth series into "Other". Colours come from the reference palette of the
-dataviz skill and are validated for colour-vision deficiency.
+dataviz skill; the steps are validated for colour-vision deficiency.
 """
 import json
 import os
@@ -28,6 +30,8 @@ LIGHT = {
     "series": ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647"],
     "sequential": "Blues",
 }
+
+
 def style(theme):
     import matplotlib
 
@@ -46,8 +50,8 @@ def style(theme):
     }
 
 
-def save(stem, draw, data, width=7.0, height=3.6):
-    """Write <stem>.json, then <stem>.png at 170 dpi. draw(fig, theme, data) builds the plot."""
+def save(stem, draw, data, width=7.0, height=3.6, dpi=150):
+    """Write <stem>.json, then <stem>.png on a white background. draw(fig, theme, data) builds the plot."""
     with open(f"{stem}.json", "w", encoding="utf-8") as handle:
         json.dump(data, handle, indent=1, ensure_ascii=False)
         handle.write("\n")
@@ -61,5 +65,5 @@ def save(stem, draw, data, width=7.0, height=3.6):
     with plt.rc_context(style(LIGHT)):
         fig = plt.figure(figsize=(width, height), layout="constrained")
         draw(fig, LIGHT, data)
-        fig.savefig(f"{stem}.png", dpi=170, facecolor="white", metadata={"Software": None})
+        fig.savefig(f"{stem}.png", dpi=dpi, metadata={"Software": None})
         plt.close(fig)
