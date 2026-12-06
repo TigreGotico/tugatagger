@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.2.0a1](https://github.com/TigreGotico/tugatagger/tree/1.2.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/1.1.0a1...1.2.0a1)
+
+**Merged pull requests:**
+
+- feat: LinearSVC and MLP ONNX taggers [\#71](https://github.com/TigreGotico/tugatagger/pull/71) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.1.0a1](https://github.com/TigreGotico/tugatagger/tree/1.1.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/1.0.0a1...1.1.0a1)
