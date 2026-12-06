@@ -16,9 +16,24 @@ RESULTS = ROOT / "benchmarks" / "results"
 PAGE = ROOT / "docs" / "benchmarks.md"
 FIGURE = "docs/img/benchmarks"
 FIGURE_FEATS = "docs/img/benchmarks-feats"
-FIGURE_LEFT_OUT = ("dummy", "dummy+tugamorph", "lexicon", "rules+tugamorph", "rules+lexicon")
+MODELS = RESULTS / "models.json"
+FIGURE_LEFT_OUT = ("dummy", "dummy+tugamorph", "lexicon", "rules+tugamorph", "rules+lexicon",
+                   "onnx:linearsvc-morph", "onnx:linearsvc-window", "onnx:linearsvc-morph-2e16-int16", "onnx:mlp-morph")
+# The out-of-domain sets of every model in the Models section: no model or pretrained engine saw their train split.
+FAIR = ("pud", "pprincipe", "cintil", "cordial-sin")
+FAMILY_ORDER = ("rules", "brill", "spacy", "stanza", "linearsvc", "mlp", "crf", "bilstm")
+FAMILY_NAMES = {"rules": "rules", "brill": "Brill", "spacy": "spaCy", "stanza": "Stanza", "linearsvc": "linear SVM",
+                "mlp": "MLP", "crf": "CRF", "bilstm": "BiLSTM"}
+BRILL_TRAINED_ON = ["bosque"]
+MAX_MODELS = 8
+FIGURES_MODELS = ("models-fair", "models-speed", "models-size", "models-raw", "models-variety", "models-per-tag",
+                  "models-domain")
 FEATURES = ("Mood", "Tense", "VerbForm", "Person", "Number", "Gender")
 METRICS = {"full": "FEATS exact match", "core": "Exact match on the six features", "alltags": "AllTags (UPOS and FEATS)"}
+
+
+def read_models():
+    return json.loads(MODELS.read_text(encoding="utf-8"))["models"]
 
 
 def read_results():
@@ -47,6 +62,144 @@ def figure_data(results):
     return {"engines": engines,
             "datasets": [name for name, _, _, _ in table],
             "accuracy": {name: [acc[e] for e in engines] for name, _, _, acc in table}}
+
+
+def is_in_domain(label, row, dataset):
+    """Whether the engine saw the train split of `dataset`. Only the Brill row lacks the flag in the result file."""
+    from train.data import in_domain
+
+    return in_domain(dataset, BRILL_TRAINED_ON) if label == "brill" else bool(row.get("in_domain"))
+
+
+def macro(values):
+    """The unweighted mean in percent, or None for no values."""
+    return round(sum(values) / len(values), 2) if values else None
+
+
+def models(results):
+    """The models of the Models section in family order, each with the numbers of its engine column.
+
+    A model is a row of models.json that also has a column in the result files.
+    """
+    table = {r["dataset"]: r for r in scored(results)}
+    speed = read_models()
+    out = []
+    for label in sorted(speed, key=lambda m: (FAMILY_ORDER.index(speed[m]["family"]), m)):
+        if label not in scored(results)[0]["engines"]:
+            continue
+        rows = {name: r["engines"][label] for name, r in table.items() if label in r["engines"]}
+        out.append({
+            "label": label, "family": speed[label]["family"],
+            "tokens_per_second": speed[label]["tokens_per_second"], "size_bytes": speed[label]["size_bytes"],
+            "gold": {n: row["accuracy"] for n, row in rows.items()},
+            "raw": {n: row["surface_accuracy"] for n, row in rows.items() if "surface_accuracy" in row},
+            "in_domain": {n: is_in_domain(label, row, n) for n, row in rows.items()},
+            "per_tag": {n: row["per_tag"] for n, row in rows.items() if "per_tag" in row},
+            "by_variety": {n: {v: x["engines"][label] for v, x in r.get("by_variety", {}).items() if label in x["engines"]}
+                           for n, r in table.items()},
+            "fair": macro([rows[n]["accuracy"] for n in FAIR])})
+    assert 0 < len(out) <= MAX_MODELS, f"{len(out)} models: the figures hold {MAX_MODELS} series colours"
+    return out
+
+
+def model_labels(results):
+    return [m["label"] for m in models(results)]
+
+
+def short(label):
+    return label.removeprefix("onnx:").replace("rules+tugamorph+lexicon", "rules")
+
+
+def figure_models_fair(results):
+    ms = models(results)
+    return {"models": [m["label"] for m in ms], "datasets": list(FAIR),
+            "accuracy": {m["label"]: [m["gold"][n] for n in FAIR] for m in ms},
+            "macro": {m["label"]: m["fair"] for m in ms}}
+
+
+def figure_models_speed(results):
+    return {"models": {m["label"]: {"accuracy": m["fair"], "tokens_per_second": m["tokens_per_second"]}
+                       for m in models(results)}, "order": model_labels(results)}
+
+
+def figure_models_size(results):
+    return {"models": {m["label"]: {"accuracy": m["fair"], "size_bytes": m["size_bytes"]} for m in models(results)},
+            "order": model_labels(results)}
+
+
+def figure_models_raw(results):
+    ms = models(results)
+    names = ("pud", "bosque")
+    return {"models": [m["label"] for m in ms], "datasets": list(names),
+            "gold": {m["label"]: {n: m["gold"][n] for n in names} for m in ms},
+            "raw": {m["label"]: {n: m["raw"][n] for n in names} for m in ms},
+            "in_domain": {m["label"]: {n: m["in_domain"][n] for n in names} for m in ms}}
+
+
+def figure_models_variety(results):
+    ms = models(results)
+    names = ("bosque", "floresta-bosque")
+    return {"models": [m["label"] for m in ms], "datasets": list(names), "varieties": ["pt-PT", "pt-BR"],
+            "accuracy": {m["label"]: {n: {v: m["by_variety"][n][v] for v in ("pt-PT", "pt-BR")} for n in names} for m in ms},
+            "in_domain": {m["label"]: {n: m["in_domain"][n] for n in names} for m in ms}}
+
+
+def figure_models_per_tag(results, minimum=100):
+    """Recall of each UPOS summed over the fair sets, for the models whose result files carry per-tag counts."""
+    ms = [m for m in models(results) if all(n in m["per_tag"] for n in FAIR)]
+    pooled = {m["label"]: {} for m in ms}
+    for m in ms:
+        for n in FAIR:
+            for tag, c in m["per_tag"][n].items():
+                t = pooled[m["label"]].setdefault(tag, [0, 0])
+                t[0] += c["tokens"]
+                t[1] += c["correct"]
+    tokens = {}
+    for tag in {t for p in pooled.values() for t in p}:
+        tokens[tag] = max(p[tag][0] for p in pooled.values() if tag in p)
+    tags = sorted((t for t, n in tokens.items() if n >= minimum), key=lambda t: (-tokens[t], t))
+    return {"datasets": list(FAIR), "models": [m["label"] for m in ms], "tags": tags, "tokens": {t: tokens[t] for t in tags},
+            "recall": {label: {t: round(100 * p[t][1] / p[t][0], 2) for t in tags} for label, p in pooled.items()}}
+
+
+def figure_models_domain(results):
+    """Macro accuracy on the datasets the model trained on, and on the four fair sets."""
+    ms = models(results)
+    inside = {m["label"]: [n for n, flag in m["in_domain"].items() if flag] for m in ms}
+    return {"models": [m["label"] for m in ms], "fair_datasets": list(FAIR), "in_domain_datasets": inside,
+            "in_domain": {m["label"]: macro([m["gold"][n] for n in inside[m["label"]]]) for m in ms},
+            "out_of_domain": {m["label"]: m["fair"] for m in ms}}
+
+
+FIGURE_DATA = {"models-fair": figure_models_fair, "models-speed": figure_models_speed, "models-size": figure_models_size,
+               "models-raw": figure_models_raw, "models-variety": figure_models_variety,
+               "models-per-tag": figure_models_per_tag, "models-domain": figure_models_domain}
+
+
+def megabytes(n):
+    return "n/a" if n is None else f"{n / 1e6:.1f} MB"
+
+
+def models_table(results):
+    ms = models(results)
+    names = ("pud", "pprincipe", "cintil", "cordial-sin")
+
+    def star(m, name, value):
+        return f"{value:.2f}" + ("*" if m["in_domain"][name] else "")
+
+    lines = ["| Model | Family | " + " | ".join(names) + " | Macro of the four | bosque | pud raw text | bosque raw text | Tokens/s | Size |",
+             "| :--- | :--- |" + " ---: |" * (len(names) + 6)]
+    for m in ms:
+        gold = " | ".join(star(m, n, m["gold"][n]) for n in names)
+        lines.append(f"| {short(m['label'])} | {FAMILY_NAMES[m['family']]} | {gold} | {m['fair']:.2f} | {star(m, 'bosque', m['gold']['bosque'])} "
+                     f"| {star(m, 'pud', m['raw']['pud'])} | {star(m, 'bosque', m['raw']['bosque'])} "
+                     f"| {m['tokens_per_second']:,} | {megabytes(m['size_bytes'])} |")
+    return "\n".join(lines)
+
+
+def models_alt(results):
+    ms = sorted(models(results), key=lambda m: -m["fair"])
+    return ", ".join(f"{short(m['label'])} {m['fair']:.1f}%" for m in ms)
 
 
 def feats_results(results):
@@ -215,13 +368,14 @@ def render(results):
         never_emitted=never_emitted(results), feats_engines=", ".join(f"`{e}`" for e in feats_engines(results)),
         feats_alt=", ".join(f"{r['dataset']} {r['engines'][feats_engines(results)[-1]]['feats']['core']['accuracy']:.1f}%"
                             for r in feats_results(results) if r["engines"][feats_engines(results)[-1]]["feats"]),
+        models_table=models_table(results), models_alt=models_alt(results),
         tugatagger=first["versions"]["tugatagger"])
 
 
 PAGE_TEMPLATE = """# Benchmarks
 
 <!-- agent-hint
-covers: UPOS accuracy of every engine on each treebank and corpus, the FEATS scores, the excluded tokens and the sources of the data
+covers: the model comparison (accuracy, speed, size), UPOS accuracy of every engine on each treebank and corpus, the FEATS scores, the excluded tokens and the sources of the data
 source: benchmarks/results/*.json, benchmarks/report.py
 generated: yes, by python -m benchmarks.report. Edit the generator, never a number
 verify: .venv/bin/python -m pytest -q tests/test_benchmarks.py::test_docs_page_matches_result_files
@@ -232,7 +386,43 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 ![UPOS accuracy of the best engine per dataset: {alt}](img/benchmarks.png)
 
-`img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The figure leaves out the baseline and ablation columns (`dummy`, `dummy+tugamorph`, `lexicon`, `rules+tugamorph`, `rules+lexicon`) to stay within the eight series colours.
+`img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The figure leaves out the baseline and ablation columns (`dummy`, `dummy+tugamorph`, `lexicon`, `rules+tugamorph`, `rules+lexicon`) and the four model columns of the next section, to stay within the eight series colours.
+
+## Models
+
+The table compares the best model of each family. `rules` is the `rules+tugamorph+lexicon` column, the best of the four rules variants. `brill`, `spacy` and `stanza` are the engines of the Results table. The four `onnx:` rows are the ONNX models `linearsvc-morph` (linear SVM, `morph-v1` features, 262,144 hash buckets), `linearsvc-window` (the same SVM, `window-v1` features), `linearsvc-morph-2e16-int16` (the `morph-v1` SVM with 65,536 buckets and weights quantised to 16-bit integers) and `mlp-morph` (a multilayer perceptron on `morph-v1`). A family without a row, such as a CRF or a BiLSTM, appears in the table and in every figure of this section when its model has a column in the result files and a row in `benchmarks/results/models.json`.
+
+{models_table}
+
+The four datasets `pud`, `pprincipe`, `cintil` and `cordial-sin` are the fair datasets. No model in the table trained on them: the ONNX models train on the nine treebanks that `tagger.json` lists, spaCy, Stanza and Brill train on Bosque, and `rules` does not train. The macro column is the unweighted mean of the four scores. A star marks an in-domain score, where the model trained on the train part of the dataset. The two raw-text columns score the engine on the `# text` line of the sentence, with its own tokenizer, and exist for the UD treebanks only. The Tokens/s column is the speed on the raw text of the first 400 Bosque test sentences, one sentence per call, on one CPU core, as measured by `benchmarks/models.py`. The Size column is the bytes on disk of what the engine loads. The numbers for `spacy` and `stanza` come from the benchmark of those two engines, on a shared machine, and the size of Stanza is not measured. The speed of every row changes with the machine, so use it to rank the rows and not as an absolute value.
+
+![Accuracy of each model on the four fair datasets, in the order of the macro score: {models_alt}](img/models-fair.png)
+
+`img/plot_models_fair.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/models-fair.json`.
+
+![Macro accuracy on the four fair datasets against speed in tokens per second on a log scale](img/models-speed.png)
+
+`img/plot_models_speed.py` makes this figure from `benchmarks/results/models.json`. The data is in `img/models-speed.json`.
+
+![Macro accuracy on the four fair datasets against size on disk on a log scale](img/models-size.png)
+
+`img/plot_models_size.py` makes this figure from `benchmarks/results/models.json`. The data is in `img/models-size.json`. A model with no measured size has no point.
+
+![Accuracy of each model on gold words and on raw text, for pud and bosque](img/models-raw.png)
+
+`img/plot_models_raw.py` makes this figure from `benchmarks/results/*.json`. A filled dot is the score on gold words, an empty dot the score on raw text. The gap is the cost of the tokenizer of the engine. The data is in `img/models-raw.json`.
+
+![Accuracy of each model on pt-PT and pt-BR sentences, for bosque and floresta-bosque](img/models-variety.png)
+
+`img/plot_models_variety.py` makes this figure from the `by_variety` blocks of the result files. Both treebanks are in-domain for the ONNX models, spaCy, Stanza and Brill. The data is in `img/models-variety.json`.
+
+![Recall of each UPOS tag on the four fair datasets, for the models with per-tag counts](img/models-per-tag.png)
+
+`img/plot_models_per_tag.py` makes this figure from the `per_tag` blocks of the result files. A run of `benchmarks.run` writes `per_tag` for each engine it scores, so a row measured before that change has none and has no dots. The label of each tag holds its number of gold tokens. A gold token with several accepted tags counts under the predicted tag when it is accepted, else under the first listed tag. The data is in `img/models-per-tag.json`.
+
+![Macro accuracy of each model on the four fair datasets and on the datasets it trained on](img/models-domain.png)
+
+`img/plot_models_domain.py` makes this figure from `benchmarks/results/*.json`. The light bar is the mean over the datasets that carry a star for the model, which are public test parts the model never saw but whose train parts it saw. The data is in `img/models-domain.json`.
 
 ## Results
 

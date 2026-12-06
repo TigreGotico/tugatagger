@@ -8,7 +8,7 @@
  "variety_evidence": "README: 'The Brazilian Portuguese UD is converted from the Google Universal Dependency Treebanks'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "3.1.2a1",
+  "tugatagger": "2.1.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -479,6 +479,93 @@
     "bosque"
    ],
    "in_domain": false
+  },
+  "onnx:linearsvc-morph": {
+   "accuracy": 94.62,
+   "unaligned_tokens": 56,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1477,
+     "correct": 1337
+    },
+    "ADP": {
+     "tokens": 5045,
+     "correct": 4972
+    },
+    "ADV": {
+     "tokens": 950,
+     "correct": 867
+    },
+    "AUX": {
+     "tokens": 661,
+     "correct": 585
+    },
+    "CCONJ": {
+     "tokens": 1026,
+     "correct": 766
+    },
+    "DET": {
+     "tokens": 4696,
+     "correct": 4661
+    },
+    "NOUN": {
+     "tokens": 5584,
+     "correct": 5395
+    },
+    "NUM": {
+     "tokens": 856,
+     "correct": 770
+    },
+    "PART": {
+     "tokens": 46,
+     "correct": 14
+    },
+    "PRON": {
+     "tokens": 743,
+     "correct": 662
+    },
+    "PROPN": {
+     "tokens": 3228,
+     "correct": 3016
+    },
+    "PUNCT": {
+     "tokens": 4074,
+     "correct": 4065
+    },
+    "SCONJ": {
+     "tokens": 120,
+     "correct": 46
+    },
+    "SYM": {
+     "tokens": 107,
+     "correct": 98
+    },
+    "VERB": {
+     "tokens": 2805,
+     "correct": 2524
+    },
+    "X": {
+     "tokens": 59,
+     "correct": 6
+    }
+   },
+   "surface_tokens": 29288,
+   "surface_accuracy": 94.13,
+   "surface_unaligned_tokens": 73,
+   "model": "linearsvc-morph",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
   }
  },
  "feats_gold": {

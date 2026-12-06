@@ -8,7 +8,7 @@
  "variety_evidence": "README names no variety. It is the 1000-sentence parallel PUD set",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "3.1.2a1",
+  "tugatagger": "2.1.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -487,6 +487,93 @@
    "model": "pt",
    "trained_on": [
     "bosque"
+   ],
+   "in_domain": false
+  },
+  "onnx:linearsvc-morph": {
+   "accuracy": 92.25,
+   "unaligned_tokens": 11,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1550,
+     "correct": 1233
+    },
+    "ADP": {
+     "tokens": 3817,
+     "correct": 3712
+    },
+    "ADV": {
+     "tokens": 843,
+     "correct": 787
+    },
+    "AUX": {
+     "tokens": 807,
+     "correct": 680
+    },
+    "CCONJ": {
+     "tokens": 578,
+     "correct": 574
+    },
+    "DET": {
+     "tokens": 3541,
+     "correct": 3472
+    },
+    "INTJ": {
+     "tokens": 1,
+     "correct": 1
+    },
+    "NOUN": {
+     "tokens": 4600,
+     "correct": 4053
+    },
+    "NUM": {
+     "tokens": 469,
+     "correct": 389
+    },
+    "PRON": {
+     "tokens": 934,
+     "correct": 646
+    },
+    "PROPN": {
+     "tokens": 1393,
+     "correct": 1371
+    },
+    "PUNCT": {
+     "tokens": 2565,
+     "correct": 2565
+    },
+    "SCONJ": {
+     "tokens": 232,
+     "correct": 165
+    },
+    "SYM": {
+     "tokens": 40,
+     "correct": 26
+    },
+    "VERB": {
+     "tokens": 2032,
+     "correct": 1918
+    },
+    "X": {
+     "tokens": 5,
+     "correct": 0
+    }
+   },
+   "surface_tokens": 21917,
+   "surface_accuracy": 91.08,
+   "surface_unaligned_tokens": 149,
+   "model": "linearsvc-morph",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
    ],
    "in_domain": false
   }
