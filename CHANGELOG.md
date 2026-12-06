@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.0a1](https://github.com/TigreGotico/tugatagger/tree/2.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/1.2.0a1...2.0.0a1)
+
+**Breaking changes:**
+
+- feat!: morph-v1 feature spec and auto fallback chain [\#77](https://github.com/TigreGotico/tugatagger/pull/77) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.2.0a1](https://github.com/TigreGotico/tugatagger/tree/1.2.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/1.1.0a1...1.2.0a1)
