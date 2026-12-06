@@ -11,16 +11,19 @@ from onnx import TensorProto, helper, numpy_helper
 from scipy import sparse
 from sklearn.base import clone
 
-from benchmarks.datasets import DATASETS
-from train.data import SEED, build, split
+from benchmarks.datasets import DATASETS, UD_RELEASE
+from train.data import add_args as data_args, build, chosen, in_domain, table, weights
 from tugatagger.features import WINDOW_V1_SLOTS, window_v1
 
 
 def featurize(examples, dim):
-    """(ids [n_tokens, 20], tags) for a list of (words, tags)."""
+    """(ids [n_tokens, 20], tags) for a list of (words, tags). A token with no UPOS gives no row."""
+    if not examples:
+        return np.zeros((0, WINDOW_V1_SLOTS), np.int64), []
     ids = np.concatenate([window_v1(words, dim) for words, _ in examples])
     tags = [t for _, tags in examples for t in tags]
-    return ids, tags
+    keep = np.array([t is not None for t in tags])
+    return ids[keep], [t for t in tags if t is not None]
 
 
 def one_hot(ids, dim):
@@ -60,75 +63,114 @@ def export_linear(model, dim, path: Path):
         weights.shape[1], path)
 
 
+class Pool:
+    """The features of one `Data` at one dim: pooled train rows with sample weights, dev and test per dataset."""
+
+    def __init__(self, data, dim, balance):
+        self.dim = dim
+        train = {name: featurize(exs, dim) for name, exs in data.train.items()}
+        self.weights = weights({name: len(y) for name, (_, y) in train.items()}, balance)
+        used = [name for name in train if train[name][1]]
+        self.x = one_hot(np.concatenate([train[name][0] for name in used]), dim)
+        self.y = [t for name in used for t in train[name][1]]
+        self.w = np.concatenate([np.full(len(train[name][1]), self.weights[name], np.float32) for name in used])
+        self.dev = {name: (one_hot(ids, dim), y) for name, exs in data.dev.items()
+                    for ids, y in [featurize(exs, dim)] if y}
+        self.test = {name: featurize(exs, dim) for name, exs in data.test.items()}
+        self.test = {name: v for name, v in self.test.items() if v[1]}
+
+    def dev_scores(self, model):
+        return {name: accuracy(model.predict(x), y) for name, (x, y) in self.dev.items()}
+
+
+def macro(scores):
+    return round(float(np.mean(list(scores.values()))), 2)
+
+
+def micro(scores, parts):
+    total = sum(len(parts[name][1]) for name in scores)
+    return round(sum(scores[name] * len(parts[name][1]) for name in scores) / total, 2)
+
+
 def run(description, default_out, default_dim, candidates, export, fit=None, add_args=None):
     """Train, score, export and check one model.
 
-    `candidates(args)` lists the estimators to try, `export(model, dim, path)` writes model.onnx,
-    `fit(model, x, y, x_dev, y_dev)` replaces `model.fit(x, y)` and `add_args(parser)` adds options.
+    `candidates(args)` lists (dim, estimator) pairs to try, `export(model, dim, path)` writes model.onnx,
+    `fit(model, x, y, w, dev_score)` replaces `model.fit(x, y, sample_weight=w)`, where `dev_score(model)`
+    is the macro dev UPOS, and `add_args(parser)` adds options.
     """
-    fit = fit or (lambda model, x, y, x_dev, y_dev: model.fit(x, y))
+    fit = fit or (lambda model, x, y, w, dev_score: model.fit(x, y, sample_weight=w))
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--out", type=Path, default=Path(default_out))
-    parser.add_argument("--treebank", nargs="+", default=["bosque"])
     parser.add_argument("--dim", type=int, default=default_dim)
-    parser.add_argument("--seed", type=int, default=SEED)
-    parser.add_argument("--grid", action="store_true", help="search a small grid on the dev split")
-    parser.add_argument("--max-sentences", type=int, help="cut each split to N sentences, for a smoke test")
+    parser.add_argument("--grid", action="store_true", help="search the grid of the script, select on macro dev UPOS")
     parser.add_argument("--repeat", action="store_true", help="fit twice and assert the same dev score")
+    data_args(parser)
     if add_args:
         add_args(parser)
     args = parser.parse_args()
     start = time.time()
 
-    train, dev, report = build(tuple(args.treebank), args.seed)
-    print(f"train sentences in {report['train_in']}, out {report['train_out']}; dropped {report['dropped_by_dataset']}")
-    test = split(args.treebank[0], "test")
-    if args.max_sentences:
-        train, dev, test = (part[:args.max_sentences] for part in (train, dev, test))
-    x_train, y_train = featurize(train, args.dim)
-    x_dev, y_dev = featurize(dev, args.dim)
-    x_test, y_test = featurize(test, args.dim)
-    print(f"tokens: train {len(y_train)}, dev {len(y_dev)}, test {len(y_test)}")
+    data = build(chosen(args), args.seed, args.max_sentences)
+    for name, why in data.skipped.items():
+        print(f"skipped {name}: {why}")
+    print(table(data))
+    in_domain_sources = [name for name in data.sources if data.train[name]]
 
-    x_train_1h, x_dev_1h = one_hot(x_train, args.dim), one_hot(x_dev, args.dim)
-    best = None
-    for model in candidates(args):
-        fit(model, x_train_1h, y_train, x_dev_1h, y_dev)
-        score = accuracy(model.predict(x_dev_1h), y_dev)
-        print(f"{model}: dev UPOS {score}")
-        if best is None or score > best[0]:
-            best = (score, model)
-    dev_score, model = best
+    pools, best = {}, None
+    for dim, model in candidates(args):
+        if dim not in pools:
+            pools.clear()
+            pools[dim] = Pool(data, dim, args.balance)
+            print(f"dim {dim}: {pools[dim].x.shape[0]} train rows, {pools[dim].x.data.nbytes / 2 ** 20:.0f} MiB of one-hot values")
+        pool = pools[dim]
+        fit(model, pool.x, pool.y, pool.w, lambda m: macro(pool.dev_scores(m)))
+        scores = pool.dev_scores(model)
+        print(f"dim {dim}, {model}: macro dev UPOS {macro(scores)}, micro {micro(scores, pool.dev)}")
+        if best is None or macro(scores) > best[0]:
+            best = (macro(scores), dim, model, scores)
+    dev_macro, dim, model, dev_scores = best
+    pool = pools.get(dim) or Pool(data, dim, args.balance)
     if args.repeat:
         again = clone(model)
-        fit(again, x_train_1h, y_train, x_dev_1h, y_dev)
-        score = accuracy(again.predict(x_dev_1h), y_dev)
-        print(f"repeat with seed {args.seed}: dev UPOS {score}")
-        assert score == dev_score
-    sk_test = model.predict(one_hot(x_test, args.dim))
-    test_score = accuracy(sk_test, y_test)
+        fit(again, pool.x, pool.y, pool.w, lambda m: macro(pool.dev_scores(m)))
+        score = macro(pool.dev_scores(again))
+        print(f"repeat with seed {args.seed}: macro dev UPOS {score}")
+        assert score == dev_macro
+    sk_test = {name: model.predict(one_hot(ids, dim)) for name, (ids, _) in pool.test.items()}
+    test_scores = {name: accuracy(sk_test[name], y) for name, (_, y) in pool.test.items()}
     train_seconds = round(time.time() - start, 1)
-    print(f"selected {model}: dev UPOS {dev_score}, test UPOS {test_score}, {train_seconds} s")
+    print(f"selected dim {dim}, {model}: macro dev UPOS {dev_macro}, {train_seconds} s")
+    for name, score in test_scores.items():
+        print(f"test UPOS {name}: {score}{' (in-domain)' if in_domain(name, in_domain_sources) else ''}")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    export(model, args.dim, args.out)
+    export(model, dim, args.out)
     labels = [str(label) for label in model.classes_]
     session = ort.InferenceSession(str(args.out / "model.onnx"), providers=["CPUExecutionProvider"])
-    onnx_test = np.asarray(labels)[session.run(["logits"], {"features": x_test})[0].argmax(axis=1)]
-    match = accuracy(onnx_test, sk_test)
-    print(f"ONNX == sklearn on {len(sk_test)} test tokens: {match}%")
-    assert match == 100.0
+    for name, (ids, _) in pool.test.items():
+        onnx_test = np.asarray(labels)[session.run(["logits"], {"features": ids})[0].argmax(axis=1)]
+        assert accuracy(onnx_test, sk_test[name]) == 100.0, name
+    print(f"ONNX == sklearn on the test part of {len(pool.test)} datasets")
 
+    nc = sorted(name for name in in_domain_sources if "NC" in DATASETS[name].license or "commercial" in DATASETS[name].license)
     config = {
         "labels": labels,
-        "features": {"name": "window-v1", "params": {"dim": args.dim}},
-        "trained_on": {"ud_release": report["ud_release"], "treebanks": report["treebanks"],
-                       "split": "train", "selection": f"dev split of {args.treebank[0]}", "seed": args.seed,
-                       "sentences": report["train_out"], "tokens": len(y_train),
-                       "removed_benchmark_sentences": report["dropped_by_dataset"],
+        "features": {"name": "window-v1", "params": {"dim": dim}},
+        "trained_on": {"ud_release": UD_RELEASE, "treebanks": in_domain_sources, "seed": args.seed,
+                       "split": "train part of each dataset (train/data.py)", "selection": "macro dev UPOS over the datasets",
+                       "balance": args.balance, "weights": {k: round(v, 4) for k, v in pool.weights.items()},
+                       "max_sentences": args.max_sentences, "skipped": data.skipped,
+                       "datasets": data.rows, "tokens": len(pool.y),
+                       "grid": [f"dim {d}, {m}" for d, m in candidates(args)] if args.grid else None,
                        "model": f"sklearn {model}", "train_seconds": train_seconds},
-        "metrics": {"upos_dev": dev_score, f"upos_test_{args.treebank[0]}": test_score},
-        "data_terms": {name: DATASETS[name].license for name in report["treebanks"]},
+        "metrics": {"upos_dev_macro": dev_macro, "upos_dev_micro": micro(dev_scores, pool.dev),
+                    "upos_dev": dev_scores,
+                    "upos_test": {name: {"accuracy": score, "in_domain": in_domain(name, in_domain_sources)}
+                                  for name, score in test_scores.items()}},
+        "data_terms": {name: DATASETS[name].license for name in in_domain_sources},
+        "non_commercial_note": (f"Trained on data with non-commercial or unverified commercial terms: {', '.join(nc)}. "
+                                "Check those terms before any commercial use." if nc else None),
     }
     (args.out / "tagger.json").write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"wrote {args.out}")
