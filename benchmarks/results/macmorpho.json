@@ -8,9 +8,9 @@
  "variety_evidence": "NLTK package and Hugging Face card: Brazilian Portuguese newspaper texts (Folha de S. Paulo, 1994)",
  "words": "the words of the corpus, tags converted from macmorpho by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "0.6.4a1",
-  "tugalex": "3.10.1a1",
-  "tugamorph": "0.1.4a1",
+  "tugatagger": "1.0.0a1",
+  "tugalex": "3.10.2a3",
+  "tugamorph": "1.1.0a1",
   "brill-postagger": "0.1.4a1"
  },
  "sentences": 5335,
@@ -34,12 +34,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 74.79,
+   "accuracy": 74.87,
    "unaligned_tokens": 677,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 70.31,
+   "accuracy": 70.4,
    "unaligned_tokens": 374,
    "feats": null
   },
@@ -54,9 +54,19 @@
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 82.39,
+   "accuracy": 82.44,
    "unaligned_tokens": 677,
    "feats": null
+  },
+  "onnx": {
+   "accuracy": 90.4,
+   "unaligned_tokens": 677,
+   "feats": null,
+   "model": "logreg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
   }
  },
  "feats_gold": {

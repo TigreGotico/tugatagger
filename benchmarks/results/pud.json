@@ -8,9 +8,9 @@
  "variety_evidence": "README names no variety. It is the 1000-sentence parallel PUD set",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.4a1",
-  "tugalex": "3.10.1a1",
-  "tugamorph": "0.1.4a1",
+  "tugatagger": "1.0.0a1",
+  "tugalex": "3.10.2a3",
+  "tugamorph": "1.1.0a1",
   "brill-postagger": "0.1.4a1"
  },
  "sentences": 1000,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 73.34,
+   "accuracy": 73.4,
    "unaligned_tokens": 11,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 69.9,
+   "accuracy": 69.96,
    "unaligned_tokens": 56,
    "feats": null
   },
@@ -37,12 +37,12 @@
    "feats": null
   },
   "rules": {
-   "accuracy": 79.67,
+   "accuracy": 79.69,
    "unaligned_tokens": 11,
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 81.63,
+   "accuracy": 81.69,
    "unaligned_tokens": 11,
    "feats": {
     "full": {
@@ -57,19 +57,19 @@
     },
     "alltags": {
      "tokens": 23407,
-     "correct": 7611,
-     "accuracy": 32.52
+     "correct": 7545,
+     "accuracy": 32.23
     },
     "features": {
      "Mood": {
       "tokens": 1765,
-      "correct": 1457,
-      "accuracy": 82.55
+      "correct": 1533,
+      "accuracy": 86.86
      },
      "Tense": {
       "tokens": 1704,
-      "correct": 1245,
-      "accuracy": 73.06
+      "correct": 1273,
+      "accuracy": 74.71
      },
      "VerbForm": {
       "tokens": 9,
@@ -78,30 +78,30 @@
      },
      "Person": {
       "tokens": 2416,
-      "correct": 1322,
-      "accuracy": 54.72
+      "correct": 1554,
+      "accuracy": 64.32
      },
      "Number": {
       "tokens": 13912,
-      "correct": 2248,
-      "accuracy": 16.16
+      "correct": 2339,
+      "accuracy": 16.81
      },
      "Gender": {
       "tokens": 12281,
-      "correct": 615,
-      "accuracy": 5.01
+      "correct": 624,
+      "accuracy": 5.08
      }
     },
     "verb_features": {
      "Mood": {
       "tokens": 1765,
-      "correct": 1457,
-      "accuracy": 82.55
+      "correct": 1533,
+      "accuracy": 86.86
      },
      "Tense": {
       "tokens": 1704,
-      "correct": 1245,
-      "accuracy": 73.06
+      "correct": 1273,
+      "accuracy": 74.71
      },
      "VerbForm": {
       "tokens": 9,
@@ -110,35 +110,35 @@
      },
      "Person": {
       "tokens": 1786,
-      "correct": 1322,
-      "accuracy": 74.02
+      "correct": 1554,
+      "accuracy": 87.01
      },
      "Number": {
       "tokens": 2154,
-      "correct": 1785,
-      "accuracy": 82.87
+      "correct": 1871,
+      "accuracy": 86.86
      },
      "Gender": {
       "tokens": 368,
-      "correct": 302,
-      "accuracy": 82.07
+      "correct": 308,
+      "accuracy": 83.7
      }
     },
     "values": {
      "Gender=Fem": {
       "gold": 5353,
-      "predicted": 227,
-      "correct": 225
+      "predicted": 233,
+      "correct": 231
      },
      "Gender=Masc": {
       "gold": 6928,
-      "predicted": 438,
-      "correct": 390
+      "predicted": 441,
+      "correct": 393
      },
      "Mood=Cnd": {
       "gold": 59,
-      "predicted": 85,
-      "correct": 51
+      "predicted": 88,
+      "correct": 59
      },
      "Mood=Imp": {
       "gold": 2,
@@ -147,28 +147,28 @@
      },
      "Mood=Ind": {
       "gold": 1644,
-      "predicted": 1594,
-      "correct": 1373
+      "predicted": 1634,
+      "correct": 1429
      },
      "Mood=Sub": {
       "gold": 60,
-      "predicted": 85,
-      "correct": 33
+      "predicted": 88,
+      "correct": 45
      },
      "Number=Plur": {
       "gold": 3436,
-      "predicted": 700,
-      "correct": 682
+      "predicted": 718,
+      "correct": 700
      },
      "Number=Sing": {
       "gold": 10476,
-      "predicted": 1690,
-      "correct": 1566
+      "predicted": 1766,
+      "correct": 1639
      },
      "Person=1": {
       "gold": 148,
-      "predicted": 349,
-      "correct": 54
+      "predicted": 120,
+      "correct": 53
      },
      "Person=2": {
       "gold": 2,
@@ -177,51 +177,61 @@
      },
      "Person=3": {
       "gold": 2266,
-      "predicted": 1293,
-      "correct": 1268
+      "predicted": 1607,
+      "correct": 1501
      },
      "Tense=Fut": {
       "gold": 49,
-      "predicted": 74,
-      "correct": 36
+      "predicted": 85,
+      "correct": 47
      },
      "Tense=Imp": {
       "gold": 0,
-      "predicted": 254,
+      "predicted": 304,
       "correct": 0
      },
      "Tense=Past": {
       "gold": 935,
-      "predicted": 786,
-      "correct": 688
+      "predicted": 777,
+      "correct": 696
      },
      "Tense=Pres": {
       "gold": 720,
-      "predicted": 565,
-      "correct": 521
+      "predicted": 556,
+      "correct": 530
      },
      "VerbForm=Fin": {
       "gold": 6,
-      "predicted": 1764,
+      "predicted": 1810,
       "correct": 5
      },
      "VerbForm=Ger": {
       "gold": 0,
-      "predicted": 113,
+      "predicted": 127,
       "correct": 0
      },
      "VerbForm=Inf": {
       "gold": 2,
-      "predicted": 493,
+      "predicted": 576,
       "correct": 2
      },
      "VerbForm=Part": {
       "gold": 1,
-      "predicted": 665,
+      "predicted": 674,
       "correct": 0
      }
     }
    }
+  },
+  "onnx": {
+   "accuracy": 90.78,
+   "unaligned_tokens": 11,
+   "feats": null,
+   "model": "logreg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
   }
  },
  "feats_gold": {

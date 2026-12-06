@@ -8,9 +8,9 @@
  "variety_evidence": "README names no variety. It credits PORTULAN CLARIN and Portuguese FCT projects and describes 'mostly newspaper text'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "0.6.4a1",
-  "tugalex": "3.10.1a1",
-  "tugamorph": "0.1.4a1",
+  "tugatagger": "1.0.0a1",
+  "tugalex": "3.10.2a3",
+  "tugamorph": "1.1.0a1",
   "brill-postagger": "0.1.4a1"
  },
  "sentences": 3840,
@@ -22,12 +22,12 @@
    "feats": null
   },
   "dummy+tugamorph": {
-   "accuracy": 67.38,
+   "accuracy": 67.45,
    "unaligned_tokens": 5899,
    "feats": null
   },
   "lexicon": {
-   "accuracy": 63.26,
+   "accuracy": 63.34,
    "unaligned_tokens": 240,
    "feats": null
   },
@@ -42,103 +42,103 @@
    "feats": null
   },
   "rules+extras": {
-   "accuracy": 77.05,
+   "accuracy": 77.09,
    "unaligned_tokens": 5899,
    "feats": {
     "full": {
      "tokens": 46160,
-     "correct": 6379,
-     "accuracy": 13.82
+     "correct": 7491,
+     "accuracy": 16.23
     },
     "core": {
      "tokens": 44024,
-     "correct": 6379,
-     "accuracy": 14.49
+     "correct": 7491,
+     "accuracy": 17.02
     },
     "alltags": {
      "tokens": 82298,
-     "correct": 32009,
-     "accuracy": 38.89
+     "correct": 32931,
+     "accuracy": 40.01
     },
     "features": {
      "Mood": {
       "tokens": 6122,
-      "correct": 4659,
-      "accuracy": 76.1
+      "correct": 4900,
+      "accuracy": 80.04
      },
      "Tense": {
       "tokens": 5951,
-      "correct": 4412,
-      "accuracy": 74.14
+      "correct": 4630,
+      "accuracy": 77.8
      },
      "VerbForm": {
       "tokens": 9713,
-      "correct": 7507,
-      "accuracy": 77.29
+      "correct": 8049,
+      "accuracy": 82.87
      },
      "Person": {
       "tokens": 7333,
-      "correct": 4177,
-      "accuracy": 56.96
+      "correct": 4989,
+      "accuracy": 68.03
      },
      "Number": {
       "tokens": 41986,
-      "correct": 6758,
-      "accuracy": 16.1
+      "correct": 7136,
+      "accuracy": 17.0
      },
      "Gender": {
       "tokens": 34780,
-      "correct": 1824,
-      "accuracy": 5.24
+      "correct": 1885,
+      "accuracy": 5.42
      }
     },
     "verb_features": {
      "Mood": {
       "tokens": 6122,
-      "correct": 4659,
-      "accuracy": 76.1
+      "correct": 4900,
+      "accuracy": 80.04
      },
      "Tense": {
       "tokens": 5951,
-      "correct": 4412,
-      "accuracy": 74.14
+      "correct": 4630,
+      "accuracy": 77.8
      },
      "VerbForm": {
       "tokens": 9713,
-      "correct": 7507,
-      "accuracy": 77.29
+      "correct": 8049,
+      "accuracy": 82.87
      },
      "Person": {
       "tokens": 6401,
-      "correct": 4177,
-      "accuracy": 65.26
+      "correct": 4989,
+      "accuracy": 77.94
      },
      "Number": {
       "tokens": 7830,
-      "correct": 5890,
-      "accuracy": 75.22
+      "correct": 6247,
+      "accuracy": 79.78
      },
      "Gender": {
       "tokens": 1427,
-      "correct": 1159,
-      "accuracy": 81.22
+      "correct": 1204,
+      "accuracy": 84.37
      }
     },
     "values": {
      "Gender=Fem": {
       "gold": 16146,
-      "predicted": 765,
-      "correct": 733
+      "predicted": 792,
+      "correct": 760
      },
      "Gender=Masc": {
       "gold": 18634,
-      "predicted": 1313,
-      "correct": 1091
+      "predicted": 1349,
+      "correct": 1125
      },
      "Mood=Cnd": {
       "gold": 166,
-      "predicted": 223,
-      "correct": 134
+      "predicted": 246,
+      "correct": 161
      },
      "Mood=Imp": {
       "gold": 5,
@@ -147,53 +147,53 @@
      },
      "Mood=Ind": {
       "gold": 5640,
-      "predicted": 5091,
-      "correct": 4370
+      "predicted": 5162,
+      "correct": 4548
      },
      "Mood=Sub": {
       "gold": 311,
-      "predicted": 425,
-      "correct": 155
+      "predicted": 415,
+      "correct": 191
      },
      "Number=Plur": {
       "gold": 11655,
-      "predicted": 2282,
-      "correct": 2174
+      "predicted": 2373,
+      "correct": 2265
      },
      "Number=Sing": {
       "gold": 30331,
-      "predicted": 5287,
-      "correct": 4584
+      "predicted": 5594,
+      "correct": 4871
      },
      "Person=1": {
       "gold": 461,
-      "predicted": 1108,
-      "correct": 237
+      "predicted": 339,
+      "correct": 234
      },
      "Person=2": {
       "gold": 14,
-      "predicted": 286,
+      "predicted": 291,
       "correct": 0
      },
      "Person=3": {
       "gold": 6858,
-      "predicted": 4097,
-      "correct": 3940
+      "predicted": 5196,
+      "correct": 4755
      },
      "Tense=Fut": {
       "gold": 316,
-      "predicted": 476,
-      "correct": 264
+      "predicted": 511,
+      "correct": 303
      },
      "Tense=Imp": {
       "gold": 519,
-      "predicted": 772,
-      "correct": 412
+      "predicted": 869,
+      "correct": 499
      },
      "Tense=Past": {
       "gold": 1916,
-      "predicted": 2085,
-      "correct": 1755
+      "predicted": 2030,
+      "correct": 1811
      },
      "Tense=Pqp": {
       "gold": 20,
@@ -202,31 +202,41 @@
      },
      "Tense=Pres": {
       "gold": 3180,
-      "predicted": 2183,
-      "correct": 1981
+      "predicted": 2167,
+      "correct": 2017
      },
      "VerbForm=Fin": {
       "gold": 6005,
-      "predicted": 5739,
-      "correct": 4728
+      "predicted": 5823,
+      "correct": 4852
      },
      "VerbForm=Ger": {
       "gold": 155,
-      "predicted": 161,
-      "correct": 135
+      "predicted": 182,
+      "correct": 151
      },
      "VerbForm=Inf": {
       "gold": 1936,
-      "predicted": 1793,
-      "correct": 1380
+      "predicted": 2150,
+      "correct": 1735
      },
      "VerbForm=Part": {
       "gold": 1617,
-      "predicted": 2078,
-      "correct": 1264
+      "predicted": 2141,
+      "correct": 1311
      }
     }
    }
+  },
+  "onnx": {
+   "accuracy": 85.05,
+   "unaligned_tokens": 5899,
+   "feats": null,
+   "model": "logreg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
   }
  },
  "feats_gold": {
