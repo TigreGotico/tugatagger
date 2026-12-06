@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.0a1](https://github.com/TigreGotico/tugatagger/tree/2.1.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/2.0.0a1...2.1.0a1)
+
+**Merged pull requests:**
+
+- feat: train on every corpus with per-dataset splits [\#78](https://github.com/TigreGotico/tugatagger/pull/78) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [2.0.0a1](https://github.com/TigreGotico/tugatagger/tree/2.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/1.2.0a1...2.0.0a1)
