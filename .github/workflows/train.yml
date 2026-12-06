@@ -1,8 +1,8 @@
 name: Train model (no release)
 
 # A push to a train-run/<arch>-<seed> branch runs that architecture and seed, and a -grid suffix
-# searches the grid of the script, and a -full suffix after it trains the full variant. Any other
-# train-run/ name fails.
+# searches the grid of the script, a -full suffix after it trains the full variant, and a -morph
+# suffix after that trains the morph-v1 features. Any other train-run/ name fails.
 # Trains a model and uploads it as a workflow artifact. It publishes nothing and pushes nothing.
 on:
   push:
@@ -31,6 +31,11 @@ on:
         description: Search the grid of the script on macro dev UPOS
         type: boolean
         default: false
+      features:
+        description: Feature spec; morph-v1 needs tugamorph
+        type: choice
+        options: [window-v1, morph-v1]
+        default: window-v1
       seed:
         description: Random seed
         default: "13"
@@ -61,16 +66,17 @@ jobs:
           INPUT_SEED: ${{ inputs.seed }}
           INPUT_GRID: ${{ inputs.grid }}
           INPUT_VARIANT: ${{ inputs.variant }}
-        run: .github/scripts/train_arch.sh "$GITHUB_REF_NAME" "$INPUT_ARCH" "$INPUT_SEED" "$INPUT_GRID" "$INPUT_VARIANT" >> "$GITHUB_ENV"
+          INPUT_FEATURES: ${{ inputs.features }}
+        run: .github/scripts/train_arch.sh "$GITHUB_REF_NAME" "$INPUT_ARCH" "$INPUT_SEED" "$INPUT_GRID" "$INPUT_VARIANT" "$INPUT_FEATURES" >> "$GITHUB_ENV"
       - name: Check the training data
         run: .venv/bin/python -m train.data --variant "$VARIANT" $DATA_ARGS
       - name: Train (a run with no grid repeats the fit with the same seed)
-        run: .venv/bin/python -W ignore -m train.sklearn_${{ env.ARCH }} --out out/${{ env.ARCH }} --variant "$VARIANT" $DATA_ARGS --seed "$SEED" $GRID $([ -z "$GRID" ] && echo --repeat)
+        run: .venv/bin/python -W ignore -m train.sklearn_${{ env.ARCH }} --out out/${{ env.ARCH }}-${{ env.FEATURES }} --features "$FEATURES" --variant "$VARIANT" $DATA_ARGS --seed "$SEED" $GRID $([ -z "$GRID" ] && echo --repeat)
       - name: Benchmark every engine and the model
-        run: .venv/bin/python -m benchmarks.run --model out/${{ env.ARCH }}
+        run: .venv/bin/python -m benchmarks.run --model out/${{ env.ARCH }}-${{ env.FEATURES }}
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.ARCH }}-${{ env.SEED }}${{ env.GRID && '-grid' || '' }}-${{ env.VARIANT }}
+          name: ${{ env.ARCH }}-${{ env.SEED }}${{ env.GRID && '-grid' || '' }}-${{ env.VARIANT }}-${{ env.FEATURES }}
           path: |
-            out/${{ env.ARCH }}
+            out/${{ env.ARCH }}-${{ env.FEATURES }}
             benchmarks/results/*.json

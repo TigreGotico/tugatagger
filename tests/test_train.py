@@ -185,25 +185,38 @@ def test_featurize_drops_tokens_with_no_upos():
 ARCH_SCRIPT = Path(__file__).parents[1] / ".github" / "scripts" / "train_arch.sh"
 
 
-def choose(branch, arch="", seed="", grid="false", variant=""):
-    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed, grid, variant], capture_output=True, text=True)
+def choose(branch, arch="", seed="", grid="false", variant="", features=""):
+    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed, grid, variant, features], capture_output=True, text=True)
 
 
 def test_train_branch_name_sets_arch_and_seed():
-    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7", "GRID=", "VARIANT=clean"]
+    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7", "GRID=", "VARIANT=clean", "FEATURES=window-v1"]
 
 
 def test_grid_suffix_sets_grid():
-    assert choose("train-run/linearsvc-3-grid").stdout.split() == ["ARCH=linearsvc", "SEED=3", "GRID=--grid", "VARIANT=clean"]
+    assert choose("train-run/linearsvc-3-grid").stdout.split() == ["ARCH=linearsvc", "SEED=3", "GRID=--grid", "VARIANT=clean", "FEATURES=window-v1"]
 
 
 @pytest.mark.parametrize("branch, grid", [("train-run/mlp-7-full", "GRID="), ("train-run/mlp-7-grid-full", "GRID=--grid")])
 def test_full_suffix_sets_the_full_variant(branch, grid):
-    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, "VARIANT=full"]
+    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, "VARIANT=full", "FEATURES=window-v1"]
 
 
 def test_dispatch_variant_input():
-    assert choose("dev", "mlp", "1", "false", "full").stdout.split()[-1] == "VARIANT=full"
+    assert choose("dev", "mlp", "1", "false", "full").stdout.split()[-2] == "VARIANT=full"
+
+
+def test_dispatch_features_input():
+    assert choose("dev", "mlp", "1", "false", "clean", "morph-v1").stdout.split()[-1] == "FEATURES=morph-v1"
+
+
+@pytest.mark.parametrize("branch, grid, variant", [
+    ("train-run/mlp-7-morph", "GRID=", "VARIANT=clean"),
+    ("train-run/mlp-7-grid-morph", "GRID=--grid", "VARIANT=clean"),
+    ("train-run/mlp-7-full-morph", "GRID=", "VARIANT=full"),
+    ("train-run/mlp-7-grid-full-morph", "GRID=--grid", "VARIANT=full")])
+def test_morph_suffix_sets_morph_v1(branch, grid, variant):
+    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, variant, "FEATURES=morph-v1"]
 
 
 def test_variant_clean_leaves_out_the_nd_corpora():
@@ -232,12 +245,40 @@ def test_dispatch_seed_must_be_digits(seed):
 
 
 def test_dispatch_inputs_and_defaults():
-    assert choose("dev", "linearsvc", "5", "true").stdout.split() == ["ARCH=linearsvc", "SEED=5", "GRID=--grid", "VARIANT=clean"]
-    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13", "GRID=", "VARIANT=clean"]
+    assert choose("dev", "linearsvc", "5", "true").stdout.split() == ["ARCH=linearsvc", "SEED=5", "GRID=--grid", "VARIANT=clean", "FEATURES=window-v1"]
+    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13", "GRID=", "VARIANT=clean", "FEATURES=window-v1"]
 
 
 @pytest.mark.parametrize("branch", ["train-run/mlp-13-v2", "train-run/svm-1", "train-run/mlp",
-                                    "train-run/mlp-", "train-run/mlp-1-grid-2", "train-run/mlp-grid", "train-run/mlp-1-full-grid"])
+                                    "train-run/mlp-", "train-run/mlp-1-grid-2", "train-run/mlp-grid", "train-run/mlp-1-full-grid",
+                                    "train-run/mlp-1-morph-full", "train-run/mlp-1-morph-grid", "train-run/mlp-1-morph-morph"])
 def test_bad_train_branch_name_fails(branch):
     run = choose(branch)
     assert run.returncode == 1 and "must be named train-run/<arch>-<seed>" in run.stderr
+
+
+def run_script(tmp_path, monkeypatch, *extra):
+    from train import common, sklearn_mlp
+    pooled = {"bosque": {"train": EXAMPLES, "dev": [(["A", "gata", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])], "test": []}, "gsd": {"train": [], "dev": [], "test": [ex("O gato corre .")]}}
+    monkeypatch.setattr(common, "build", lambda sources, seed, cap: guard(pooled, ["bosque"]))
+    monkeypatch.setattr("sys.argv", ["mlp", "--dim", str(DIM), "--hidden", "8", *extra])
+    monkeypatch.chdir(tmp_path)
+    common.run("", "out/mlp", DIM, sklearn_mlp.candidates, sklearn_mlp.export, sklearn_mlp.fit, sklearn_mlp.add_args)
+
+
+def test_default_features_are_window_v1_in_the_model_dir_name(tmp_path, monkeypatch):
+    run_script(tmp_path, monkeypatch)
+    config = json.loads((tmp_path / "out" / "mlp-window-v1" / "tagger.json").read_text())
+    assert config["features"] == {"name": "window-v1", "params": {"dim": DIM}}
+
+
+def test_morph_v1_script_round_trip(tmp_path, monkeypatch):
+    pytest.importorskip("tugamorph")
+    from importlib.metadata import version
+    run_script(tmp_path, monkeypatch, "--features", "morph-v1")
+    out = tmp_path / "out" / "mlp-morph-v1"
+    config = json.loads((out / "tagger.json").read_text())
+    assert config["features"] == {"name": "morph-v1", "params": {"dim": DIM}, "tugamorph": version("tugamorph")}
+    tagged = OnnxTagger.load(str(out)).tag("O gato come .")
+    assert [w for w, _ in tagged] == ["O", "gato", "come", "."]
+    assert {t for _, t in tagged} <= set(config["labels"])

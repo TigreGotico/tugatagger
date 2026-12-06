@@ -76,12 +76,13 @@ The weights are scaled so that the weighted token count equals the token count. 
 
 ## Train a model
 
-Each script takes the same options: `--out`, `--sources`, `--exclude`, `--balance`, `--dim`, `--seed`, `--grid`, `--max-sentences` and `--repeat`. The shared steps are in `common.py`.
+Each script takes the same options: `--features`, `--out`, `--sources`, `--exclude`, `--balance`, `--dim`, `--seed`, `--grid`, `--max-sentences` and `--repeat`. The shared steps are in `common.py`.
 
 ```bash
-python -m train.sklearn_logreg --out out/logreg --repeat
-python -m train.sklearn_linearsvc --out out/linearsvc --repeat
-python -m train.sklearn_mlp --out out/mlp --repeat
+python -m train.sklearn_logreg --repeat
+python -m train.sklearn_linearsvc --repeat
+python -m train.sklearn_mlp --repeat
+python -m train.sklearn_mlp --features morph-v1 --repeat
 ```
 
 | Script | Model | Default `--dim` | `--grid` searches |
@@ -90,7 +91,7 @@ python -m train.sklearn_mlp --out out/mlp --repeat
 | `sklearn_linearsvc` | `LinearSVC` with C 0.1 | 262144 | C 0.03, 0.1, 0.3, 1 |
 | `sklearn_mlp` | `MLPClassifier`, one hidden layer of `--hidden` units (default 256), learning rate 0.003 | 65536 | dim 131072, hidden 256 and 512, learning rate 0.001 and 0.003 |
 
-All scripts use the window-v1 features. `--repeat` fits the model again with the same seed and stops when the dev score changes. `--max-sentences 200` cuts each part of each dataset for a smoke test.
+`--features` selects the feature spec of `tugatagger/features.py`: `window-v1` (default, 20 slots) or `morph-v1` (30 slots, needs the `tugamorph` extra). The model directory defaults to `out/<script name>-<features>`, for example `out/mlp-morph-v1`, and the engine column of `benchmarks.run` is `onnx:mlp-morph-v1`. For `morph-v1`, `tagger.json` records the installed tugamorph version under `features.tugamorph`. The script prints the featurization time of each dim, and the per-form cache of tugamorph analyses keeps it low. `--repeat` fits the model again with the same seed and stops when the dev score changes. `--max-sentences 200` cuts each part of each dataset for a smoke test.
 
 The two linear models export one graph: gather one weight row for each id, sum the rows of the token and add the bias. For the SVM, the decision function is the logit. The MLP applies the same sum as its first layer, then adds the bias, applies ReLU and the output layer. The MLP trains one epoch at a time (at most 15, batches of 4096), stops after two epochs with no gain in macro dev UPOS and keeps the best epoch. `tagger.json` names the hidden size in the `model` text.
 
@@ -99,7 +100,7 @@ Each script writes `model.onnx` and `tagger.json`, and stops when the ONNX label
 ## Benchmark a model
 
 ```bash
-python -m benchmarks.run --model out/logreg
+python -m benchmarks.run --model out/logreg-window-v1
 python -m benchmarks.report
 ```
 
@@ -107,7 +108,7 @@ Each dataset with a train part in the model is in-domain: its benchmark JSON has
 
 ## Train on GitHub
 
-The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
+The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. The suffix `-morph` after those trains the morph-v1 features, for example `train-run/mlp-13-grid-full-morph`. The dispatch input `features` does the same. With no `-morph`, the run uses window-v1. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
 
 ## Data terms
 
