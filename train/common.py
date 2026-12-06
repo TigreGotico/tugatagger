@@ -184,8 +184,11 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     session = ort.InferenceSession(str(args.out / "model.onnx"), providers=["CPUExecutionProvider"])
     for name, (ids, _) in pool.test.items():
         onnx_test = np.asarray(labels)[session.run(["logits"], {"features": ids})[0].argmax(axis=1)]
-        assert accuracy(onnx_test, sk_test[name]) == 100.0, name
-    print(f"ONNX == sklearn on the test part of {len(pool.test)} datasets")
+        agreement = accuracy(onnx_test, sk_test[name])
+        # int16 weights move near-tied logits, so a few labels may flip.
+        assert agreement >= (99.9 if args.quantize == "int16" else 100.0), (name, agreement)
+    print(f"ONNX == sklearn on the test part of {len(pool.test)} datasets"
+          + (" (at least 99.9 % of labels with int16 weights)" if args.quantize == "int16" else ""))
 
     nc = restricted(in_domain_sources)
     config = {
