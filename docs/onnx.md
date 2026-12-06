@@ -1,6 +1,6 @@
 # ONNX models
 <!-- agent-hint
-covers: the onnx engine, the model contract (files, tensors, tagger.json keys), the window-v1 and morph-v1 feature specs, featurization speed and the auto fallback chain
+covers: the onnx engine, the model contract (files, tensors, tagger.json keys), the window-v1, morph-v1 and lex-v1 feature specs, featurization speed and the auto fallback chain
 source: tugatagger/onnx_engine.py, tugatagger/features.py, tugatagger/__init__.py:TugaTagger.load_onnx_or_rules
 generated: no
 verify: .venv/bin/python -m pytest -q tests/test_onnx.py tests/test_docs.py -k onnx
@@ -122,6 +122,26 @@ uv pip install "tugatagger[onnx,tugamorph]"
 ```
 
 Without `tugamorph`, a `morph-v1` model does not load. The `tugamorph` analysis can change between versions, so the ids can change too. When the major or minor version of the installed `tugamorph` is not the version in `tagger.json`, the loader logs one warning.
+
+### `lex-v1`
+
+`lex-v1` gives 37 slots for each token. Its one parameter is `dim`. Slots 0–29 are the slots of `morph-v1`. Slots 30–36 hold the ambiguity class of a word: the sorted set of UPOS tags that the `tugalex` lexicon allows for the lower-case word form, for example `ADP|VERB` for `para`, or `none` for a word with no entry. The class comes from the lexicon only, never from a treebank:
+
+| Slot | Feature |
+| :--- | :--- |
+| 30–34 | The class of the word at position −2, −1, 0, +1 and +2. Padding marks the sentence edges. |
+| 35 | The class of the word and the class of the next word, as one value. |
+| 36 | The class of the previous word and the class of the word, as one value. |
+
+A class holds the readings of `tugatagger/data/ambiguous_pos.json` (made from `tugalex`), `NOUN` for a word with a listed noun gender or a source verb, `PROPN` for a toponym or a given name, `VERB` for an infinitive with deverbal nouns, and `NOUN` and `ADJ` for a gentilic.
+
+`lex-v1` needs `tugamorph` and `tugalex`:
+
+```bash
+uv pip install "tugatagger[onnx,tugamorph,lexicon]"
+```
+
+Without one of them, a `lex-v1` model does not load. `tagger.json` holds the version of both packages, and the loader logs one warning for each package whose major or minor version differs.
 
 ### Hashing
 
