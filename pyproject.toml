@@ -22,7 +22,7 @@ classifiers = [
 [project.optional-dependencies]
 spacy = ["spacy"]
 stanza = ["stanza"]
-lexicon = ["tugalex>=3.0.0a4"]
+lexicon = ["tugalex>=3.10.2a3"]
 tugamorph = ["tugamorph>=1.0.0a1"]
 brill = ["brill-postagger>=0.2.1a1"]
 onnx = ["onnxruntime", "numpy", "huggingface_hub"]
