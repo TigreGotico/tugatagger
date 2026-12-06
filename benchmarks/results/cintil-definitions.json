@@ -1,0 +1,12 @@
+{
+ "dataset": "cintil-definitions",
+ "status": "data not available",
+ "corpus_status": "reader ready, data not available",
+ "reason": "Set TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR to the directory of the corpus. Access: PORTULAN CLARIN, CC BY click-through licence, no account: https://portulanclarin.net/repository/download/2f2a00e4b92f11e1a404080027e73ea2eccd095ad8b0407989b2adb143ab6095/",
+ "access": "PORTULAN CLARIN, CC BY click-through licence, no account: https://portulanclarin.net/repository/download/2f2a00e4b92f11e1a404080027e73ea2eccd095ad8b0407989b2adb143ab6095/",
+ "env_var": "TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR",
+ "format_gap": "The ctag set is the CINTIL set of the concordancer tables. No standalone tagset document is saved",
+ "license": "CC BY 3.0",
+ "variety": "pt-PT",
+ "variety_evidence": "PORTULAN CLARIN page: geographic coverage Portugal"
+}

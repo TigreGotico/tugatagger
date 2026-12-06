@@ -1,0 +1,173 @@
+{
+ "tagset": "visl_floresta",
+ "name": "Floresta Sintá(c)tica word classes (VISL) to UD",
+ "sources": {
+  "word_classes": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+  "inflection": "visl/portsymbol.html, INFLECTION TAGS"
+ },
+ "punctuation": {
+  "rule": "A Floresta leaf that has no letter or digit is PUNCT"
+ },
+ "rows": [
+  {
+   "tag": "n",
+   "upos": "NOUN",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "prop",
+   "upos": "PROPN",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "adj",
+   "upos": "ADJ",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "v-fin",
+   "upos": [
+    "VERB",
+    "AUX"
+   ],
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+   "feats": {
+    "VerbForm": "Fin"
+   },
+   "note": "The page does not mark auxiliaries"
+  },
+  {
+   "tag": "v-inf",
+   "upos": [
+    "VERB",
+    "AUX"
+   ],
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+   "feats": {
+    "VerbForm": "Inf"
+   }
+  },
+  {
+   "tag": "v-ger",
+   "upos": [
+    "VERB",
+    "AUX"
+   ],
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+   "feats": {
+    "VerbForm": "Ger"
+   }
+  },
+  {
+   "tag": "v-pcp",
+   "upos": [
+    "VERB",
+    "ADJ",
+    "AUX"
+   ],
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+   "feats": {
+    "VerbForm": "Part"
+   },
+   "note": "The page shows an attributive use (adjective-like) and a verbal use"
+  },
+  {
+   "tag": "art",
+   "upos": "DET",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+   "feats": {
+    "PronType": "Art"
+   }
+  },
+  {
+   "tag": "pron-pers",
+   "upos": "PRON",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+   "feats": {
+    "PronType": "Prs"
+   }
+  },
+  {
+   "tag": "pron-det",
+   "upos": [
+    "DET",
+    "PRON"
+   ],
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+   "note": "The page defines it as a determiner pronoun, adjective-like"
+  },
+  {
+   "tag": "pron-indp",
+   "upos": "PRON",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)",
+   "note": "The page defines it as an independent pronoun, noun-like"
+  },
+  {
+   "tag": "adv",
+   "upos": "ADV",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "num",
+   "upos": "NUM",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "prp",
+   "upos": "ADP",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "in",
+   "upos": "INTJ",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "intj",
+   "upos": "INTJ",
+   "source": "observed in the Bosque 8.0 files (39 leaves)",
+   "note": "The saved symbol set names the class `in`. The Bosque 8.0 AD files write `intj` for the same class"
+  },
+  {
+   "tag": "conj-s",
+   "upos": "SCONJ",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  },
+  {
+   "tag": "conj-c",
+   "upos": "CCONJ",
+   "source": "visl/symbolset-floresta.html, section 2.3 Word classes (terminals)"
+  }
+ ],
+ "gaps": [
+  {
+   "tag": "n-adj",
+   "reason": "Occurs in Bosque 8.0 but is not in the saved Floresta symbol set"
+  },
+  {
+   "tag": "ec",
+   "reason": "Hyphen-separated prefix: portsymbol.html says the category is being phased out"
+  },
+  {
+   "tag": "x",
+   "reason": "Occurs in Bosque 8.0 but is not in the saved symbol set"
+  },
+  {
+   "tag": "pp",
+   "reason": "Occurs as a leaf tag in Bosque 8.0 and is not a word class in the saved symbol set"
+  },
+  {
+   "tag": "prp-",
+   "reason": "Not in the saved symbol set"
+  },
+  {
+   "tag": "inflection",
+   "reason": "Gender, number, case, person and tense in the AD parentheses are not converted in this version"
+  }
+ ],
+ "lossy": [
+  "UPOS and VerbForm or PronType only: the AD inflection is not converted.",
+  "v-fin, v-inf, v-ger, v-pcp and pron-det convert to a set of accepted UPOS values: the first value is the default on conversion to UD.",
+  "The page has no tag for an auxiliary verb, a possessive determiner or a relative pronoun as a separate class (those are secondary tags such as <poss>), so UD to Floresta returns the word class only."
+ ]
+}

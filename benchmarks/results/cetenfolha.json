@@ -1,0 +1,12 @@
+{
+ "dataset": "cetenfolha",
+ "status": "data not available",
+ "corpus_status": "reader unverified",
+ "reason": "Set TUGATAGGER_BENCH_CETENFOLHA_DIR to the directory of the corpus. Access: FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version",
+ "access": "FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version",
+ "env_var": "TUGATAGGER_BENCH_CETENFOLHA_DIR",
+ "format_gap": "No annotated vertical documentation for CETENFolha is saved: the layout of CETEMPúblico is assumed",
+ "license": "Free text by FTP, licence text not found",
+ "variety": "pt-BR",
+ "variety_evidence": "Linguateca page: Folha de S. Paulo 1994"
+}

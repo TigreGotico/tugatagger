@@ -1,0 +1,271 @@
+{
+ "dataset": "dantestocks",
+ "treebank": "UD_Portuguese-DANTEStocks",
+ "release": "r2.19",
+ "split": "test",
+ "license": "CC BY 4.0",
+ "variety": "pt-BR",
+ "variety_evidence": "README: 'a collection of Brazilian Portuguese tweets on the stock market domain'",
+ "words": "syntactic words (multiword tokens split)",
+ "versions": {
+  "tugatagger": "1.0.0a1",
+  "tugalex": "3.10.2a3",
+  "tugamorph": "1.1.0a1",
+  "brill-postagger": "0.2.1a1"
+ },
+ "sentences": 501,
+ "tokens": 10061,
+ "engines": {
+  "dummy": {
+   "accuracy": 62.32,
+   "unaligned_tokens": 1354,
+   "feats": null
+  },
+  "dummy+tugamorph": {
+   "accuracy": 61.79,
+   "unaligned_tokens": 1354,
+   "feats": null
+  },
+  "lexicon": {
+   "accuracy": 57.99,
+   "unaligned_tokens": 393,
+   "feats": null
+  },
+  "brill": {
+   "accuracy": 65.19,
+   "unaligned_tokens": 1354,
+   "feats": null
+  },
+  "rules": {
+   "accuracy": 65.67,
+   "unaligned_tokens": 1354,
+   "feats": null
+  },
+  "rules+tugamorph+lexicon": {
+   "accuracy": 66.56,
+   "unaligned_tokens": 1354,
+   "feats": {
+    "full": {
+     "tokens": 4572,
+     "correct": 583,
+     "accuracy": 12.75
+    },
+    "core": {
+     "tokens": 3827,
+     "correct": 603,
+     "accuracy": 15.76
+    },
+    "alltags": {
+     "tokens": 10061,
+     "correct": 4067,
+     "accuracy": 40.42
+    },
+    "features": {
+     "Mood": {
+      "tokens": 715,
+      "correct": 378,
+      "accuracy": 52.87
+     },
+     "Tense": {
+      "tokens": 593,
+      "correct": 356,
+      "accuracy": 60.03
+     },
+     "VerbForm": {
+      "tokens": 1006,
+      "correct": 659,
+      "accuracy": 65.51
+     },
+     "Person": {
+      "tokens": 799,
+      "correct": 392,
+      "accuracy": 49.06
+     },
+     "Number": {
+      "tokens": 3579,
+      "correct": 567,
+      "accuracy": 15.84
+     },
+     "Gender": {
+      "tokens": 2659,
+      "correct": 128,
+      "accuracy": 4.81
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 715,
+      "correct": 378,
+      "accuracy": 52.87
+     },
+     "Tense": {
+      "tokens": 593,
+      "correct": 356,
+      "accuracy": 60.03
+     },
+     "VerbForm": {
+      "tokens": 1000,
+      "correct": 653,
+      "accuracy": 65.3
+     },
+     "Person": {
+      "tokens": 720,
+      "correct": 392,
+      "accuracy": 54.44
+     },
+     "Number": {
+      "tokens": 791,
+      "correct": 466,
+      "accuracy": 58.91
+     },
+     "Gender": {
+      "tokens": 71,
+      "correct": 55,
+      "accuracy": 77.46
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 1305,
+      "predicted": 51,
+      "correct": 48
+     },
+     "Gender=Masc": {
+      "gold": 1354,
+      "predicted": 81,
+      "correct": 80
+     },
+     "Mood=Cnd": {
+      "gold": 7,
+      "predicted": 16,
+      "correct": 7
+     },
+     "Mood=Imp": {
+      "gold": 116,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 540,
+      "predicted": 440,
+      "correct": 362
+     },
+     "Mood=Sub": {
+      "gold": 52,
+      "predicted": 29,
+      "correct": 9
+     },
+     "Number=Plur": {
+      "gold": 653,
+      "predicted": 112,
+      "correct": 106
+     },
+     "Number=Sing": {
+      "gold": 2926,
+      "predicted": 506,
+      "correct": 461
+     },
+     "Person=1": {
+      "gold": 108,
+      "predicted": 66,
+      "correct": 40
+     },
+     "Person=2": {
+      "gold": 26,
+      "predicted": 25,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 665,
+      "predicted": 395,
+      "correct": 352
+     },
+     "Tense=Fut": {
+      "gold": 69,
+      "predicted": 43,
+      "correct": 30
+     },
+     "Tense=Imp": {
+      "gold": 16,
+      "predicted": 54,
+      "correct": 15
+     },
+     "Tense=Past": {
+      "gold": 146,
+      "predicted": 158,
+      "correct": 130
+     },
+     "Tense=Pres": {
+      "gold": 362,
+      "predicted": 214,
+      "correct": 181
+     },
+     "VerbForm=Fin": {
+      "gold": 715,
+      "predicted": 485,
+      "correct": 406
+     },
+     "VerbForm=Ger": {
+      "gold": 66,
+      "predicted": 62,
+      "correct": 58
+     },
+     "VerbForm=Inf": {
+      "gold": 148,
+      "predicted": 219,
+      "correct": 134
+     },
+     "VerbForm=Part": {
+      "gold": 77,
+      "predicted": 132,
+      "correct": 61
+     }
+    }
+   }
+  },
+  "onnx:logreg": {
+   "accuracy": 72.2,
+   "unaligned_tokens": 1354,
+   "feats": null,
+   "model": "logreg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "onnx:linearsvc": {
+   "accuracy": 72.17,
+   "unaligned_tokens": 1354,
+   "feats": null,
+   "model": "linearsvc",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "onnx:mlp": {
+   "accuracy": 71.68,
+   "unaligned_tokens": 1354,
+   "feats": null,
+   "model": "mlp",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  }
+ },
+ "feats_gold": {
+  "tokens_with_feats": 4572,
+  "tokens_with_core_feats": 3827,
+  "verb_tokens": 1000,
+  "verb_tokens_with_feats": 1000,
+  "by_feature": {
+   "Mood": 715,
+   "Tense": 593,
+   "VerbForm": 1006,
+   "Person": 799,
+   "Number": 3579,
+   "Gender": 2659
+  }
+ }
+}

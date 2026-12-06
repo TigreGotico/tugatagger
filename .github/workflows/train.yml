@@ -1,0 +1,82 @@
+name: Train model (no release)
+
+# A push to a train-run/<arch>-<seed> branch runs that architecture and seed, and a -grid suffix
+# searches the grid of the script, a -full suffix after it trains the full variant, and a -morph
+# suffix after that trains the morph-v1 features. Any other train-run/ name fails.
+# Trains a model and uploads it as a workflow artifact. It publishes nothing and pushes nothing.
+on:
+  push:
+    branches: ["train-run/**"]
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Training architecture
+        type: choice
+        options: [logreg, linearsvc, mlp]
+        default: logreg
+      exclude:
+        description: Datasets to leave out of training, separated by spaces (default none)
+        default: ""
+      variant:
+        description: clean leaves out the CC BY-NC-ND corpora (cordial-sin, cintil); full trains on every source
+        type: choice
+        options: [clean, full]
+        default: clean
+      balance:
+        description: Per-dataset sample weights
+        type: choice
+        options: [sqrt, equal, none]
+        default: sqrt
+      grid:
+        description: Search the grid of the script on macro dev UPOS
+        type: boolean
+        default: false
+      features:
+        description: Feature spec; morph-v1 needs tugamorph
+        type: choice
+        options: [window-v1, morph-v1]
+        default: window-v1
+      seed:
+        description: Random seed
+        default: "13"
+
+env:
+  DATA_ARGS: --balance ${{ inputs.balance || 'sqrt' }} ${{ inputs.exclude && format('--exclude {0}', inputs.exclude) || '' }}
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: |
+          uv venv
+          uv pip install --prerelease=allow -e ".[onnx,test,train,brill,lexicon,tugamorph]"
+      - name: Choose the architecture and seed
+        env:
+          INPUT_ARCH: ${{ inputs.arch }}
+          INPUT_SEED: ${{ inputs.seed }}
+          INPUT_GRID: ${{ inputs.grid }}
+          INPUT_VARIANT: ${{ inputs.variant }}
+          INPUT_FEATURES: ${{ inputs.features }}
+        run: .github/scripts/train_arch.sh "$GITHUB_REF_NAME" "$INPUT_ARCH" "$INPUT_SEED" "$INPUT_GRID" "$INPUT_VARIANT" "$INPUT_FEATURES" >> "$GITHUB_ENV"
+      - name: Check the training data
+        run: .venv/bin/python -m train.data --variant "$VARIANT" $DATA_ARGS
+      - name: Train (a run with no grid repeats the fit with the same seed)
+        run: .venv/bin/python -W ignore -m train.sklearn_${{ env.ARCH }} --out out/${{ env.ARCH }}-${{ env.FEATURES }} --features "$FEATURES" --variant "$VARIANT" $DATA_ARGS --seed "$SEED" $GRID $([ -z "$GRID" ] && echo --repeat)
+      - name: Benchmark every engine and the model
+        run: .venv/bin/python -m benchmarks.run --model out/${{ env.ARCH }}-${{ env.FEATURES }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCH }}-${{ env.SEED }}${{ env.GRID && '-grid' || '' }}-${{ env.VARIANT }}-${{ env.FEATURES }}
+          path: |
+            out/${{ env.ARCH }}-${{ env.FEATURES }}
+            benchmarks/results/*.json

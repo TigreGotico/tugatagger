@@ -1,0 +1,283 @@
+{
+ "engines": [
+  "rules+tugamorph+lexicon"
+ ],
+ "features": [
+  "Mood",
+  "Tense",
+  "VerbForm",
+  "Person",
+  "Number",
+  "Gender"
+ ],
+ "datasets": [
+  "bosque",
+  "gsd",
+  "pud",
+  "cintil",
+  "petrogold",
+  "porttinari",
+  "dantestocks",
+  "portjur",
+  "pprincipe",
+  "alienista",
+  "floresta-bosque",
+  "tycho",
+  "cordial-sin"
+ ],
+ "full": {
+  "bosque": [
+   12.46
+  ],
+  "gsd": [
+   5.22
+  ],
+  "pud": [
+   0.04
+  ],
+  "cintil": [
+   16.23
+  ],
+  "petrogold": [
+   11.93
+  ],
+  "porttinari": [
+   17.03
+  ],
+  "dantestocks": [
+   12.75
+  ],
+  "portjur": [
+   9.28
+  ],
+  "pprincipe": [
+   22.15
+  ],
+  "alienista": [
+   18.63
+  ],
+  "floresta-bosque": [
+   8.7
+  ],
+  "tycho": [
+   11.01
+  ],
+  "cordial-sin": [
+   36.66
+  ]
+ },
+ "core": {
+  "bosque": [
+   14.51
+  ],
+  "gsd": [
+   7.35
+  ],
+  "pud": [
+   0.04
+  ],
+  "cintil": [
+   17.02
+  ],
+  "petrogold": [
+   15.67
+  ],
+  "porttinari": [
+   19.76
+  ],
+  "dantestocks": [
+   15.76
+  ],
+  "portjur": [
+   13.15
+  ],
+  "pprincipe": [
+   23.58
+  ],
+  "alienista": [
+   20.1
+  ],
+  "floresta-bosque": [
+   19.38
+  ],
+  "tycho": [
+   11.01
+  ],
+  "cordial-sin": [
+   36.66
+  ]
+ },
+ "alltags": {
+  "bosque": [
+   37.83
+  ],
+  "gsd": [
+   56.85
+  ],
+  "pud": [
+   32.23
+  ],
+  "cintil": [
+   40.01
+  ],
+  "petrogold": [
+   36.55
+  ],
+  "porttinari": [
+   46.5
+  ],
+  "dantestocks": [
+   40.42
+  ],
+  "portjur": [
+   40.31
+  ],
+  "pprincipe": [
+   49.1
+  ],
+  "alienista": [
+   46.22
+  ],
+  "floresta-bosque": [
+   61.65
+  ],
+  "tycho": [
+   59.14
+  ],
+  "cordial-sin": [
+   69.58
+  ]
+ },
+ "by_feature": {
+  "bosque": {
+   "rules+tugamorph+lexicon": [
+    77.04,
+    74.99,
+    81.38,
+    66.32,
+    14.79,
+    5.01
+   ]
+  },
+  "gsd": {
+   "rules+tugamorph+lexicon": [
+    82.33,
+    80.22,
+    85.74,
+    70.98,
+    6.74,
+    2.15
+   ]
+  },
+  "pud": {
+   "rules+tugamorph+lexicon": [
+    86.86,
+    74.71,
+    77.78,
+    64.32,
+    16.81,
+    5.08
+   ]
+  },
+  "cintil": {
+   "rules+tugamorph+lexicon": [
+    80.04,
+    77.8,
+    82.87,
+    68.03,
+    17.0,
+    5.42
+   ]
+  },
+  "petrogold": {
+   "rules+tugamorph+lexicon": [
+    76.34,
+    74.95,
+    85.53,
+    74.28,
+    18.49,
+    11.84
+   ]
+  },
+  "porttinari": {
+   "rules+tugamorph+lexicon": [
+    78.38,
+    76.12,
+    82.69,
+    60.61,
+    18.61,
+    5.73
+   ]
+  },
+  "dantestocks": {
+   "rules+tugamorph+lexicon": [
+    52.87,
+    60.03,
+    65.51,
+    49.06,
+    15.84,
+    4.81
+   ]
+  },
+  "portjur": {
+   "rules+tugamorph+lexicon": [
+    72.26,
+    71.63,
+    81.79,
+    49.51,
+    13.07,
+    7.77
+   ]
+  },
+  "pprincipe": {
+   "rules+tugamorph+lexicon": [
+    79.89,
+    78.74,
+    82.84,
+    49.4,
+    23.4,
+    3.76
+   ]
+  },
+  "alienista": {
+   "rules+tugamorph+lexicon": [
+    82.03,
+    77.78,
+    84.31,
+    57.88,
+    19.46,
+    4.21
+   ]
+  },
+  "floresta-bosque": {
+   "rules+tugamorph+lexicon": [
+    null,
+    null,
+    78.66,
+    null,
+    null,
+    null
+   ]
+  },
+  "tycho": {
+   "rules+tugamorph+lexicon": [
+    66.82,
+    56.41,
+    74.98,
+    null,
+    6.53,
+    6.47
+   ]
+  },
+  "cordial-sin": {
+   "rules+tugamorph+lexicon": [
+    82.17,
+    56.25,
+    81.69,
+    79.67,
+    59.71,
+    3.97
+   ]
+  }
+ }
+}

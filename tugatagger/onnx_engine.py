@@ -1,0 +1,72 @@
+"""The `onnx` engine: one ONNX model and its `tagger.json`, see docs/onnx.md."""
+import json
+import logging
+import os
+from importlib.metadata import version
+from typing import List, Optional, Tuple
+
+import onnxruntime as ort
+from onnxruntime.capi.onnxruntime_pybind11_state import Fail, InvalidGraph, InvalidProtobuf, NoSuchFile
+
+# What InferenceSession raises for a corrupt, invalid or missing model file.
+LOAD_ERRORS = (Fail, InvalidGraph, InvalidProtobuf, NoSuchFile)
+
+from tugatagger.features import SPEC_PACKAGES, get_spec
+from tugatagger.span import split_words, tokenize
+
+MODEL_FILES = ("model.onnx", "tagger.json")
+LOG = logging.getLogger("tugatagger")
+
+
+class OnnxTagger:
+    """Tags every token of a sentence in one ONNX run; the tag is the argmax of the logits."""
+
+    def __init__(self, model_path: str, config: dict):
+        self.config = config
+        self.labels: List[str] = config["labels"]
+        self.extract = get_spec(config["features"]["name"])
+        self.feature_params: dict = config["features"]["params"]
+        # A probe run fails here, not at the first tag(), for a missing spec package or a bad param.
+        try:
+            self.extract(["probe"], **self.feature_params)
+        except TypeError as e:
+            raise ValueError(f"Feature params {self.feature_params} do not fit spec "
+                             f"'{config['features']['name']}': {e}") from e
+        package = SPEC_PACKAGES.get(config["features"]["name"])
+        if package:
+            trained, installed = config["features"].get(package), version(package)
+            if trained is None or trained.split(".")[:2] != installed.split(".")[:2]:
+                LOG.warning("Model features were made with %s %s, %s is installed; tags can differ.",
+                            package, trained, installed)
+        self.session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+
+    @classmethod
+    def load(cls, path_or_repo: str, revision: Optional[str] = None) -> "OnnxTagger":
+        """Load a local model directory, or a Hugging Face repo at `revision`."""
+        if os.path.isdir(path_or_repo):
+            paths = {name: os.path.join(path_or_repo, name) for name in MODEL_FILES}
+        else:
+            from huggingface_hub import hf_hub_download
+            paths = {name: hf_hub_download(repo_id=path_or_repo, filename=name, revision=revision)
+                     for name in MODEL_FILES}
+        with open(paths["tagger.json"], encoding="utf-8") as f:
+            config = json.load(f)
+        return cls(paths["model.onnx"], config)
+
+    def tag(self, sentence: str) -> List[Tuple[str, str]]:
+        """One (surface token, UPOS) pair per token.
+
+        The model trained on UD syntactic words, so each surface token is split first ("do" is
+        "de o", "Vi-o" is "Vi o") and keeps the tag of its first word, as the rules engine does.
+        """
+        tokens = [m.group() for m in tokenize(sentence)]
+        if not tokens:
+            return []
+        words, first = [], []
+        for token in tokens:
+            first.append(len(words))
+            words.extend(split_words(token))
+        ids = self.extract(words, **self.feature_params)
+        logits = self.session.run(["logits"], {"features": ids})[0]
+        tags = logits.argmax(axis=1)
+        return [(token, self.labels[tags[k]]) for token, k in zip(tokens, first)]
