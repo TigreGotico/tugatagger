@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.0a1](https://github.com/TigreGotico/tugatagger/tree/1.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.6a2...1.0.0a1)
+
+**Breaking changes:**
+
+- feat!: ONNX engine and auto fallback to rules [\#65](https://github.com/TigreGotico/tugatagger/pull/65) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.6.6a2](https://github.com/TigreGotico/tugatagger/tree/0.6.6a2) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.6a1...0.6.6a2)
