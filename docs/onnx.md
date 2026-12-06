@@ -39,18 +39,19 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 1. A `morph-v1` model. It loads only when `tugamorph` is installed.
 2. A `window-v1` model. It needs no `tugamorph`.
-3. The `rules` engine, when no model loads.
+3. The Brill tagger, when no model loads and the `brill` extra is installed.
+4. The `rules` engine, when nothing above loads.
 
-`auto` uses the first model that loads. `DEFAULT_MODELS` is empty because no default model is published, so `auto` uses the `rules` engine with no warning in every install.
+`auto` uses the first model that loads. `DEFAULT_MODELS` is empty, so `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning in either install.
 
 A missing optional package is not an error for a default model. When `onnxruntime` or `tugamorph` is not installed, `auto` logs a debug message and tries the next item. Any other failure logs one warning for that model, and `auto` tries the next item. These causes give a warning:
 
 - A model file is missing or corrupt, `tagger.json` is not valid, or the Hugging Face download fails, for example offline.
 - `tagger.json` names a feature spec that the package does not know, or parameters that the spec does not accept.
 
-When you give `model`, every failure logs one warning, a missing package too, and `auto` uses the `rules` engine.
+When you give `model`, every failure logs one warning, a missing package too, and `auto` goes to Brill, then the `rules` engine.
 
-`auto` does not use Brill or spaCy. Use `engine="brill"` or `engine="spacy"` to tag with them.
+A missing `brill-postagger` or `nltk` is a debug message. These Brill load failures log one warning, and `auto` uses the `rules` engine: `OSError`, `pickle.UnpicklingError`, `EOFError`, `AttributeError` and `LookupError`. A missing `punkt_tab` tokenizer, for example offline, is a `LookupError`. `auto` does not use spaCy. Use `engine="spacy"` to tag with it.
 
 ## Model contract
 

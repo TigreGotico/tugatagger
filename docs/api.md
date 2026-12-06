@@ -28,7 +28,7 @@ Create a tagger that uses one backend. `engine` takes one of `"auto"`, `"onnx"`,
 The constructor loads the backend that `engine` names:
 
 - `"onnx"`, `"spacy"`, `"brill"`, `"stanza"` and `"lexicon"` load in strict mode. A load failure raises an error.
-- `"auto"` loads `model`, else the first model in `DEFAULT_MODELS` that loads, as ONNX. When no model loads, it uses the rules engine. See [ONNX models](onnx.md).
+- `"auto"` loads `model`, else the first model in `DEFAULT_MODELS` that loads, as ONNX. When no model loads, it loads Brill, and when Brill does not load either, it uses the rules engine. See [ONNX models](onnx.md).
 - `"rules"` loads tugalex in non-strict mode, when it is installed.
 - `"dummy"` loads nothing.
 
@@ -88,7 +88,7 @@ Each method returns the same `List[Tuple[str, str]]` shape as `tag()`.
 
 ### `tag_auto(sentence)`
 
-Tags with the ONNX model when it loaded. Otherwise it returns `tag_rules(sentence)`, so the method runs without the optional packages.
+Tags with the ONNX model when it loaded. Otherwise it tags with the Brill tagger when that loaded, and else returns `tag_rules(sentence)`, so the method runs without the optional packages. The Brill and ONNX paths return UPOS tags only: `analyze()`, lemmas and features always come from the rules engine.
 
 ### `tag_onnx(sentence)`
 
@@ -96,7 +96,7 @@ Tags with the ONNX model. It needs the `onnx` extra. See [ONNX models](onnx.md).
 
 ### `tag_brill(sentence)`
 
-Tags with the Brill transformation-based tagger, a baseline. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%. It needs the `brill` extra. The model loads on the first call when the tagger is not already loaded.
+Tags with the Brill transformation-based tagger, a baseline and the `auto` fallback. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%. Brill tokenizes with nltk, so it leaves 1721 PUD tokens unaligned, against 11 for `rules`. It needs the `brill` extra. The model loads on the first call when the tagger is not already loaded.
 
 ### `tag_spacy(sentence)`
 
@@ -123,6 +123,8 @@ print(TugaTagger.tag_dummy("Ela correu rapidamente."))
 ```text
 [('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
 ```
+
+The output has tugamorph installed. Without it, `correu` is `NOUN`.
 
 ## Loader methods
 
