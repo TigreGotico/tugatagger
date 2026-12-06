@@ -83,6 +83,7 @@ def _block_import(monkeypatch, module):
 
 
 def test_auto_without_tugamorph_uses_rules(caplog, monkeypatch, morph_dir):
+    monkeypatch.setitem(sys.modules, "brill_postaggers", None)
     tagger = TugaTagger("rules")  # the rules engine loads its own tugamorph before the patch
     features._analyzer.cache_clear()
     _block_import(monkeypatch, "tugamorph")
@@ -149,6 +150,7 @@ def test_chain_without_tugamorph_uses_window_model(chain, caplog, monkeypatch):
 
 
 def test_chain_without_onnxruntime_uses_rules(chain, caplog, monkeypatch):
+    monkeypatch.setitem(sys.modules, "brill_postaggers", None)
     monkeypatch.delitem(sys.modules, "tugatagger.onnx_engine")
     _block_import(monkeypatch, "onnxruntime")
     with caplog.at_level(logging.WARNING, logger="tugatagger"):

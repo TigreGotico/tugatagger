@@ -15,7 +15,7 @@ All backends return the same `(token, tag)` pairs. The choice depends on accurac
 
 | Engine | Dependency | Reads context | Notes |
 | :--- | :--- | :--- | :--- |
-| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else the rules engine. No model is published yet, so `auto` uses the rules engine. |
+| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else Brill when the `brill` extra is installed, else the rules engine. No model is published yet, so `auto` uses Brill with the extra and the rules engine without it. |
 | `onnx` | `onnxruntime`, `numpy`, `huggingface_hub` | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `rules` | none | yes | Rule engine that returns spans. Always available. |
 | `spacy` | `spacy` and a model | yes | Statistical model. The heaviest install. |
@@ -40,7 +40,7 @@ print(TugaTagger(engine="rules").tag(sentence))
 
 ## How `auto` falls back
 
-`auto` tries to load the default ONNX model when the tagger is created. When no model is set, `auto` uses the rules engine. When a model is set but does not load, `auto` logs one warning and uses the rules engine. The same code runs in every environment:
+`auto` tries to load the default ONNX model when the tagger is created. The order is a `morph-v1` ONNX model, a `window-v1` ONNX model, the Brill tagger, then the rules engine. When no model is set, `auto` uses Brill when the `brill` extra is installed, else the rules engine. When a model is set but does not load, `auto` logs one warning and goes to the next step. When Brill does not load for a reason other than a missing package, `auto` logs one warning and uses the rules engine. A missing optional package logs only a debug message. The same code runs in every environment:
 
 ```python
 from tugatagger import TugaTagger
@@ -53,7 +53,7 @@ print(tagger.tag("Ela correu rapidamente."))
 [('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
 ```
 
-No default model is published, so the output above is from the rules engine. `auto` does not use `brill` or `spacy`. [ONNX models](onnx.md) lists each cause of the fallback.
+No default model is published, so the output above is from Brill when the `brill` extra is installed and from the rules engine otherwise. `auto` does not use `spacy`. [ONNX models](onnx.md) lists each cause of the fallback.
 
 ## The heuristic tagger
 

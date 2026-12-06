@@ -16,7 +16,7 @@ uv pip install tugatagger                       # core: the "rules" and "dummy" 
 uv pip install "tugatagger[onnx,tugamorph]"     # the recommended install: onnx engine and morph-v1 models
 uv pip install "tugatagger[lexicon]"            # adds the lexicon engine (tugalex)
 uv pip install "tugatagger[tugamorph]"          # adds tugamorph verbal analysis to the rules engine
-uv pip install "tugatagger[brill]"              # adds the brill engine, a baseline
+uv pip install "tugatagger[brill]"              # adds the brill engine, a baseline and the `auto` fallback
 uv pip install "tugatagger[spacy]"              # adds the spacy engine; then download a model:
 python -m spacy download pt_core_news_lg
 ```
@@ -50,7 +50,7 @@ The `engine` argument takes one of eight values:
 
 | Engine | Needs | Reads context | What it does |
 | :--- | :--- | :--- | :--- |
-| `auto` | nothing extra | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else `rules`. No model is published yet, so `auto` uses `rules`. |
+| `auto` | nothing extra | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else `brill` when the `brill` extra is installed, else `rules`. No model is published yet, so `auto` uses `brill` with the extra and `rules` without it. |
 | `onnx` | `tugatagger[onnx]` and a model | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
 | `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |
@@ -73,7 +73,7 @@ print(TugaTagger(engine="rules").tag("Vou ao mercado comprar pão."))
 
 The `rules` engine tags `ao` correctly as `ADP`, but it tags `mercado` as `ADJ`, which is wrong. Issue #83 tracks it.
 
-`auto` is the default. The same code runs with or without the `onnx` extra. Without a model, `auto` gives the tags of the `rules` engine.
+`auto` is the default. The same code runs with or without the `onnx` extra. Without a model, `auto` gives the tags of the `brill` engine when the `brill` extra is installed, else the tags of the `rules` engine.
 
 ## Next steps
 

@@ -35,7 +35,7 @@ rapidamente -> ADV
 . -> PUNCT
 ```
 
-The default engine is `auto`. It uses a trained ONNX model when one loads, and the `rules` engine otherwise. See [Advanced](docs/advanced.md) for the other engines.
+The default engine is `auto`. It uses a trained ONNX model when one loads, else the Brill tagger when the `brill` extra is installed, else the `rules` engine. See [Advanced](docs/advanced.md) for the other engines.
 
 ## Documentation
 

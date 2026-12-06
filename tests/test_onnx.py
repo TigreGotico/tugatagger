@@ -2,6 +2,7 @@
 import builtins
 import json
 import logging
+import sys
 from pathlib import Path
 
 import numpy as np
@@ -95,6 +96,12 @@ def test_unknown_feature_spec_refused(tmp_path, weights):
         OnnxTagger.load(str(path))
 
 
+@pytest.fixture(autouse=True)
+def no_brill(monkeypatch):
+    """Without Brill, the `auto` fallback after a failed model is the rules engine."""
+    monkeypatch.setitem(sys.modules, "brill_postaggers", None)
+
+
 def test_auto_loads_onnx_model(model_dir, caplog):
     with caplog.at_level(logging.WARNING, logger="tugatagger"):
         tagger = TugaTagger("auto", model=str(model_dir))
@@ -143,7 +150,6 @@ def test_auto_with_bad_feature_spec_uses_rules(caplog, tmp_path, weights):
 
 
 def test_auto_without_onnxruntime_uses_rules(caplog, monkeypatch, model_dir):
-    import sys
     real_import = builtins.__import__
 
     def no_onnxruntime(name, *args, **kwargs):
@@ -170,3 +176,16 @@ def test_auto_with_bad_feature_params_uses_rules(caplog, model_dir):
     config["features"]["params"] = {"dimm": DIM}
     (model_dir / "tagger.json").write_text(json.dumps(config))
     _assert_rules_with_one_warning(caplog, model=str(model_dir))
+
+
+def test_auto_with_onnx_model_never_loads_brill(model_dir, monkeypatch):
+    monkeypatch.undo()  # drop the no_brill block: Brill is installed, but it must stay unloaded
+
+    def fail(name):
+        raise AssertionError("Brill loaded")
+
+    import brill_postaggers
+    monkeypatch.setattr(brill_postaggers.BrillPostagger, "from_pretrained", fail)
+    tagger = TugaTagger("auto", model=str(model_dir))
+    assert tagger._brill is None
+    assert tagger.tag(SENTENCES[0]) == TugaTagger("onnx", model=str(model_dir)).tag(SENTENCES[0])
