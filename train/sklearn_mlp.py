@@ -30,6 +30,8 @@ def add_args(parser):
 
 def candidates(args):
     grid = GRID if args.grid else [(args.dim, args.hidden, LEARNING_RATE)]
+    if args.dim_given:
+        grid = [(args.dim, hidden, lr) for _, hidden, lr in grid]
     return [(dim, MLPClassifier(hidden_layer_sizes=(hidden,), batch_size=BATCH, learning_rate_init=lr,
                                 random_state=args.seed)) for dim, hidden, lr in grid]
 

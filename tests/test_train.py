@@ -185,29 +185,29 @@ def test_featurize_drops_tokens_with_no_upos():
 ARCH_SCRIPT = Path(__file__).parents[1] / ".github" / "scripts" / "train_arch.sh"
 
 
-def choose(branch, arch="", seed="", grid="false", variant="", features=""):
-    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed, grid, variant, features], capture_output=True, text=True)
+def choose(branch, arch="", seed="", grid="false", variant="", features="", dim="", quantize=""):
+    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed, grid, variant, features, dim, quantize], capture_output=True, text=True)
 
 
 def test_train_branch_name_sets_arch_and_seed():
-    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7", "GRID=", "VARIANT=clean", "FEATURES=window-v1"]
+    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7", "GRID=", "VARIANT=clean", "FEATURES=window-v1", "DIM_ARG=", "QUANTIZE_ARG="]
 
 
 def test_grid_suffix_sets_grid():
-    assert choose("train-run/linearsvc-3-grid").stdout.split() == ["ARCH=linearsvc", "SEED=3", "GRID=--grid", "VARIANT=clean", "FEATURES=window-v1"]
+    assert choose("train-run/linearsvc-3-grid").stdout.split() == ["ARCH=linearsvc", "SEED=3", "GRID=--grid", "VARIANT=clean", "FEATURES=window-v1", "DIM_ARG=", "QUANTIZE_ARG="]
 
 
 @pytest.mark.parametrize("branch, grid", [("train-run/mlp-7-full", "GRID="), ("train-run/mlp-7-grid-full", "GRID=--grid")])
 def test_full_suffix_sets_the_full_variant(branch, grid):
-    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, "VARIANT=full", "FEATURES=window-v1"]
+    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, "VARIANT=full", "FEATURES=window-v1", "DIM_ARG=", "QUANTIZE_ARG="]
 
 
 def test_dispatch_variant_input():
-    assert choose("dev", "mlp", "1", "false", "full").stdout.split()[-2] == "VARIANT=full"
+    assert choose("dev", "mlp", "1", "false", "full").stdout.split()[3] == "VARIANT=full"
 
 
 def test_dispatch_features_input():
-    assert choose("dev", "mlp", "1", "false", "clean", "morph-v1").stdout.split()[-1] == "FEATURES=morph-v1"
+    assert choose("dev", "mlp", "1", "false", "clean", "morph-v1").stdout.split()[4] == "FEATURES=morph-v1"
 
 
 @pytest.mark.parametrize("branch, grid, variant", [
@@ -216,7 +216,7 @@ def test_dispatch_features_input():
     ("train-run/mlp-7-full-morph", "GRID=", "VARIANT=full"),
     ("train-run/mlp-7-grid-full-morph", "GRID=--grid", "VARIANT=full")])
 def test_morph_suffix_sets_morph_v1(branch, grid, variant):
-    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, variant, "FEATURES=morph-v1"]
+    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, variant, "FEATURES=morph-v1", "DIM_ARG=", "QUANTIZE_ARG="]
 
 
 def test_variant_clean_leaves_out_the_nd_corpora():
@@ -245,8 +245,8 @@ def test_dispatch_seed_must_be_digits(seed):
 
 
 def test_dispatch_inputs_and_defaults():
-    assert choose("dev", "linearsvc", "5", "true").stdout.split() == ["ARCH=linearsvc", "SEED=5", "GRID=--grid", "VARIANT=clean", "FEATURES=window-v1"]
-    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13", "GRID=", "VARIANT=clean", "FEATURES=window-v1"]
+    assert choose("dev", "linearsvc", "5", "true").stdout.split() == ["ARCH=linearsvc", "SEED=5", "GRID=--grid", "VARIANT=clean", "FEATURES=window-v1", "DIM_ARG=", "QUANTIZE_ARG="]
+    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13", "GRID=", "VARIANT=clean", "FEATURES=window-v1", "DIM_ARG=", "QUANTIZE_ARG="]
 
 
 @pytest.mark.parametrize("branch", ["train-run/mlp-13-v2", "train-run/svm-1", "train-run/mlp",
@@ -282,3 +282,89 @@ def test_morph_v1_script_round_trip(tmp_path, monkeypatch):
     tagged = OnnxTagger.load(str(out)).tag("O gato come .")
     assert [w for w, _ in tagged] == ["O", "gato", "come", "."]
     assert {t for _, t in tagged} <= set(config["labels"])
+
+
+def test_dim_and_quantize_inputs_become_arguments():
+    out = choose("dev", "logreg", "1", "false", "clean", "window-v1", "65536", "int16").stdout
+    assert "DIM_ARG=--dim 65536" in out and "QUANTIZE_ARG=--quantize int16" in out
+
+
+@pytest.mark.parametrize("dim, quantize", [("1000", "none"), ("abc", "none"), ("65536", "int8")])
+def test_bad_dim_or_quantize_fails(dim, quantize):
+    assert choose("dev", "logreg", "1", "false", "clean", "window-v1", dim, quantize).returncode == 1
+
+
+def fit_logreg():
+    ids, tags = featurize(EXAMPLES, DIM)
+    return SGDClassifier(loss="log_loss", max_iter=20, tol=None, random_state=0).fit(one_hot(ids, DIM), tags), ids
+
+
+def logits_of(path, ids):
+    import onnxruntime as ort
+    return ort.InferenceSession(str(path / "model.onnx"), providers=["CPUExecutionProvider"]).run(["logits"], {"features": ids})[0]
+
+
+def test_int16_export_matches_float_logits(tmp_path):
+    import onnx
+    model, ids = fit_logreg()
+    (tmp_path / "f").mkdir()
+    (tmp_path / "q").mkdir()
+    assert export_linear(model, DIM, tmp_path / "f") is None
+    scale = export_linear(model, DIM, tmp_path / "q", "int16")
+    assert scale == pytest.approx(np.abs(model.coef_).max() / 32767)
+    table = {t.name: t for t in onnx.load(str(tmp_path / "q" / "model.onnx")).graph.initializer}["W"]
+    assert table.data_type == onnx.TensorProto.INT16
+    float_logits, int_logits = logits_of(tmp_path / "f", ids), logits_of(tmp_path / "q", ids)
+    assert np.abs(float_logits - int_logits).max() <= scale / 2 * ids.shape[1] + 1e-5
+    assert (float_logits.argmax(1) == int_logits.argmax(1)).all()
+
+
+def test_int16_model_loads_in_the_engine(tmp_path):
+    model, ids = fit_logreg()
+    export_linear(model, DIM, tmp_path, "int16")
+    labels = [str(c) for c in model.classes_]
+    (tmp_path / "tagger.json").write_text(
+        '{"labels": %s, "features": {"name": "window-v1", "params": {"dim": %d}}}' % (str(labels).replace("'", '"'), DIM))
+    tagged = OnnxTagger.load(str(tmp_path)).tag("O gato come .")
+    assert [t for _, t in tagged] == ["DET", "NOUN", "VERB", "PUNCT"]
+
+
+def run_linear(tmp_path, monkeypatch, *extra):
+    from train import common, sklearn_logreg
+    pooled = {"bosque": {"train": EXAMPLES, "dev": [(["A", "gata", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])], "test": []}, "gsd": {"train": [], "dev": [], "test": [ex("O gato corre .")]}}
+    monkeypatch.setattr(common, "build", lambda sources, seed, cap: guard(pooled, ["bosque"]))
+    monkeypatch.setattr("sys.argv", ["logreg", *extra])
+    monkeypatch.chdir(tmp_path)
+    common.run("", "out/logreg", 2 ** 18, sklearn_logreg.candidates, export_linear)
+    out = tmp_path / "out" / "logreg-window-v1"
+    return out, json.loads((out / "tagger.json").read_text())
+
+
+def table_rows(out):
+    import onnx
+    return {t.name: t for t in onnx.load(str(out / "model.onnx")).graph.initializer}["W"].dims[0]
+
+
+def test_dim_option_sets_the_table_rows(tmp_path, monkeypatch):
+    out, config = run_linear(tmp_path, monkeypatch, "--dim", "1024")
+    assert table_rows(out) == 1024
+    assert config["dim"] == 1024 and config["features"]["params"]["dim"] == 1024
+    assert (config["quantize"], config["scale"]) == ("none", None)
+
+
+def test_quantize_option_records_scale(tmp_path, monkeypatch):
+    out, config = run_linear(tmp_path, monkeypatch, "--dim", "1024", "--quantize", "int16")
+    assert config["quantize"] == "int16" and config["scale"] > 0 and config["dim"] == 1024
+
+
+def test_dim_fixes_the_mlp_grid(tmp_path, monkeypatch):
+    from train import sklearn_mlp
+    monkeypatch.setattr("sys.argv", ["mlp"])
+    args = type("A", (), {"grid": True, "dim": 2048, "dim_given": True, "hidden": 8, "seed": 0})()
+    assert {dim for dim, _ in sklearn_mlp.candidates(args)} == {2048}
+
+
+@pytest.mark.parametrize("extra", [("--dim", "1000"), ("--quantize", "int16")])
+def test_bad_dim_or_quantize_option_exits(tmp_path, monkeypatch, extra):
+    with pytest.raises(SystemExit):
+        run_script(tmp_path, monkeypatch, *extra)

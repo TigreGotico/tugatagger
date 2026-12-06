@@ -76,7 +76,7 @@ The weights are scaled so that the weighted token count equals the token count. 
 
 ## Train a model
 
-Each script takes the same options: `--features`, `--out`, `--sources`, `--exclude`, `--balance`, `--dim`, `--seed`, `--grid`, `--max-sentences` and `--repeat`. The shared steps are in `common.py`.
+Each script takes the same options: `--features`, `--out`, `--sources`, `--exclude`, `--balance`, `--dim`, `--quantize`, `--seed`, `--grid`, `--max-sentences` and `--repeat`. The shared steps are in `common.py`.
 
 ```bash
 python -m train.sklearn_logreg --repeat
@@ -97,6 +97,12 @@ The two linear models export one graph: gather one weight row for each id, sum t
 
 Each script writes `model.onnx` and `tagger.json`, and stops when the ONNX labels and the scikit-learn labels differ on one token of a test part. `tagger.json` records the sources, the counts of each dataset, the balance mode and weights, the grid, the selected model, the dev and test UPOS of each dataset, and the terms of each source.
 
+### Model size
+
+The weight table of `model.onnx` has one row per hash bucket, so its size is proportional to `--dim`. `--dim` takes a power of two. With `--grid`, a given `--dim` fixes the dim, and the grid searches the other hyperparameters only. Without `--dim`, the script uses its default dim, and the grid of `sklearn_mlp` uses its own dims. `tagger.json` records the dim in `dim`.
+
+`--quantize int16` is for the two linear models. It stores the weight table as int16 with one float32 scale, `max|W| / 32767`, which cuts the table to half its float32 size. The graph gathers int16 rows, casts them to float32, sums them, multiplies the sum by the scale and adds the bias. Each logit differs from the float32 logit by at most `scale / 2` for each id of the token. `tagger.json` records `quantize` (`none` or `int16`) and `scale` (null when `quantize` is `none`). The engine loads both forms with no change: the input is int64 `features` and the output is float32 `logits`.
+
 ## Benchmark a model
 
 ```bash
@@ -108,7 +114,7 @@ Each dataset with a train part in the model is in-domain: its benchmark JSON has
 
 ## Train on GitHub
 
-The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. The suffix `-morph` after those trains the morph-v1 features, for example `train-run/mlp-13-grid-full-morph`. The dispatch input `features` does the same. With no `-morph`, the run uses window-v1. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
+The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. The suffix `-morph` after those trains the morph-v1 features, for example `train-run/mlp-13-grid-full-morph`. The dispatch input `features` does the same. The dispatch inputs `dim` (a power of two, empty for the default) and `quantize` (`none` or `int16`) set the options of the same names. A bad `dim` or `quantize` fails the run. The workflow uploads the model directory as soon as the training ends, before the benchmark, and uploads the result files in a second artifact even when the benchmark fails, so a failed benchmark never loses a trained model. With no `-morph`, the run uses window-v1. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
 
 ## Data terms
 

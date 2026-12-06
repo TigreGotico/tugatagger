@@ -1,7 +1,7 @@
 """Train a logistic-regression UPOS tagger on window-v1 features and export it to ONNX.
 
     python -m train.sklearn_logreg --out out/logreg [--sources ...] [--exclude ...] [--balance sqrt]
-        [--dim 262144] [--grid] [--max-sentences N] [--repeat]
+        [--dim 262144] [--quantize int16] [--grid] [--max-sentences N] [--repeat]
 
 The model is linear in a one-hot of the hashed ids, so the ONNX graph gathers one weight
 row per id, sums the rows of each token and adds the bias. The output directory follows
