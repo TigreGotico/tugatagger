@@ -73,15 +73,15 @@ def test_dummy_tags_final_stop_as_punct():
     assert TugaTagger("dummy").tag("O sofá.")[-1] == (".", "PUNCT")
 
 
-def test_auto_without_nltk_tokenizer_uses_rules_with_one_warning(no_models, monkeypatch, caplog):
+def test_brill_works_without_nltk_tokenizer(no_models, monkeypatch):
     import nltk
 
     def missing(path):
         raise LookupError("punkt_tab not found")
 
     monkeypatch.setattr(nltk.data, "find", missing)
-    with caplog.at_level(logging.WARNING, logger="tugatagger"):
-        tagger = TugaTagger("auto")
-    assert tagger._brill is None
-    assert [tagger.tag(s) for s in SENTENCES] == [TugaTagger("rules").tag(s) for s in SENTENCES]
-    assert len(caplog.records) == 1
+    for engine in ("brill", "auto"):
+        tagger = TugaTagger(engine)
+        assert tagger._brill is not None
+        assert tagger.tag("O sofá é confortável.") == [
+            ("O", "DET"), ("sofá", "NOUN"), ("é", "AUX"), ("confortável", "ADJ"), (".", "PUNCT")]
