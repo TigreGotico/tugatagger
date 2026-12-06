@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.4.1a1](https://github.com/TigreGotico/tugatagger/tree/3.4.1a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.4.0a1...3.4.1a1)
+
+**Merged pull requests:**
+
+- fix: long training sentences no longer exhaust GPU memory in bilstm\_chars [\#112](https://github.com/TigreGotico/tugatagger/pull/112) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.4.0a1](https://github.com/TigreGotico/tugatagger/tree/3.4.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.3.0a1...3.4.0a1)
