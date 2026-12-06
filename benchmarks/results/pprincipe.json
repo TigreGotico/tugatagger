@@ -8,7 +8,7 @@
  "variety_evidence": "Literary portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "1.0.0a1",
+  "tugatagger": "3.1.2a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -19,27 +19,42 @@
   "dummy": {
    "accuracy": 72.2,
    "unaligned_tokens": 0,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 16026,
+   "surface_accuracy": 71.28,
+   "surface_unaligned_tokens": 10
   },
   "dummy+tugamorph": {
    "accuracy": 76.41,
    "unaligned_tokens": 0,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 16026,
+   "surface_accuracy": 75.12,
+   "surface_unaligned_tokens": 10
   },
   "lexicon": {
    "accuracy": 74.95,
    "unaligned_tokens": 222,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 16026,
+   "surface_accuracy": 61.24,
+   "surface_unaligned_tokens": 2673
   },
   "brill": {
    "accuracy": 86.68,
    "unaligned_tokens": 0,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 16026,
+   "surface_accuracy": 82.6,
+   "surface_unaligned_tokens": 10
   },
   "rules": {
    "accuracy": 76.92,
    "unaligned_tokens": 0,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 16026,
+   "surface_accuracy": 77.39,
+   "surface_unaligned_tokens": 10
   },
   "rules+tugamorph+lexicon": {
    "accuracy": 83.45,
@@ -226,7 +241,10 @@
       "correct": 153
      }
     }
-   }
+   },
+   "surface_tokens": 16026,
+   "surface_accuracy": 83.67,
+   "surface_unaligned_tokens": 10
   },
   "onnx:logreg": {
    "accuracy": 90.64,
@@ -253,6 +271,230 @@
    "unaligned_tokens": 0,
    "feats": null,
    "model": "mlp",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "rules+tugamorph": {
+   "accuracy": 83.43,
+   "unaligned_tokens": 0,
+   "feats": {
+    "full": {
+     "tokens": 10008,
+     "correct": 2210,
+     "accuracy": 22.08
+    },
+    "core": {
+     "tokens": 9543,
+     "correct": 2243,
+     "accuracy": 23.5
+    },
+    "alltags": {
+     "tokens": 16800,
+     "correct": 8241,
+     "accuracy": 49.05
+    },
+    "features": {
+     "Mood": {
+      "tokens": 2253,
+      "correct": 1791,
+      "accuracy": 79.49
+     },
+     "Tense": {
+      "tokens": 2178,
+      "correct": 1714,
+      "accuracy": 78.7
+     },
+     "VerbForm": {
+      "tokens": 2925,
+      "correct": 2414,
+      "accuracy": 82.53
+     },
+     "Person": {
+      "tokens": 3518,
+      "correct": 1730,
+      "accuracy": 49.18
+     },
+     "Number": {
+      "tokens": 8842,
+      "correct": 2059,
+      "accuracy": 23.29
+     },
+     "Gender": {
+      "tokens": 5688,
+      "correct": 214,
+      "accuracy": 3.76
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 2253,
+      "correct": 1791,
+      "accuracy": 79.49
+     },
+     "Tense": {
+      "tokens": 2178,
+      "correct": 1714,
+      "accuracy": 78.7
+     },
+     "VerbForm": {
+      "tokens": 2825,
+      "correct": 2338,
+      "accuracy": 82.76
+     },
+     "Person": {
+      "tokens": 2261,
+      "correct": 1730,
+      "accuracy": 76.51
+     },
+     "Number": {
+      "tokens": 2355,
+      "correct": 1903,
+      "accuracy": 80.81
+     },
+     "Gender": {
+      "tokens": 94,
+      "correct": 77,
+      "accuracy": 81.91
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 2212,
+      "predicted": 76,
+      "correct": 73
+     },
+     "Gender=Masc": {
+      "gold": 3476,
+      "predicted": 142,
+      "correct": 141
+     },
+     "Mood=Cnd": {
+      "gold": 38,
+      "predicted": 37,
+      "correct": 28
+     },
+     "Mood=Imp": {
+      "gold": 37,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 2062,
+      "predicted": 1740,
+      "correct": 1685
+     },
+     "Mood=Sub": {
+      "gold": 116,
+      "predicted": 88,
+      "correct": 78
+     },
+     "Number=Plur": {
+      "gold": 1494,
+      "predicted": 311,
+      "correct": 303
+     },
+     "Number=Sing": {
+      "gold": 7348,
+      "predicted": 1783,
+      "correct": 1756
+     },
+     "Person=1": {
+      "gold": 997,
+      "predicted": 293,
+      "correct": 287
+     },
+     "Person=2": {
+      "gold": 387,
+      "predicted": 115,
+      "correct": 91
+     },
+     "Person=3": {
+      "gold": 2134,
+      "predicted": 1468,
+      "correct": 1352
+     },
+     "Tense=Fut": {
+      "gold": 139,
+      "predicted": 147,
+      "correct": 131
+     },
+     "Tense=Imp": {
+      "gold": 312,
+      "predicted": 369,
+      "correct": 299
+     },
+     "Tense=Past": {
+      "gold": 699,
+      "predicted": 617,
+      "correct": 611
+     },
+     "Tense=Pqp": {
+      "gold": 39,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Tense=Pres": {
+      "gold": 989,
+      "predicted": 695,
+      "correct": 673
+     },
+     "VerbForm=Fin": {
+      "gold": 2253,
+      "predicted": 1865,
+      "correct": 1816
+     },
+     "VerbForm=Ger": {
+      "gold": 58,
+      "predicted": 55,
+      "correct": 54
+     },
+     "VerbForm=Inf": {
+      "gold": 420,
+      "predicted": 461,
+      "correct": 391
+     },
+     "VerbForm=Part": {
+      "gold": 194,
+      "predicted": 218,
+      "correct": 153
+     }
+    }
+   },
+   "surface_tokens": 16026,
+   "surface_accuracy": 83.65,
+   "surface_unaligned_tokens": 10
+  },
+  "rules+lexicon": {
+   "accuracy": 76.92,
+   "unaligned_tokens": 0,
+   "feats": null,
+   "surface_tokens": 16026,
+   "surface_accuracy": 77.39,
+   "surface_unaligned_tokens": 10
+  },
+  "spacy": {
+   "accuracy": 92.02,
+   "unaligned_tokens": 0,
+   "feats": null,
+   "surface_tokens": 16026,
+   "surface_accuracy": 92.07,
+   "surface_unaligned_tokens": 13,
+   "model": "pt_core_news_lg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "stanza": {
+   "accuracy": 95.15,
+   "unaligned_tokens": 0,
+   "feats": null,
+   "surface_tokens": 16026,
+   "surface_accuracy": 94.57,
+   "surface_unaligned_tokens": 56,
+   "model": "pt",
    "trained_on": [
     "bosque"
    ],

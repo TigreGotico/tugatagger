@@ -242,3 +242,12 @@ def test_rules_engines_are_an_ablation_of_the_optional_packages():
     rules = {name: set(blocked) for name, (kind, blocked) in ENGINES.items() if kind == "rules"}
     assert rules == {"rules": {"tugamorph", "tugalex"}, "rules+tugamorph": {"tugalex"},
                      "rules+lexicon": {"tugamorph"}, "rules+tugamorph+lexicon": set()}
+
+
+def test_spacy_and_stanza_are_pretrained_on_bosque_only():
+    from benchmarks.run import ENGINES, PRETRAINED
+    from train.data import in_domain
+    assert {"spacy", "stanza"} <= set(ENGINES)
+    for engine in ("spacy", "stanza"):
+        trained_on = PRETRAINED[engine][1]
+        assert [n for n in DATASETS if in_domain(n, trained_on)] == ["bosque", "floresta-bosque"]

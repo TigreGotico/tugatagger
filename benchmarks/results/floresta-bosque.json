@@ -8,7 +8,7 @@
  "variety_evidence": "Linguateca page: CP is Público (Portugal) and CF is Folha (Brazil). Sent_id prefix CP or CF gives the variety",
  "words": "the words of the corpus, tags converted from visl_floresta by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "1.0.0a1",
+  "tugatagger": "3.1.2a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -265,6 +265,208 @@
     "bosque"
    ],
    "in_domain": true
+  },
+  "rules+tugamorph": {
+   "accuracy": 85.19,
+   "unaligned_tokens": 2660,
+   "feats": {
+    "full": {
+     "tokens": 59113,
+     "correct": 5143,
+     "accuracy": 8.7
+    },
+    "core": {
+     "tokens": 26537,
+     "correct": 5143,
+     "accuracy": 19.38
+    },
+    "alltags": {
+     "tokens": 206508,
+     "correct": 127351,
+     "accuracy": 61.67
+    },
+    "features": {
+     "Mood": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Tense": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "VerbForm": {
+      "tokens": 26537,
+      "correct": 20752,
+      "accuracy": 78.2
+     },
+     "Person": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Number": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Gender": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Tense": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "VerbForm": {
+      "tokens": 26537,
+      "correct": 20752,
+      "accuracy": 78.2
+     },
+     "Person": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Number": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     },
+     "Gender": {
+      "tokens": 0,
+      "correct": 0,
+      "accuracy": null
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 0,
+      "predicted": 2089,
+      "correct": 0
+     },
+     "Gender=Masc": {
+      "gold": 0,
+      "predicted": 3392,
+      "correct": 0
+     },
+     "Mood=Cnd": {
+      "gold": 0,
+      "predicted": 358,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 0,
+      "predicted": 12326,
+      "correct": 0
+     },
+     "Mood=Sub": {
+      "gold": 0,
+      "predicted": 930,
+      "correct": 0
+     },
+     "Number=Plur": {
+      "gold": 0,
+      "predicted": 5520,
+      "correct": 0
+     },
+     "Number=Sing": {
+      "gold": 0,
+      "predicted": 13577,
+      "correct": 0
+     },
+     "Person=1": {
+      "gold": 0,
+      "predicted": 939,
+      "correct": 0
+     },
+     "Person=2": {
+      "gold": 0,
+      "predicted": 598,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 0,
+      "predicted": 12079,
+      "correct": 0
+     },
+     "Tense=Fut": {
+      "gold": 0,
+      "predicted": 1230,
+      "correct": 0
+     },
+     "Tense=Imp": {
+      "gold": 0,
+      "predicted": 2023,
+      "correct": 0
+     },
+     "Tense=Past": {
+      "gold": 0,
+      "predicted": 4581,
+      "correct": 0
+     },
+     "Tense=Pres": {
+      "gold": 0,
+      "predicted": 5422,
+      "correct": 0
+     },
+     "VerbForm=Fin": {
+      "gold": 15877,
+      "predicted": 13614,
+      "correct": 11858
+     },
+     "VerbForm=Ger": {
+      "gold": 863,
+      "predicted": 786,
+      "correct": 760
+     },
+     "VerbForm=Inf": {
+      "gold": 5067,
+      "predicted": 5368,
+      "correct": 4383
+     },
+     "VerbForm=Part": {
+      "gold": 4730,
+      "predicted": 5481,
+      "correct": 3751
+     }
+    }
+   }
+  },
+  "rules+lexicon": {
+   "accuracy": 81.23,
+   "unaligned_tokens": 2660,
+   "feats": null
+  },
+  "spacy": {
+   "accuracy": 95.9,
+   "unaligned_tokens": 194,
+   "feats": null,
+   "model": "pt_core_news_lg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": true
+  },
+  "stanza": {
+   "accuracy": 96.31,
+   "unaligned_tokens": 1213,
+   "feats": null,
+   "model": "pt",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": true
   }
  },
  "feats_gold": {
@@ -294,7 +496,11 @@
     "rules+tugamorph+lexicon": 85.68,
     "onnx:logreg": 95.88,
     "onnx:linearsvc": 95.68,
-    "onnx:mlp": 95.89
+    "onnx:mlp": 95.89,
+    "rules+tugamorph": 85.66,
+    "rules+lexicon": 81.9,
+    "spacy": 96.17,
+    "stanza": 96.64
    }
   },
   "pt-PT": {
@@ -309,7 +515,11 @@
     "rules+tugamorph+lexicon": 84.91,
     "onnx:logreg": 94.79,
     "onnx:linearsvc": 94.87,
-    "onnx:mlp": 94.98
+    "onnx:mlp": 94.98,
+    "rules+tugamorph": 84.9,
+    "rules+lexicon": 80.83,
+    "spacy": 95.73,
+    "stanza": 96.11
    }
   }
  }

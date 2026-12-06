@@ -8,7 +8,7 @@
  "variety_evidence": "Legal portion of Porttinari. The README cites Porttinari as 'a large multi-genre treebank for brazilian portuguese' and names no variety itself",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "1.0.0a1",
+  "tugatagger": "3.1.2a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -19,27 +19,42 @@
   "dummy": {
    "accuracy": 76.96,
    "unaligned_tokens": 106,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 18439,
+   "surface_accuracy": 74.62,
+   "surface_unaligned_tokens": 108
   },
   "dummy+tugamorph": {
    "accuracy": 74.96,
    "unaligned_tokens": 106,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 18439,
+   "surface_accuracy": 72.28,
+   "surface_unaligned_tokens": 108
   },
   "lexicon": {
    "accuracy": 72.96,
    "unaligned_tokens": 140,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 18439,
+   "surface_accuracy": 55.85,
+   "surface_unaligned_tokens": 3480
   },
   "brill": {
    "accuracy": 87.91,
    "unaligned_tokens": 106,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 18439,
+   "surface_accuracy": 79.51,
+   "surface_unaligned_tokens": 108
   },
   "rules": {
    "accuracy": 80.46,
    "unaligned_tokens": 106,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 18439,
+   "surface_accuracy": 80.63,
+   "surface_unaligned_tokens": 108
   },
   "rules+tugamorph+lexicon": {
    "accuracy": 81.43,
@@ -221,7 +236,10 @@
       "correct": 553
      }
     }
-   }
+   },
+   "surface_tokens": 18439,
+   "surface_accuracy": 81.32,
+   "surface_unaligned_tokens": 108
   },
   "onnx:logreg": {
    "accuracy": 92.03,
@@ -248,6 +266,225 @@
    "unaligned_tokens": 106,
    "feats": null,
    "model": "mlp",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "rules+tugamorph": {
+   "accuracy": 81.41,
+   "unaligned_tokens": 106,
+   "feats": {
+    "full": {
+     "tokens": 12103,
+     "correct": 1115,
+     "accuracy": 9.21
+    },
+    "core": {
+     "tokens": 11366,
+     "correct": 1487,
+     "accuracy": 13.08
+    },
+    "alltags": {
+     "tokens": 20345,
+     "correct": 8196,
+     "accuracy": 40.29
+    },
+    "features": {
+     "Mood": {
+      "tokens": 804,
+      "correct": 573,
+      "accuracy": 71.27
+     },
+     "Tense": {
+      "tokens": 779,
+      "correct": 558,
+      "accuracy": 71.63
+     },
+     "VerbForm": {
+      "tokens": 1900,
+      "correct": 1546,
+      "accuracy": 81.37
+     },
+     "Person": {
+      "tokens": 1218,
+      "correct": 595,
+      "accuracy": 48.85
+     },
+     "Number": {
+      "tokens": 10798,
+      "correct": 1382,
+      "accuracy": 12.8
+     },
+     "Gender": {
+      "tokens": 9019,
+      "correct": 701,
+      "accuracy": 7.77
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 804,
+      "correct": 573,
+      "accuracy": 71.27
+     },
+     "Tense": {
+      "tokens": 779,
+      "correct": 558,
+      "accuracy": 71.63
+     },
+     "VerbForm": {
+      "tokens": 1784,
+      "correct": 1449,
+      "accuracy": 81.22
+     },
+     "Person": {
+      "tokens": 829,
+      "correct": 595,
+      "accuracy": 71.77
+     },
+     "Number": {
+      "tokens": 1372,
+      "correct": 1064,
+      "accuracy": 77.55
+     },
+     "Gender": {
+      "tokens": 543,
+      "correct": 456,
+      "accuracy": 83.98
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 4508,
+      "predicted": 299,
+      "correct": 290
+     },
+     "Gender=Masc": {
+      "gold": 4511,
+      "predicted": 438,
+      "correct": 411
+     },
+     "Mood=Cnd": {
+      "gold": 25,
+      "predicted": 23,
+      "correct": 16
+     },
+     "Mood=Ind": {
+      "gold": 637,
+      "predicted": 718,
+      "correct": 475
+     },
+     "Mood=Sub": {
+      "gold": 142,
+      "predicted": 119,
+      "correct": 82
+     },
+     "Number=Plur": {
+      "gold": 2400,
+      "predicted": 481,
+      "correct": 457
+     },
+     "Number=Sing": {
+      "gold": 8398,
+      "predicted": 1114,
+      "correct": 925
+     },
+     "Person=1": {
+      "gold": 10,
+      "predicted": 117,
+      "correct": 2
+     },
+     "Person=2": {
+      "gold": 1,
+      "predicted": 69,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 1207,
+      "predicted": 672,
+      "correct": 593
+     },
+     "Tense=Fut": {
+      "gold": 189,
+      "predicted": 222,
+      "correct": 188
+     },
+     "Tense=Imp": {
+      "gold": 23,
+      "predicted": 122,
+      "correct": 19
+     },
+     "Tense=Past": {
+      "gold": 131,
+      "predicted": 233,
+      "correct": 116
+     },
+     "Tense=Pqp": {
+      "gold": 1,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Tense=Pres": {
+      "gold": 435,
+      "predicted": 260,
+      "correct": 235
+     },
+     "VerbForm=Fin": {
+      "gold": 804,
+      "predicted": 860,
+      "correct": 597
+     },
+     "VerbForm=Ger": {
+      "gold": 96,
+      "predicted": 95,
+      "correct": 94
+     },
+     "VerbForm=Inf": {
+      "gold": 341,
+      "predicted": 463,
+      "correct": 302
+     },
+     "VerbForm=Part": {
+      "gold": 659,
+      "predicted": 737,
+      "correct": 553
+     }
+    }
+   },
+   "surface_tokens": 18439,
+   "surface_accuracy": 81.3,
+   "surface_unaligned_tokens": 108
+  },
+  "rules+lexicon": {
+   "accuracy": 80.46,
+   "unaligned_tokens": 106,
+   "feats": null,
+   "surface_tokens": 18439,
+   "surface_accuracy": 80.63,
+   "surface_unaligned_tokens": 108
+  },
+  "spacy": {
+   "accuracy": 93.64,
+   "unaligned_tokens": 62,
+   "feats": null,
+   "surface_tokens": 18439,
+   "surface_accuracy": 93.43,
+   "surface_unaligned_tokens": 70,
+   "model": "pt_core_news_lg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "stanza": {
+   "accuracy": 95.0,
+   "unaligned_tokens": 41,
+   "feats": null,
+   "surface_tokens": 18439,
+   "surface_accuracy": 94.56,
+   "surface_unaligned_tokens": 57,
+   "model": "pt",
    "trained_on": [
     "bosque"
    ],
