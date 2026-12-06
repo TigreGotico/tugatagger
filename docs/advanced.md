@@ -21,7 +21,7 @@ All backends return the same `(token, tag)` pairs. The choice depends on accurac
 | `spacy` | `spacy` and a model | yes | Statistical model. The heaviest install. |
 | `lexicon` | `tugalex` | no | Lookup in the ambiguous-word table, then the heuristic. |
 | `dummy` | none | no | Heuristic rules. Always available. |
-| `brill` | `brill-postagger` | yes | Baseline: a Brill tagger. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%, but it leaves 1721 PUD tokens unaligned, against 11 for `rules`, because it tokenizes with nltk. |
+| `brill` | `brill-postagger` | yes | Baseline: a Brill tagger. On Bosque, which it trains on, it scores 91.02%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it scores 85.41%, above `rules` (79.69%) and below `onnx:linearsvc` (90.72%), with 11 unaligned tokens, the same as `rules`. |
 
 A short sentence shows the difference. The `dummy` engine tags the preposition `ao` as a noun, which is wrong. The `rules` engine tags it as `ADP`. Both engines tag `mercado` as an adjective, which is wrong, because the `rules` engine reads only the local context, the neighbouring words:
 
