@@ -1,6 +1,8 @@
 """The `onnx` engine: one ONNX model and its `tagger.json`, see docs/onnx.md."""
 import json
+import logging
 import os
+from importlib.metadata import version
 from typing import List, Optional, Tuple
 
 import onnxruntime as ort
@@ -9,10 +11,11 @@ from onnxruntime.capi.onnxruntime_pybind11_state import Fail, InvalidGraph, Inva
 # What InferenceSession raises for a corrupt, invalid or missing model file.
 LOAD_ERRORS = (Fail, InvalidGraph, InvalidProtobuf, NoSuchFile)
 
-from tugatagger.features import get_spec
+from tugatagger.features import SPEC_PACKAGES, get_spec
 from tugatagger.span import tokenize
 
 MODEL_FILES = ("model.onnx", "tagger.json")
+LOG = logging.getLogger("tugatagger")
 
 
 class OnnxTagger:
@@ -23,6 +26,18 @@ class OnnxTagger:
         self.labels: List[str] = config["labels"]
         self.extract = get_spec(config["features"]["name"])
         self.feature_params: dict = config["features"]["params"]
+        # A probe run fails here, not at the first tag(), for a missing spec package or a bad param.
+        try:
+            self.extract(["probe"], **self.feature_params)
+        except TypeError as e:
+            raise ValueError(f"Feature params {self.feature_params} do not fit spec "
+                             f"'{config['features']['name']}': {e}") from e
+        package = SPEC_PACKAGES.get(config["features"]["name"])
+        if package:
+            trained, installed = config["features"].get(package), version(package)
+            if trained is None or trained.split(".")[:2] != installed.split(".")[:2]:
+                LOG.warning("Model features were made with %s %s, %s is installed; tags can differ.",
+                            package, trained, installed)
         self.session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
 
     @classmethod

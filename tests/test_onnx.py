@@ -13,7 +13,7 @@ from onnx import TensorProto, helper, numpy_helper  # noqa: E402
 
 import tugatagger  # noqa: E402
 from tugatagger import TugaTagger  # noqa: E402
-from tugatagger.features import WINDOW_V1_SLOTS, window_v1  # noqa: E402
+from tugatagger.features import window_v1  # noqa: E402
 from tugatagger.onnx_engine import OnnxTagger  # noqa: E402
 
 FIXTURE = Path(__file__).parent / "fixtures" / "window_v1.json"
@@ -27,13 +27,13 @@ SENTENCES = [
 ]
 
 
-def build_model(path: Path, weights: np.ndarray, spec: str = "window-v1") -> Path:
+def build_model(path: Path, weights: np.ndarray, spec: str = "window-v1", features_extra: dict = None) -> Path:
     """features int64 [n, slots] -> Gather rows of `weights` -> sum over slots -> logits [n, labels]."""
     graph = helper.make_graph(
         [helper.make_node("Gather", ["W", "features"], ["rows"], axis=0),
          helper.make_node("ReduceSum", ["rows", "axes"], ["logits"], keepdims=0)],
         "window_linear",
-        [helper.make_tensor_value_info("features", TensorProto.INT64, [None, WINDOW_V1_SLOTS])],
+        [helper.make_tensor_value_info("features", TensorProto.INT64, [None, None])],
         [helper.make_tensor_value_info("logits", TensorProto.FLOAT, [None, weights.shape[1]])],
         [numpy_helper.from_array(weights, "W"), numpy_helper.from_array(np.array([1], np.int64), "axes")],
     )
@@ -43,7 +43,7 @@ def build_model(path: Path, weights: np.ndarray, spec: str = "window-v1") -> Pat
     onnx.save(model, str(path / "model.onnx"))
     (path / "tagger.json").write_text(json.dumps({
         "labels": LABELS,
-        "features": {"name": spec, "params": {"dim": DIM}},
+        "features": {"name": spec, "params": {"dim": DIM}, **(features_extra or {})},
         "trained_on": {"dataset": "none", "split": "none", "seed": 0},
         "metrics": {},
         "data_terms": "test model, no data",
@@ -112,7 +112,7 @@ def _assert_rules_with_one_warning(caplog, **kwargs):
 
 
 def test_auto_without_default_model_uses_rules_silently(caplog, monkeypatch):
-    monkeypatch.setattr(tugatagger, "DEFAULT_MODEL", None)
+    monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", [])
     with caplog.at_level(logging.WARNING, logger="tugatagger"):
         tagger = TugaTagger("auto")
     assert [tagger.tag(s) for s in SENTENCES] == [TugaTagger("rules").tag(s) for s in SENTENCES]
@@ -160,6 +160,13 @@ def test_auto_offline_uses_rules(caplog, monkeypatch):
     import huggingface_hub.constants
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_OFFLINE", True)
-    monkeypatch.setattr(tugatagger, "DEFAULT_MODEL", "TigreGotico/no-such-tugatagger-model")
-    monkeypatch.setattr(tugatagger, "DEFAULT_REVISION", "0" * 40)
+    monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", [("TigreGotico/no-such-tugatagger-model", "0" * 40)])
     _assert_rules_with_one_warning(caplog)
+
+
+def test_auto_with_bad_feature_params_uses_rules(caplog, model_dir):
+    # Issue #66 item 3: the load step runs the spec, so a bad params key fails at load.
+    config = json.loads((model_dir / "tagger.json").read_text())
+    config["features"]["params"] = {"dimm": DIM}
+    (model_dir / "tagger.json").write_text(json.dumps(config))
+    _assert_rules_with_one_warning(caplog, model=str(model_dir))
