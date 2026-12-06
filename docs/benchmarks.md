@@ -10,7 +10,7 @@ see: tagsets.md
 
 Each engine tags the test split of every open Universal Dependencies (UD) Portuguese treebank, and four other Portuguese corpora whose tags tugatagger converts to UPOS. The score is UPOS accuracy in percent.
 
-![UPOS accuracy of the best engine per dataset: bosque 97.8%, bosque pt-BR 97.8%, bosque pt-PT 97.9%, gsd 94.0%, pud 92.0%, cintil 92.5%, petrogold 96.2%, porttinari 96.0%, dantestocks 85.5%, portjur 95.0%, pprincipe 95.2%, alienista 95.5%, floresta-bosque 96.3%, floresta-bosque pt-BR 96.6%, floresta-bosque pt-PT 96.1%, macmorpho 92.8%, tycho 90.5%, cordial-sin 87.8%](img/benchmarks.png)
+![UPOS accuracy of the best engine per dataset: bosque 97.8%, bosque pt-BR 97.8%, bosque pt-PT 97.9%, gsd 94.0%, pud 92.0%, cintil 94.2%, petrogold 96.2%, porttinari 96.0%, dantestocks 85.5%, portjur 95.0%, pprincipe 95.2%, alienista 95.5%, floresta-bosque 96.3%, floresta-bosque pt-BR 96.6%, floresta-bosque pt-PT 96.1%, macmorpho 92.8%, tycho 90.5%, cordial-sin 87.8%](img/benchmarks.png)
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The figure leaves out the baseline and ablation columns (`dummy`, `dummy+tugamorph`, `lexicon`, `rules+tugamorph`, `rules+lexicon`) to stay within the eight series colours.
 
@@ -23,7 +23,7 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 | bosque pt-PT | pt-PT | 17291 | 74.70 | 72.56 | 68.87 | 91.14 | 78.88 | 80.40 | 94.22* | 94.80* | 94.73* | 80.37 | 78.88 | 97.91* | 97.81* |
 | gsd | pt-BR | 31477 | 75.93 | 73.12 | 67.74 | 84.84 | 80.81 | 81.69 | 91.44 | 92.36 | 90.84 | 81.71 | 80.81 | 93.15 | 93.95 |
 | pud | unspecified | 23407 | 74.82 | 73.40 | 69.96 | 85.44 | 79.69 | 81.69 | 90.18 | 90.72 | 90.03 | 81.68 | 79.69 | 91.42 | 92.04 |
-| cintil | pt-PT (inferred) | 82298 | 69.83 | 67.45 | 63.34 | 79.50 | 75.00 | 77.09 | 84.99 | 85.93 | 85.49 | 77.09 | 75.00 | 86.31 | 92.54 |
+| cintil | pt-PT (inferred) | 82298 | 75.86 | 73.49 | 69.37 | 88.84 | 81.00 | 83.10 | 84.99 | 85.93 | 85.49 | 83.09 | 81.00 | 93.40 | 94.18 |
 | petrogold | pt-BR | 29623 | 77.22 | 74.54 | 73.35 | 87.01 | 80.23 | 79.49 | 93.10 | 93.92 | 92.69 | 79.49 | 80.23 | 94.50 | 96.18 |
 | porttinari | pt-BR (inferred) | 33580 | 76.28 | 74.82 | 71.21 | 87.95 | 80.44 | 82.64 | 93.26 | 94.43 | 92.54 | 82.66 | 80.44 | 95.11 | 96.03 |
 | dantestocks | pt-BR | 10061 | 62.32 | 61.79 | 57.99 | 65.19 | 65.67 | 66.56 | 72.20 | 72.17 | 71.68 | 66.57 | 65.67 | 81.22 | 85.48 |
@@ -46,7 +46,7 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 - onnx:*: the training and dev data exclude every sentence that is also in the test part of a dataset, except in Floresta Bosque, which holds all of UD Bosque. `train/data.py` checks this by sentence key. Some train sentences differ from a test sentence only in numbers (template lines in DANTEStocks, GSD and Mac-Morpho), and these raise the in-domain scores.
 - spacy, stanza: the pretrained models of the two libraries are not trained by this repository. `pt_core_news_lg` lists "UD Portuguese Bosque v2.8" (and WikiNER, for entities only) in the `sources` of its `meta.json`. The default Stanza `pt` pipeline uses the `bosque` models for the tokenizer, the multiword tokens and the tagger (`default_processors` for `pt` in Stanza `resources.json`: `tokenize: bosque_nocharlm`, `mwt: bosque`, `pos: bosque_charlm`). Bosque is therefore in-domain for both engines, and so is Floresta Bosque, which holds all of UD Bosque. The model card names the treebank and release (v2.8 for spaCy), not the split, so the Bosque test part may overlap with the training data of an engine. No other treebank is in-domain for either engine. Stanza has other packages (`gsd`, `cintil`, `petrogold`, `dantestocks`, `porttinari`) that the benchmark does not use. Stanza gives a multiword token ("do") one token with the tag of its first word, as the `rules` and `onnx` engines do.
 - brill: its Portuguese model is `pt_bosque-ud-brill`. Its Bosque scores are in-domain, and the overlap of its training split with the Bosque test split is not checked.
-- Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file. `unaligned_tokens` counts the scored gold tokens that no engine token covers exactly. On CINTIL most of them are the first word of a contraction, which the corpus writes with a final underscore (`de_`, `em_`): the tokenizer gives the underscore its own token.
+- Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file. `unaligned_tokens` counts the scored gold tokens that no engine token covers exactly. CINTIL marks the pieces of a multiword token (`de_` + `o`, `encontrá#` + `-la`). The loader removes the marks, so the gold words are those of the other treebanks.
 - Raw text: a UD treebank is also scored on the `# text` line of each sentence, which the engine tokenises itself. A gold token is a surface token ("do", "Vi-o"). A multiword token has the UPOS of its first syntactic word, which is the tag that the `rules` and `onnx` engines give to a contraction or to a verb with an enclitic. The result file holds this as `surface_accuracy`, `surface_tokens` and `surface_unaligned_tokens` for each engine. The score shows a mismatch between the tokens of training and the tokens of the engine, which the syntactic-word input hides.
 - Abbreviations: `tugatagger/data/abbreviations.json` comes from the same test splits that the benchmark scores. The tokenizer score on those splits is therefore in-sample.
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache. CORDIAL-SIN (CC BY-NC-ND) also downloads to the cache, for evaluation only. The corpora behind a registration or click-through licence read from the directory in `TUGATAGGER_BENCH_<NAME>_DIR`, for example `TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR`.
@@ -104,7 +104,7 @@ Three scores, each in percent, over the scored tokens of the gold:
 | bosque | n/a | n/a | n/a | n/a | n/a | 37.83 | n/a | n/a | n/a | 37.77 | n/a | n/a | n/a |
 | gsd | n/a | n/a | n/a | n/a | n/a | 56.85 | n/a | n/a | n/a | 56.87 | n/a | n/a | n/a |
 | pud | n/a | n/a | n/a | n/a | n/a | 32.23 | n/a | n/a | n/a | 32.23 | n/a | n/a | n/a |
-| cintil | n/a | n/a | n/a | n/a | n/a | 40.01 | n/a | n/a | n/a | 39.99 | n/a | n/a | n/a |
+| cintil | n/a | n/a | n/a | n/a | n/a | 46.07 | n/a | n/a | n/a | 46.05 | n/a | n/a | n/a |
 | petrogold | n/a | n/a | n/a | n/a | n/a | 36.55 | n/a | n/a | n/a | 36.54 | n/a | n/a | n/a |
 | porttinari | n/a | n/a | n/a | n/a | n/a | 46.50 | n/a | n/a | n/a | 46.50 | n/a | n/a | n/a |
 | dantestocks | n/a | n/a | n/a | n/a | n/a | 40.42 | n/a | n/a | n/a | 40.43 | n/a | n/a | n/a |
@@ -187,8 +187,8 @@ False positives: the values that the engine predicts and the gold does not give,
 | gsd | rules+tugamorph | 1817 | 1793 | 3337 | 1817 | 2547 | 760 |
 | pud | rules+tugamorph+lexicon | 277 | 449 | 3180 | 256 | 145 | 50 |
 | pud | rules+tugamorph | 266 | 449 | 3155 | 246 | 145 | 50 |
-| cintil | rules+tugamorph+lexicon | 923 | 947 | 2247 | 837 | 831 | 256 |
-| cintil | rules+tugamorph | 887 | 947 | 2212 | 802 | 823 | 256 |
+| cintil | rules+tugamorph+lexicon | 928 | 952 | 2252 | 842 | 836 | 256 |
+| cintil | rules+tugamorph | 892 | 952 | 2217 | 807 | 828 | 256 |
 | petrogold | rules+tugamorph+lexicon | 187 | 247 | 1147 | 145 | 75 | 10 |
 | petrogold | rules+tugamorph | 182 | 247 | 1146 | 144 | 75 | 10 |
 | porttinari | rules+tugamorph+lexicon | 368 | 385 | 858 | 352 | 290 | 57 |

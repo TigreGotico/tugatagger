@@ -8,7 +8,7 @@
  "variety_evidence": "README names no variety. It credits PORTULAN CLARIN and Portuguese FCT projects and describes 'mostly newspaper text'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "3.1.2a1",
+  "tugatagger": "3.2.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -17,23 +17,23 @@
  "tokens": 82298,
  "engines": {
   "dummy": {
-   "accuracy": 69.83,
-   "unaligned_tokens": 5899,
+   "accuracy": 75.86,
+   "unaligned_tokens": 100,
    "feats": null,
    "surface_tokens": 76188,
    "surface_accuracy": 73.84,
    "surface_unaligned_tokens": 100
   },
   "dummy+tugamorph": {
-   "accuracy": 67.45,
-   "unaligned_tokens": 5899,
+   "accuracy": 73.49,
+   "unaligned_tokens": 100,
    "feats": null,
    "surface_tokens": 76188,
    "surface_accuracy": 71.15,
    "surface_unaligned_tokens": 100
   },
   "lexicon": {
-   "accuracy": 63.34,
+   "accuracy": 69.37,
    "unaligned_tokens": 240,
    "feats": null,
    "surface_tokens": 76188,
@@ -41,24 +41,24 @@
    "surface_unaligned_tokens": 240
   },
   "brill": {
-   "accuracy": 79.5,
-   "unaligned_tokens": 5899,
+   "accuracy": 88.84,
+   "unaligned_tokens": 100,
    "feats": null,
    "surface_tokens": 76188,
-   "surface_accuracy": 82.37,
+   "surface_accuracy": 88.06,
    "surface_unaligned_tokens": 100
   },
   "rules": {
-   "accuracy": 75.0,
-   "unaligned_tokens": 5899,
+   "accuracy": 81.0,
+   "unaligned_tokens": 100,
    "feats": null,
    "surface_tokens": 76188,
    "surface_accuracy": 80.83,
    "surface_unaligned_tokens": 100
   },
   "rules+tugamorph+lexicon": {
-   "accuracy": 77.09,
-   "unaligned_tokens": 5899,
+   "accuracy": 83.1,
+   "unaligned_tokens": 100,
    "feats": {
     "full": {
      "tokens": 46160,
@@ -72,8 +72,8 @@
     },
     "alltags": {
      "tokens": 82298,
-     "correct": 32931,
-     "accuracy": 40.01
+     "correct": 37914,
+     "accuracy": 46.07
     },
     "features": {
      "Mood": {
@@ -162,7 +162,7 @@
      },
      "Mood=Ind": {
       "gold": 5640,
-      "predicted": 5162,
+      "predicted": 5167,
       "correct": 4548
      },
      "Mood=Sub": {
@@ -177,12 +177,12 @@
      },
      "Number=Sing": {
       "gold": 30331,
-      "predicted": 5594,
+      "predicted": 5599,
       "correct": 4871
      },
      "Person=1": {
       "gold": 461,
-      "predicted": 339,
+      "predicted": 341,
       "correct": 234
      },
      "Person=2": {
@@ -192,12 +192,12 @@
      },
      "Person=3": {
       "gold": 6858,
-      "predicted": 5196,
+      "predicted": 5199,
       "correct": 4755
      },
      "Tense=Fut": {
       "gold": 316,
-      "predicted": 511,
+      "predicted": 513,
       "correct": 303
      },
      "Tense=Imp": {
@@ -207,7 +207,7 @@
      },
      "Tense=Past": {
       "gold": 1916,
-      "predicted": 2030,
+      "predicted": 2032,
       "correct": 1811
      },
      "Tense=Pqp": {
@@ -217,12 +217,12 @@
      },
      "Tense=Pres": {
       "gold": 3180,
-      "predicted": 2167,
+      "predicted": 2168,
       "correct": 2017
      },
      "VerbForm=Fin": {
       "gold": 6005,
-      "predicted": 5823,
+      "predicted": 5828,
       "correct": 4852
      },
      "VerbForm=Ger": {
@@ -277,8 +277,8 @@
    "in_domain": false
   },
   "rules+tugamorph": {
-   "accuracy": 77.09,
-   "unaligned_tokens": 5899,
+   "accuracy": 83.09,
+   "unaligned_tokens": 100,
    "feats": {
     "full": {
      "tokens": 46160,
@@ -292,8 +292,8 @@
     },
     "alltags": {
      "tokens": 82298,
-     "correct": 32912,
-     "accuracy": 39.99
+     "correct": 37895,
+     "accuracy": 46.05
     },
     "features": {
      "Mood": {
@@ -382,7 +382,7 @@
      },
      "Mood=Ind": {
       "gold": 5640,
-      "predicted": 5162,
+      "predicted": 5167,
       "correct": 4548
      },
      "Mood=Sub": {
@@ -397,12 +397,12 @@
      },
      "Number=Sing": {
       "gold": 30331,
-      "predicted": 5525,
+      "predicted": 5530,
       "correct": 4810
      },
      "Person=1": {
       "gold": 461,
-      "predicted": 339,
+      "predicted": 341,
       "correct": 234
      },
      "Person=2": {
@@ -412,12 +412,12 @@
      },
      "Person=3": {
       "gold": 6858,
-      "predicted": 5127,
+      "predicted": 5130,
       "correct": 4721
      },
      "Tense=Fut": {
       "gold": 316,
-      "predicted": 511,
+      "predicted": 513,
       "correct": 303
      },
      "Tense=Imp": {
@@ -427,7 +427,7 @@
      },
      "Tense=Past": {
       "gold": 1916,
-      "predicted": 2030,
+      "predicted": 2032,
       "correct": 1811
      },
      "Tense=Pqp": {
@@ -437,12 +437,12 @@
      },
      "Tense=Pres": {
       "gold": 3180,
-      "predicted": 2167,
+      "predicted": 2168,
       "correct": 2017
      },
      "VerbForm=Fin": {
       "gold": 6005,
-      "predicted": 5754,
+      "predicted": 5759,
       "correct": 4818
      },
      "VerbForm=Ger": {
@@ -467,16 +467,16 @@
    "surface_unaligned_tokens": 100
   },
   "rules+lexicon": {
-   "accuracy": 75.0,
-   "unaligned_tokens": 5899,
+   "accuracy": 81.0,
+   "unaligned_tokens": 100,
    "feats": null,
    "surface_tokens": 76188,
    "surface_accuracy": 80.83,
    "surface_unaligned_tokens": 100
   },
   "spacy": {
-   "accuracy": 86.31,
-   "unaligned_tokens": 5829,
+   "accuracy": 93.4,
+   "unaligned_tokens": 30,
    "feats": null,
    "surface_tokens": 76188,
    "surface_accuracy": 93.33,
@@ -488,8 +488,8 @@
    "in_domain": false
   },
   "stanza": {
-   "accuracy": 92.54,
-   "unaligned_tokens": 763,
+   "accuracy": 94.18,
+   "unaligned_tokens": 39,
    "feats": null,
    "surface_tokens": 76188,
    "surface_accuracy": 93.85,
