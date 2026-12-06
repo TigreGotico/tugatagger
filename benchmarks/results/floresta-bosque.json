@@ -237,7 +237,7 @@
    }
   },
   "onnx": {
-   "accuracy": 95.32,
+   "accuracy": 95.2,
    "unaligned_tokens": 2660,
    "feats": null,
    "model": "logreg",
@@ -272,7 +272,7 @@
     "brill": 94.1,
     "rules": 81.9,
     "rules+extras": 85.68,
-    "onnx": 95.95
+    "onnx": 95.88
    }
   },
   "pt-PT": {
@@ -285,7 +285,7 @@
     "brill": 92.07,
     "rules": 80.83,
     "rules+extras": 84.91,
-    "onnx": 94.95
+    "onnx": 94.79
    }
   }
  }

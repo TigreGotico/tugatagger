@@ -12,7 +12,7 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-dark.svg">
-  <img alt="UPOS accuracy of the best engine per dataset: bosque 94.5%, bosque pt-BR 94.7%, bosque pt-PT 94.3%, gsd 91.7%, pud 90.8%, cintil 85.0%, petrogold 93.1%, porttinari 93.7%, dantestocks 72.6%, portjur 92.6%, pprincipe 90.9%, alienista 91.6%, floresta-bosque 95.3%, floresta-bosque pt-BR 96.0%, floresta-bosque pt-PT 95.0%, macmorpho 90.4%, tycho 86.1%, cordial-sin 85.7%" src="img/benchmarks.svg">
+  <img alt="UPOS accuracy of the best engine per dataset: bosque 94.4%, bosque pt-BR 94.7%, bosque pt-PT 94.2%, gsd 91.4%, pud 90.2%, cintil 85.0%, petrogold 93.1%, porttinari 93.3%, dantestocks 72.2%, portjur 92.0%, pprincipe 90.6%, alienista 91.0%, floresta-bosque 95.2%, floresta-bosque pt-BR 95.9%, floresta-bosque pt-PT 94.8%, macmorpho 90.0%, tycho 85.7%, cordial-sin 85.8%" src="img/benchmarks.svg">
 </picture>
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`.
@@ -21,24 +21,24 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 | Dataset | Variety | Tokens | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx |
 | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | pt-PT+pt-BR | 27604 | 75.27 | 72.87 | 68.96 | 91.15 | 79.44 | 80.77 | 94.47* |
-| bosque pt-BR | pt-BR | 10313 | 76.22 | 73.38 | 69.12 | 90.98 | 80.36 | 81.38 | 94.73* |
-| bosque pt-PT | pt-PT | 17291 | 74.70 | 72.56 | 68.87 | 91.24 | 78.88 | 80.40 | 94.31* |
-| gsd | pt-BR | 31477 | 75.93 | 73.12 | 67.74 | 71.64 | 80.81 | 81.69 | 91.69 |
-| pud | unspecified | 23407 | 74.82 | 73.40 | 69.96 | 79.69 | 79.69 | 81.69 | 90.78 |
-| cintil | pt-PT (inferred) | 82298 | 69.83 | 67.45 | 63.34 | 79.16 | 75.00 | 77.09 | 85.05 |
-| petrogold | pt-BR | 29623 | 77.22 | 74.54 | 73.35 | 87.03 | 80.23 | 79.49 | 93.12 |
-| porttinari | pt-BR (inferred) | 33580 | 76.28 | 74.82 | 71.21 | 77.16 | 80.44 | 82.64 | 93.67 |
-| dantestocks | pt-BR | 10061 | 62.32 | 61.79 | 57.99 | 66.03 | 65.67 | 66.56 | 72.60 |
-| portjur | pt-BR (inferred) | 20345 | 76.96 | 74.96 | 72.96 | 79.13 | 80.46 | 81.43 | 92.60 |
-| pprincipe | pt-BR (inferred) | 16800 | 72.20 | 76.41 | 74.95 | 84.18 | 76.92 | 83.45 | 90.86 |
-| alienista | pt-BR (inferred) | 10099 | 73.41 | 74.55 | 71.93 | 81.19 | 77.78 | 81.87 | 91.59 |
-| floresta-bosque | pt-PT+pt-BR | 206508 | 76.67 | 77.52 | 76.10 | 92.83 | 81.23 | 85.20 | 95.32* |
-| floresta-bosque pt-BR | pt-BR | 77201 | 77.61 | 78.27 | 76.88 | 94.10 | 81.90 | 85.68 | 95.95* |
-| floresta-bosque pt-PT | pt-PT | 129307 | 76.11 | 77.07 | 75.64 | 92.07 | 80.83 | 84.91 | 94.95* |
-| macmorpho | pt-BR | 121657 | 75.96 | 74.87 | 70.40 | 65.34 | 79.97 | 82.44 | 90.40 |
-| tycho | historical, mixed | 93641 | 69.62 | 71.60 | 68.40 | 79.77 | 73.17 | 77.62 | 86.11 |
-| cordial-sin | pt-PT dialects | 66032 | 71.92 | 76.00 | 75.50 | 74.97 | 77.52 | 82.76 | 85.73 |
+| bosque | pt-PT+pt-BR | 27604 | 75.27 | 72.87 | 68.96 | 91.15 | 79.44 | 80.77 | 94.38* |
+| bosque pt-BR | pt-BR | 10313 | 76.22 | 73.38 | 69.12 | 90.98 | 80.36 | 81.38 | 94.67* |
+| bosque pt-PT | pt-PT | 17291 | 74.70 | 72.56 | 68.87 | 91.24 | 78.88 | 80.40 | 94.22* |
+| gsd | pt-BR | 31477 | 75.93 | 73.12 | 67.74 | 71.64 | 80.81 | 81.69 | 91.44 |
+| pud | unspecified | 23407 | 74.82 | 73.40 | 69.96 | 79.69 | 79.69 | 81.69 | 90.18 |
+| cintil | pt-PT (inferred) | 82298 | 69.83 | 67.45 | 63.34 | 79.16 | 75.00 | 77.09 | 84.99 |
+| petrogold | pt-BR | 29623 | 77.22 | 74.54 | 73.35 | 87.03 | 80.23 | 79.49 | 93.10 |
+| porttinari | pt-BR (inferred) | 33580 | 76.28 | 74.82 | 71.21 | 77.16 | 80.44 | 82.64 | 93.26 |
+| dantestocks | pt-BR | 10061 | 62.32 | 61.79 | 57.99 | 66.03 | 65.67 | 66.56 | 72.20 |
+| portjur | pt-BR (inferred) | 20345 | 76.96 | 74.96 | 72.96 | 79.13 | 80.46 | 81.43 | 92.03 |
+| pprincipe | pt-BR (inferred) | 16800 | 72.20 | 76.41 | 74.95 | 84.18 | 76.92 | 83.45 | 90.64 |
+| alienista | pt-BR (inferred) | 10099 | 73.41 | 74.55 | 71.93 | 81.19 | 77.78 | 81.87 | 91.01 |
+| floresta-bosque | pt-PT+pt-BR | 206508 | 76.67 | 77.52 | 76.10 | 92.83 | 81.23 | 85.20 | 95.20* |
+| floresta-bosque pt-BR | pt-BR | 77201 | 77.61 | 78.27 | 76.88 | 94.10 | 81.90 | 85.68 | 95.88* |
+| floresta-bosque pt-PT | pt-PT | 129307 | 76.11 | 77.07 | 75.64 | 92.07 | 80.83 | 84.91 | 94.79* |
+| macmorpho | pt-BR | 121657 | 75.96 | 74.87 | 70.40 | 65.34 | 79.97 | 82.44 | 90.03 |
+| tycho | historical, mixed | 93641 | 69.62 | 71.60 | 68.40 | 79.77 | 73.17 | 77.62 | 85.65 |
+| cordial-sin | pt-PT dialects | 66032 | 71.92 | 76.00 | 75.50 | 74.97 | 77.52 | 82.76 | 85.79 |
 
 The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph` runs with `tugamorph` installed and `tugalex` blocked. `lexicon`, `brill` and `rules+extras` run with both packages installed. A treebank with sentence-level varieties has one extra row for each variety. `onnx` is the logistic-regression model of `train/sklearn_logreg.py`, and the result file names its training treebanks. A star marks an in-domain `onnx` score: the model trained on the train split of that treebank, or the dataset holds that treebank.
 

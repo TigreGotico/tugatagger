@@ -224,7 +224,7 @@
    }
   },
   "onnx": {
-   "accuracy": 92.6,
+   "accuracy": 92.03,
    "unaligned_tokens": 106,
    "feats": null,
    "model": "logreg",

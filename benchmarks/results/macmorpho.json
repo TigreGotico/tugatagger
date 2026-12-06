@@ -59,7 +59,7 @@
    "feats": null
   },
   "onnx": {
-   "accuracy": 90.4,
+   "accuracy": 90.03,
    "unaligned_tokens": 677,
    "feats": null,
    "model": "logreg",
