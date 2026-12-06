@@ -1,4 +1,4 @@
-"""Draw benchmarks.svg from benchmarks/results/*.json. Run from the repository root."""
+"""Draw benchmarks.png and benchmarks-feats.png from benchmarks/results/*.json. Run from the repository root."""
 import sys
 from pathlib import Path
 

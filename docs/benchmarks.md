@@ -10,10 +10,7 @@ see: tagsets.md
 
 Each engine tags the test split of every open Universal Dependencies (UD) Portuguese treebank, and four other Portuguese corpora whose tags tugatagger converts to UPOS. The score is UPOS accuracy in percent.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-dark.svg">
-  <img alt="UPOS accuracy of the best engine per dataset: bosque 94.9%, bosque pt-BR 95.0%, bosque pt-PT 94.8%, gsd 92.4%, pud 90.7%, cintil 85.9%, petrogold 93.9%, porttinari 94.4%, dantestocks 72.2%, portjur 93.5%, pprincipe 91.0%, alienista 92.2%, floresta-bosque 95.3%, floresta-bosque pt-BR 95.9%, floresta-bosque pt-PT 95.0%, macmorpho 90.8%, tycho 86.9%, cordial-sin 86.2%" src="img/benchmarks.svg">
-</picture>
+![UPOS accuracy of the best engine per dataset: bosque 94.9%, bosque pt-BR 95.0%, bosque pt-PT 94.8%, gsd 92.4%, pud 90.7%, cintil 85.9%, petrogold 93.9%, porttinari 94.4%, dantestocks 72.2%, portjur 93.5%, pprincipe 91.0%, alienista 92.2%, floresta-bosque 95.3%, floresta-bosque pt-BR 95.9%, floresta-bosque pt-PT 95.0%, macmorpho 90.8%, tycho 86.9%, cordial-sin 86.2%](img/benchmarks.png)
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The figure leaves out `dummy+tugamorph` to stay within the eight series colours.
 
@@ -58,10 +55,7 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 
 The engines that read UD features are `rules+tugamorph+lexicon`. They take the verb features (Mood, Tense, VerbForm, Person, Number) and the participle Gender and Number from tugamorph, through the table `tugatagger/tagsets/tugamorph_ud.json`. The other engines give no FEATS, so their cells hold "n/a" and not 0. `rules` runs with tugamorph blocked and reads none either.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-feats-dark.svg">
-  <img alt="Accuracy on each of the six features per dataset, and the exact match on the six features: bosque 14.5%, gsd 7.3%, pud 0.0%, cintil 17.0%, petrogold 15.7%, porttinari 19.8%, dantestocks 15.8%, portjur 13.2%, pprincipe 23.6%, alienista 20.1%, floresta-bosque 19.4%, tycho 11.0%, cordial-sin 36.7%" src="img/benchmarks-feats.svg">
-</picture>
+![Accuracy on each of the six features per dataset, and the exact match on the six features: bosque 14.5%, gsd 7.3%, pud 0.0%, cintil 17.0%, petrogold 15.7%, porttinari 19.8%, dantestocks 15.8%, portjur 13.2%, pprincipe 23.6%, alienista 20.1%, floresta-bosque 19.4%, tycho 11.0%, cordial-sin 36.7%](img/benchmarks-feats.png)
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/benchmarks-feats.json`.
 

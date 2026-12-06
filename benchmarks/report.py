@@ -229,10 +229,7 @@ see: tagsets.md
 
 Each engine tags the test split of every open Universal Dependencies (UD) Portuguese treebank, and four other Portuguese corpora whose tags tugatagger converts to UPOS. The score is UPOS accuracy in percent.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-dark.svg">
-  <img alt="UPOS accuracy of the best engine per dataset: {alt}" src="img/benchmarks.svg">
-</picture>
+![UPOS accuracy of the best engine per dataset: {alt}](img/benchmarks.png)
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The figure leaves out `dummy+tugamorph` to stay within the eight series colours.
 
@@ -258,10 +255,7 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 
 The engines that read UD features are {feats_engines}. They take the verb features (Mood, Tense, VerbForm, Person, Number) and the participle Gender and Number from tugamorph, through the table `tugatagger/tagsets/tugamorph_ud.json`. The other engines give no FEATS, so their cells hold "n/a" and not 0. `rules` runs with tugamorph blocked and reads none either.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-feats-dark.svg">
-  <img alt="Accuracy on each of the six features per dataset, and the exact match on the six features: {feats_alt}" src="img/benchmarks-feats.svg">
-</picture>
+![Accuracy on each of the six features per dataset, and the exact match on the six features: {feats_alt}](img/benchmarks-feats.png)
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/benchmarks-feats.json`.
 

@@ -9,10 +9,7 @@ see: ../README.md
 
 TugaTagger gives one interface, `TugaTagger.tag()`, over several Portuguese part-of-speech taggers. On the Bosque treebank, the `brill` engine reaches 91.15% UPOS accuracy.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-dark.svg">
-  <img alt="UPOS accuracy of the best engine per dataset, from 66.0% on dantestocks to 94.1% on floresta-bosque pt-BR" src="img/benchmarks.svg">
-</picture>
+![UPOS accuracy of the best engine per dataset, from 66.0% on dantestocks to 94.1% on floresta-bosque pt-BR](img/benchmarks.png)
 
 ## Quickstart
 
