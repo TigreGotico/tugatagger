@@ -13,10 +13,10 @@ TugaTagger gives you one Portuguese POS tagger interface, `TugaTagger`, over sev
 
 ```bash
 uv pip install tugatagger                       # core: the "rules" and "dummy" engines
-uv pip install "tugatagger[onnx]"               # adds the onnx engine
-uv pip install "tugatagger[brill]"              # adds the brill engine
+uv pip install "tugatagger[onnx,tugamorph]"     # the recommended install: onnx engine and morph-v1 models
 uv pip install "tugatagger[lexicon]"            # adds the lexicon engine (tugalex)
 uv pip install "tugatagger[tugamorph]"          # adds tugamorph verbal analysis to the rules engine
+uv pip install "tugatagger[brill]"              # adds the brill engine, a baseline
 uv pip install "tugatagger[spacy]"              # adds the spacy engine; then download a model:
 python -m spacy download pt_core_news_lg
 ```
@@ -25,12 +25,12 @@ The core install has no NLP dependencies, so the `dummy` engine and the `rules` 
 
 ## First call
 
-`tag()` takes a sentence and returns a list of `(token, UPOS)` pairs. The engine is set when the tagger is created:
+`tag()` takes a sentence and returns a list of `(token, UPOS)` pairs. The default engine is `auto`:
 
 ```python
 from tugatagger import TugaTagger
 
-tagger = TugaTagger(engine="dummy")
+tagger = TugaTagger()
 for word, pos in tagger.tag("Ela correu rapidamente."):
     print(f"{word:12} -> {pos}")
 ```
@@ -42,7 +42,7 @@ rapidamente  -> ADV
 .            -> PUNCT
 ```
 
-The tags follow the [Universal POS tags](https://universaldependencies.org/u/pos/) scheme. The `dummy` engine reads one word at a time, so it can tag a word wrongly when the context decides the tag. The `brill` engine reads the context, as shown below.
+The tags follow the [Universal POS tags](https://universaldependencies.org/u/pos/) scheme. The `dummy` engine reads one word at a time, so it can tag a word wrongly when the context decides the tag. The `rules` engine knows more function words, as shown below.
 
 ## Choose an engine
 
@@ -50,26 +50,28 @@ The `engine` argument takes one of eight values:
 
 | Engine | Needs | Reads context | What it does |
 | :--- | :--- | :--- | :--- |
-| `auto` | nothing extra | yes | Uses the default ONNX model. Otherwise it uses `rules`. |
+| `auto` | nothing extra | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else `rules`. No model is published yet, so `auto` uses `rules`. |
 | `onnx` | `tugatagger[onnx]` and a model | yes | A trained ONNX model. See [ONNX models](onnx.md). |
-| `brill` | `tugatagger[brill]` | yes | Transformation-based tagger. |
+| `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
 | `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |
 | `stanza` | `tugatagger[stanza]` | yes | Stanza neural pipeline for Portuguese. |
+| `brill` | `tugatagger[brill]` | yes | Baseline: a Brill tagger. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%. |
 | `lexicon` | `tugatagger[lexicon]` | no | Lookup in the ambiguous-word table, then the heuristic. |
-| `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
 | `dummy` | nothing | no | Heuristic rules from suffixes and function words. |
 
-The same sentence with the `brill` engine. This example needs `tugatagger[brill]`:
+A sentence with a preposition that the `dummy` engine tags wrongly, tagged with the `rules` engine:
 
 ```python
 from tugatagger import TugaTagger
 
-print(TugaTagger(engine="brill").tag("O gato preto pulou o muro."))
+print(TugaTagger(engine="rules").tag("Vou ao mercado comprar pão."))
 ```
 
 ```text
-[('O', 'DET'), ('gato', 'NOUN'), ('preto', 'ADJ'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
+[('Vou', 'VERB'), ('ao', 'ADP'), ('mercado', 'ADJ'), ('comprar', 'VERB'), ('pão', 'NOUN'), ('.', 'PUNCT')]
 ```
+
+The `rules` engine tags `ao` correctly as `ADP`, but it tags `mercado` as `ADJ`, which is wrong. Issue #83 tracks it.
 
 `auto` is the default. The same code runs with or without the `onnx` extra. Without a model, `auto` gives the tags of the `rules` engine.
 

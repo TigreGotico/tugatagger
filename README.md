@@ -13,7 +13,7 @@ TugaTagger is a wrapper for Portuguese part-of-speech (POS) tagging. It gives on
 
 ```bash
 uv pip install tugatagger
-uv pip install "tugatagger[brill,lexicon,tugamorph]"
+uv pip install "tugatagger[onnx,tugamorph]"
 ```
 
 The core install has no NLP dependencies. Install an extra for each backend that you want. See [Quickstart](docs/quickstart.md) for the extras and their engines.
@@ -23,7 +23,7 @@ The core install has no NLP dependencies. Install an extra for each backend that
 ```python
 from tugatagger import TugaTagger
 
-tagger = TugaTagger(engine="dummy")
+tagger = TugaTagger()
 for word, pos in tagger.tag("Ela correu rapidamente."):
     print(f"{word} -> {pos}")
 ```
@@ -35,7 +35,7 @@ rapidamente -> ADV
 . -> PUNCT
 ```
 
-The `dummy` engine needs no extra. The `brill` engine reads the context of each word. See [Advanced](docs/advanced.md) for a comparison.
+The default engine is `auto`. It uses a trained ONNX model when one loads, and the `rules` engine otherwise. See [Advanced](docs/advanced.md) for the other engines.
 
 ## Documentation
 
