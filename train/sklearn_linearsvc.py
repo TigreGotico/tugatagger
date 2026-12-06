@@ -1,7 +1,7 @@
 """Train a linear SVM UPOS tagger on window-v1 features and export it to ONNX.
 
     python -m train.sklearn_linearsvc --out out/linearsvc [--sources ...] [--exclude ...] [--balance sqrt]
-        [--dim 262144] [--grid] [--max-sentences N] [--repeat]
+        [--dim 262144] [--quantize int16] [--grid] [--max-sentences N] [--repeat]
 
 The features are those of `sklearn_logreg`. The decision function of each label is the logit,
 and the ONNX graph is the linear graph of that script.

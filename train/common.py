@@ -54,16 +54,34 @@ def save_onnx(nodes, name, tensors, n_labels, path: Path):
     onnx.save(onnx_model, str(path / "model.onnx"))
 
 
-def export_linear(model, dim, path: Path):
-    """Logits are the summed weight rows of the ids plus the bias, for any sklearn linear classifier."""
+def export_linear(model, dim, path: Path, quantize="none"):
+    """Logits are the summed weight rows of the ids plus the bias, for any sklearn linear classifier.
+
+    With `quantize="int16"` W is stored as int16 with one float32 scale, max|W| / 32767. The graph casts the
+    gathered rows to float32, sums them, and multiplies the sum by the scale. Returns the scale, or None.
+    """
     weights = model.coef_.T.astype(np.float32)  # [dim, n_labels]
+    bias = model.intercept_.astype(np.float32)
+    axes = np.array([1], np.int64)
+    n_labels = weights.shape[1]
+    if quantize == "none":
+        save_onnx(
+            [helper.make_node("Gather", ["W", "features"], ["rows"], axis=0),
+             helper.make_node("ReduceSum", ["rows", "axes"], ["summed"], keepdims=0),
+             helper.make_node("Add", ["summed", "b"], ["logits"])],
+            "window_v1_linear", {"W": weights, "b": bias, "axes": axes}, n_labels, path)
+        return None
+    scale = np.float32(np.abs(weights).max() / 32767)
+    quantized = np.round(weights / scale).astype(np.int16)
     save_onnx(
         [helper.make_node("Gather", ["W", "features"], ["rows"], axis=0),
-         helper.make_node("ReduceSum", ["rows", "axes"], ["summed"], keepdims=0),
-         helper.make_node("Add", ["summed", "b"], ["logits"])],
-        "window_v1_linear",
-        {"W": weights, "b": model.intercept_.astype(np.float32), "axes": np.array([1], np.int64)},
-        weights.shape[1], path)
+         helper.make_node("Cast", ["rows"], ["rows_f"], to=TensorProto.FLOAT),
+         helper.make_node("ReduceSum", ["rows_f", "axes"], ["summed"], keepdims=0),
+         helper.make_node("Mul", ["summed", "scale"], ["scaled"]),
+         helper.make_node("Add", ["scaled", "b"], ["logits"])],
+        "window_v1_linear_int16", {"W": quantized, "scale": np.array(scale, np.float32), "b": bias, "axes": axes},
+        n_labels, path)
+    return float(scale)
 
 
 class Pool:
@@ -109,7 +127,9 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     parser.add_argument("--features", choices=sorted(SPECS), default="window-v1",
                         help="feature spec; morph-v1 needs tugamorph")
     parser.add_argument("--out", type=Path, help=f"model directory (default {default_out}-<features>)")
-    parser.add_argument("--dim", type=int, default=default_dim)
+    parser.add_argument("--dim", type=int, help=f"hash table size, a power of two; fixes the dim of a grid (default {default_dim})")
+    parser.add_argument("--quantize", choices=("none", "int16"), default="none",
+                        help="int16 stores the weights of a linear model as int16 with one float32 scale")
     parser.add_argument("--grid", action="store_true", help="search the grid of the script, select on macro dev UPOS")
     parser.add_argument("--repeat", action="store_true", help="fit twice and assert the same dev score")
     data_args(parser)
@@ -117,6 +137,12 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
         add_args(parser)
     args = parser.parse_args()
     args.out = args.out or Path(f"{default_out}-{args.features}")
+    args.dim_given = args.dim is not None
+    args.dim = args.dim or default_dim
+    if args.dim < 2 or args.dim & (args.dim - 1):
+        parser.error(f"--dim {args.dim} is not a power of two")
+    if args.quantize != "none" and export is not export_linear:
+        parser.error("--quantize works with the linear models only")
     start = time.time()
 
     data = build(chosen(args), args.seed, args.max_sentences)
@@ -153,7 +179,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
         print(f"test UPOS {name}: {score}{' (in-domain)' if in_domain(name, in_domain_sources) else ''}")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    export(model, dim, args.out)
+    scale = export(model, dim, args.out, args.quantize) if args.quantize != "none" else export(model, dim, args.out)
     labels = [str(label) for label in model.classes_]
     session = ort.InferenceSession(str(args.out / "model.onnx"), providers=["CPUExecutionProvider"])
     for name, (ids, _) in pool.test.items():
@@ -164,6 +190,9 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
     nc = restricted(in_domain_sources)
     config = {
         "labels": labels,
+        "dim": dim,
+        "quantize": args.quantize,
+        "scale": scale,
         "features": {"name": args.features, "params": {"dim": dim},
                      **({package: version(package)} if (package := SPEC_PACKAGES.get(args.features)) else {})},
         "trained_on": {"ud_release": UD_RELEASE, "treebanks": in_domain_sources, "seed": args.seed,
