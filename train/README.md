@@ -40,7 +40,7 @@ python -m benchmarks.report
 
 ## Train on GitHub
 
-The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f treebanks=bosque -f seed=13`. It uploads the model directory and the result files as a workflow artifact. It publishes no package and pushes no commit.
+The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f treebanks=bosque -f seed=13`. It uploads the model directory and the result files as a workflow artifact. A push to a branch whose name starts with `train-run/` also starts it, with the default inputs. It publishes no package and pushes no commit.
 
 ## Data terms
 

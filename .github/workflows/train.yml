@@ -1,7 +1,10 @@
 name: Train model (no release)
 
+# A push to a train-run/ branch runs with the default inputs.
 # Trains a model and uploads it as a workflow artifact. It publishes nothing and pushes nothing.
 on:
+  push:
+    branches: ["train-run/**"]
   workflow_dispatch:
     inputs:
       arch:
@@ -15,6 +18,11 @@ on:
       seed:
         description: Random seed
         default: "13"
+
+env:
+  ARCH: ${{ inputs.arch || 'logreg' }}
+  TREEBANKS: ${{ inputs.treebanks || 'bosque' }}
+  SEED: ${{ inputs.seed || '13' }}
 
 permissions:
   contents: read
@@ -34,14 +42,14 @@ jobs:
           uv venv
           uv pip install --prerelease=allow -e ".[onnx,test,train,brill,lexicon,tugamorph]"
       - name: Check the training data
-        run: .venv/bin/python -m train.data --treebank ${{ inputs.treebanks }}
+        run: .venv/bin/python -m train.data --treebank ${{ env.TREEBANKS }}
       - name: Train, and repeat the fit with the same seed
-        run: .venv/bin/python -W ignore -m train.sklearn_logreg --out out/${{ inputs.arch }} --treebank ${{ inputs.treebanks }} --seed ${{ inputs.seed }} --repeat
+        run: .venv/bin/python -W ignore -m train.sklearn_logreg --out out/${{ env.ARCH }} --treebank ${{ env.TREEBANKS }} --seed ${{ env.SEED }} --repeat
       - name: Benchmark every engine and the model
-        run: .venv/bin/python -m benchmarks.run --model out/${{ inputs.arch }}
+        run: .venv/bin/python -m benchmarks.run --model out/${{ env.ARCH }}
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.arch }}-${{ inputs.seed }}
+          name: ${{ env.ARCH }}-${{ env.SEED }}
           path: |
-            out/${{ inputs.arch }}
+            out/${{ env.ARCH }}
             benchmarks/results/*.json
