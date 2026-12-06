@@ -15,13 +15,13 @@ All backends return the same `(token, tag)` pairs. The choice depends on accurac
 
 | Engine | Dependency | Reads context | Notes |
 | :--- | :--- | :--- | :--- |
-| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else Brill when the `brill` extra is installed, else the rules engine. No model is published yet, so `auto` uses Brill with the extra and the rules engine without it. |
+| `auto` | none | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else Brill when the `brill` extra is installed, else the rules engine. `DEFAULT_MODELS` is empty, so `auto` uses Brill with the extra and the rules engine without it. |
 | `onnx` | `onnxruntime`, `numpy`, `huggingface_hub` | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `rules` | none | yes | Rule engine that returns spans. Always available. |
 | `spacy` | `spacy` and a model | yes | Statistical model. The heaviest install. |
 | `lexicon` | `tugalex` | no | Lookup in the ambiguous-word table, then the heuristic. |
 | `dummy` | none | no | Heuristic rules. Always available. |
-| `brill` | `brill-postagger` | yes | Baseline: a Brill tagger. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%. |
+| `brill` | `brill-postagger` | yes | Baseline: a Brill tagger. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%, but it leaves 1721 PUD tokens unaligned, against 11 for `rules`, because it tokenizes with nltk. |
 
 A short sentence shows the difference. The `dummy` engine tags the preposition `ao` as a noun, which is wrong. The `rules` engine tags it as `ADP`. Both engines tag `mercado` as an adjective, which is wrong, because the `rules` engine reads only the local context, the neighbouring words:
 
@@ -38,9 +38,11 @@ print(TugaTagger(engine="rules").tag(sentence))
 [('Vou', 'VERB'), ('ao', 'ADP'), ('mercado', 'ADJ'), ('comprar', 'VERB'), ('pão', 'NOUN'), ('.', 'PUNCT')]
 ```
 
+The output has tugamorph installed. Without it, the `dummy` engine tags `Vou` as `PROPN` and `mercado` as `NOUN`, and the `rules` engine tags `Vou` and `mercado` as `NOUN`.
+
 ## How `auto` falls back
 
-`auto` tries to load the default ONNX model when the tagger is created. The order is a `morph-v1` ONNX model, a `window-v1` ONNX model, the Brill tagger, then the rules engine. When no model is set, `auto` uses Brill when the `brill` extra is installed, else the rules engine. When a model is set but does not load, `auto` logs one warning and goes to the next step. When Brill does not load for a reason other than a missing package, `auto` logs one warning and uses the rules engine. A missing optional package logs only a debug message. The same code runs in every environment:
+`auto` tries to load the default ONNX model when the tagger is created. The order is a `morph-v1` ONNX model, a `window-v1` ONNX model, the Brill tagger, then the rules engine. When no model is set, `auto` uses Brill when the `brill` extra is installed, else the rules engine. When a model is set but does not load, `auto` logs one warning and goes to the next step. When `brill-postagger` or `nltk` is not installed (`ImportError`), `auto` logs a debug message and uses the rules engine. When Brill fails with `OSError`, `pickle.UnpicklingError`, `EOFError`, `AttributeError` or `LookupError` (a missing `punkt_tab` tokenizer included), `auto` logs one warning and uses the rules engine. A missing optional package for an ONNX model logs only a debug message. With Brill, `auto` returns UPOS tags only: `analyze()`, lemmas and features always come from the rules engine. The same code runs in every environment:
 
 ```python
 from tugatagger import TugaTagger
@@ -53,7 +55,7 @@ print(tagger.tag("Ela correu rapidamente."))
 [('Ela', 'PRON'), ('correu', 'VERB'), ('rapidamente', 'ADV'), ('.', 'PUNCT')]
 ```
 
-No default model is published, so the output above is from Brill when the `brill` extra is installed and from the rules engine otherwise. `auto` does not use `spacy`. [ONNX models](onnx.md) lists each cause of the fallback.
+`DEFAULT_MODELS` is empty, so the output above is from Brill when the `brill` extra is installed and from the rules engine otherwise. With the rules engine and no tugamorph, `correu` is `NOUN`. `auto` does not use `spacy`. [ONNX models](onnx.md) lists each cause of the fallback.
 
 ## The heuristic tagger
 
@@ -110,6 +112,8 @@ dummy [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o
 lexicon [('o', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
 rules [('O', 'DET'), ('gato', 'NOUN'), ('preto', 'NOUN'), ('pulou', 'VERB'), ('o', 'DET'), ('muro', 'NOUN'), ('.', 'PUNCT')]
 ```
+The output has tugamorph installed. Without it, the `dummy` and `rules` engines tag `pulou` as `NOUN`.
+
 
 The `lexicon` engine lowercases the sentence, so its first token is `o`. The `spacy` engine is absent from the output because spaCy is not installed in the test environment. [examples/05_benchmark_engines.py](../examples/05_benchmark_engines.py) runs the same comparison as a script.
 

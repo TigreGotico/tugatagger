@@ -152,17 +152,22 @@ class TugaTagger:
     def load_brill(self, strict: bool = True):
         """Load the Brill tagger into `self._brill`.
 
-        A non-strict load leaves it unset on failure: a debug message when `brill-postagger` is not
-        installed, one warning for any other failure.
+        A non-strict load leaves it unset on failure: a debug message for ImportError (`nltk` or
+        `brill-postagger` missing), one warning for OSError, UnpicklingError, EOFError, AttributeError
+        or LookupError (a missing `punkt_tab` tokenizer included).
         """
         try:
+            import nltk
             from brill_postaggers import BrillPostagger
-            self._brill = BrillPostagger.from_pretrained("pt")
+            brill = BrillPostagger.from_pretrained("pt")
+            # The constructor downloads the tokenizer and ignores a failed download, for example offline.
+            nltk.data.find("tokenizers/punkt_tab")
+            self._brill = brill
         except ImportError as e:
             if strict:
                 raise
             LOG.debug("The 'brill' extra is not installed (%s); the 'auto' engine uses the 'rules' engine.", e)
-        except (OSError, pickle.UnpicklingError) as e:
+        except (OSError, EOFError, pickle.UnpicklingError, AttributeError, LookupError) as e:
             if strict:
                 raise
             LOG.warning("The Brill model did not load (%s: %s); the 'auto' engine uses the 'rules' engine.",

@@ -42,6 +42,8 @@ rapidamente  -> ADV
 .            -> PUNCT
 ```
 
+This output is from an install with the `brill` extra or with tugamorph. A bare install gives `correu -> NOUN`.
+
 The tags follow the [Universal POS tags](https://universaldependencies.org/u/pos/) scheme. The `dummy` engine reads one word at a time, so it can tag a word wrongly when the context decides the tag. The `rules` engine knows more function words, as shown below.
 
 ## Choose an engine
@@ -50,12 +52,12 @@ The `engine` argument takes one of eight values:
 
 | Engine | Needs | Reads context | What it does |
 | :--- | :--- | :--- | :--- |
-| `auto` | nothing extra | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else `brill` when the `brill` extra is installed, else `rules`. No model is published yet, so `auto` uses `brill` with the extra and `rules` without it. |
+| `auto` | nothing extra | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else `brill` when the `brill` extra is installed, else `rules`. `DEFAULT_MODELS` is empty, so `auto` uses `brill` with the extra and `rules` without it. |
 | `onnx` | `tugatagger[onnx]` and a model | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
 | `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |
 | `stanza` | `tugatagger[stanza]` | yes | Stanza neural pipeline for Portuguese. |
-| `brill` | `tugatagger[brill]` | yes | Baseline: a Brill tagger. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%. |
+| `brill` | `tugatagger[brill]` | yes | Baseline: a Brill tagger. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%, but it leaves 1721 PUD tokens unaligned, against 11 for `rules`, because it tokenizes with nltk. |
 | `lexicon` | `tugatagger[lexicon]` | no | Lookup in the ambiguous-word table, then the heuristic. |
 | `dummy` | nothing | no | Heuristic rules from suffixes and function words. |
 
@@ -71,9 +73,9 @@ print(TugaTagger(engine="rules").tag("Vou ao mercado comprar pão."))
 [('Vou', 'VERB'), ('ao', 'ADP'), ('mercado', 'ADJ'), ('comprar', 'VERB'), ('pão', 'NOUN'), ('.', 'PUNCT')]
 ```
 
-The `rules` engine tags `ao` correctly as `ADP`, but it tags `mercado` as `ADJ`, which is wrong. Issue #83 tracks it.
+The output has tugamorph installed. Without it, `rules` tags `Vou` as `NOUN` and `mercado` as `NOUN`. The `rules` engine tags `ao` correctly as `ADP`, but it tags `mercado` as `ADJ`, which is wrong. Issue #83 tracks it.
 
-`auto` is the default. The same code runs with or without the `onnx` extra. Without a model, `auto` gives the tags of the `brill` engine when the `brill` extra is installed, else the tags of the `rules` engine.
+`auto` is the default. The same code runs with or without the `onnx` extra. Without a model, `auto` gives the tags of the `brill` engine when the `brill` extra is installed, else the tags of the `rules` engine. With `brill`, `auto` returns UPOS tags only: `analyze()`, lemmas and features always come from `rules`.
 
 ## Next steps
 

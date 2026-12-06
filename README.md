@@ -35,6 +35,8 @@ rapidamente -> ADV
 . -> PUNCT
 ```
 
+The output above is from an install with the `brill` extra or with tugamorph. A bare install uses the `rules` engine without tugamorph and gives `correu -> NOUN`.
+
 The default engine is `auto`. It uses a trained ONNX model when one loads, else the Brill tagger when the `brill` extra is installed, else the `rules` engine. See [Advanced](docs/advanced.md) for the other engines.
 
 ## Documentation

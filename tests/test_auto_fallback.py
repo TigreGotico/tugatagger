@@ -43,7 +43,8 @@ def test_auto_without_brill_tags_like_rules_silently(no_models, monkeypatch, cap
     assert not caplog.records
 
 
-@pytest.mark.parametrize("error", [OSError("no file"), pickle.UnpicklingError("bad pickle")])
+@pytest.mark.parametrize("error", [OSError("no file"), pickle.UnpicklingError("bad pickle"),
+                                   EOFError("truncated"), AttributeError("moved class")])
 def test_auto_with_corrupt_brill_uses_rules_with_one_warning(no_models, monkeypatch, caplog, error):
     def corrupt(name):
         raise error
@@ -70,3 +71,17 @@ def test_dummy_splits_final_punctuation(sentence, tokens):
 
 def test_dummy_tags_final_stop_as_punct():
     assert TugaTagger("dummy").tag("O sofá.")[-1] == (".", "PUNCT")
+
+
+def test_auto_without_nltk_tokenizer_uses_rules_with_one_warning(no_models, monkeypatch, caplog):
+    import nltk
+
+    def missing(path):
+        raise LookupError("punkt_tab not found")
+
+    monkeypatch.setattr(nltk.data, "find", missing)
+    with caplog.at_level(logging.WARNING, logger="tugatagger"):
+        tagger = TugaTagger("auto")
+    assert tagger._brill is None
+    assert [tagger.tag(s) for s in SENTENCES] == [TugaTagger("rules").tag(s) for s in SENTENCES]
+    assert len(caplog.records) == 1
