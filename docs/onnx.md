@@ -51,7 +51,7 @@ A missing optional package is not an error for a default model. When `onnxruntim
 
 When you give `model`, every failure logs one warning, a missing package too, and `auto` goes to Brill, then the `rules` engine.
 
-A missing `brill-postagger` or `nltk` is a debug message. These Brill load failures log one warning, and `auto` uses the `rules` engine: `OSError`, `pickle.UnpicklingError`, `EOFError`, `AttributeError` and `LookupError`. A missing `punkt_tab` tokenizer, for example offline, is a `LookupError`. `auto` does not use spaCy. Use `engine="spacy"` to tag with it.
+A missing `brill-postagger` or `nltk` is a debug message. These Brill load failures log one warning, and `auto` uses the `rules` engine: `OSError`, `pickle.UnpicklingError`, `EOFError`, `AttributeError` and `LookupError`. `auto` does not use spaCy. Use `engine="spacy"` to tag with it.
 
 ## Model contract
 

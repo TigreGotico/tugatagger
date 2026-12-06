@@ -96,7 +96,7 @@ Tags with the ONNX model. It needs the `onnx` extra. See [ONNX models](onnx.md).
 
 ### `tag_brill(sentence)`
 
-Tags with the Brill transformation-based tagger, a baseline and the `auto` fallback. On Bosque, which it trains on, it scores 91.15%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it ties `rules` at 79.69%. Brill tokenizes with nltk, so it leaves 1721 PUD tokens unaligned, against 11 for `rules`. It needs the `brill` extra. The model loads on the first call when the tagger is not already loaded.
+Tags with the Brill transformation-based tagger, a baseline and the `auto` fallback. On Bosque, which it trains on, it scores 91.02%, between `rules` (79.44%) and `onnx:linearsvc` (94.87%). On PUD it scores 85.41%, above `rules` (79.69%) and below `onnx:linearsvc` (90.72%), with 11 unaligned tokens, the same as `rules`. It tags the tokens of `tugatagger.span.tokenize`. It needs the `brill` extra. The model loads on the first call when the tagger is not already loaded.
 
 ### `tag_spacy(sentence)`
 
