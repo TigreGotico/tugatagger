@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.3a2](https://github.com/TigreGotico/tugatagger/tree/3.1.3a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.3a1...3.1.3a2)
+
+**Merged pull requests:**
+
+- chore\(train\): size options and a train workflow that keeps the model [\#101](https://github.com/TigreGotico/tugatagger/pull/101) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.1.3a1](https://github.com/TigreGotico/tugatagger/tree/3.1.3a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.2a2...3.1.3a1)
