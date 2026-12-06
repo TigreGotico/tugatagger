@@ -1,4 +1,5 @@
 """The training scripts: the in-domain rule and the ONNX export of a linear model."""
+import json
 import subprocess
 from pathlib import Path
 
@@ -11,7 +12,9 @@ from sklearn.linear_model import SGDClassifier  # noqa: E402
 from sklearn.neural_network import MLPClassifier  # noqa: E402
 from sklearn.svm import LinearSVC  # noqa: E402
 
-from train.data import in_domain, sentence_hash, sentence_key  # noqa: E402
+from benchmarks.datasets import DATASETS, Dataset, Sentence  # noqa: E402
+from train import data as train_data  # noqa: E402
+from train.data import guard, in_domain, parts, sentence_hash, sentence_key, weights  # noqa: E402
 from train.common import export_linear, featurize, one_hot  # noqa: E402
 from train.sklearn_mlp import export as export_mlp  # noqa: E402
 from tugatagger.onnx_engine import OnnxTagger  # noqa: E402
@@ -97,31 +100,144 @@ def test_mlp_export_matches_sklearn(tmp_path):
 def test_mlp_script_writes_a_loadable_model(tmp_path, monkeypatch):
     """The script's own tagger.json must load: the features spec takes only the params it lists."""
     from train import common, sklearn_mlp
-    monkeypatch.setattr(common, "build", lambda treebanks, seed: (EXAMPLES, EXAMPLES, {
-        "ud_release": "test", "treebanks": ["bosque"], "train_in": 3, "train_out": 3, "dropped_by_dataset": {}}))
-    monkeypatch.setattr(common, "split", lambda name, part: EXAMPLES)
+    pooled = {"bosque": {"train": EXAMPLES, "dev": [(["A", "gata", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])], "test": []}, "gsd": {"train": [], "dev": [], "test": [ex("O gato corre .")]}}
+    monkeypatch.setattr(common, "build", lambda sources, seed, cap: guard(pooled, ["bosque"]))
     monkeypatch.setattr("sys.argv", ["mlp", "--out", str(tmp_path), "--dim", str(DIM), "--hidden", "8"])
     common.run("", "unused", DIM, sklearn_mlp.candidates, sklearn_mlp.export, sklearn_mlp.fit, sklearn_mlp.add_args)
     assert OnnxTagger.load(str(tmp_path)).tag("O gato come .")[0][0] == "O"
+    config = json.loads((tmp_path / "tagger.json").read_text())
+    assert config["trained_on"]["treebanks"] == ["bosque"]
+    assert config["metrics"]["upos_test"]["gsd"]["in_domain"] is False
+
+
+def ex(text):
+    words = text.split()
+    return words, ["X"] * len(words)
+
+
+def test_leak_guard_drops_a_test_sentence_copied_into_another_corpus():
+    """A gsd test sentence in the bosque train and dev parts, with other token boundaries, is dropped from both."""
+    pooled = {
+        "bosque": {"train": [ex("vem de o Porto ."), ex("o gato come .")], "dev": [ex("Vem do Porto"), ex("a casa .")],
+                   "test": [ex("ela corre .")]},
+        "gsd": {"train": [ex("o gato come .")], "dev": [], "test": [ex("vem do porto .")]},
+    }
+    out = guard(pooled, ["bosque", "gsd"])
+    assert out.train == {"bosque": [ex("o gato come .")], "gsd": []}
+    assert out.dev["bosque"] == [ex("a casa .")]
+    assert out.rows["bosque"]["dropped_leak"] == 1 and out.rows["bosque"]["dev_dropped_leak"] == 1
+    assert out.rows["gsd"]["dropped_dup"] == 1
+
+
+def test_empty_key_is_no_leak_but_still_dedups():
+    pooled = {"bosque": {"train": [ex("- ."), ex("o gato .")], "dev": [], "test": []},
+              "gsd": {"train": [ex("« ; »")], "dev": [], "test": [ex("( . )")]}}
+    out = guard(pooled, ["bosque", "gsd"])
+    assert sorted(out.train["bosque"]) == sorted([ex("- ."), ex("o gato .")])
+    assert out.rows["bosque"]["dropped_leak"] == 0
+    assert out.train["gsd"] == [] and out.rows["gsd"]["dropped_dup"] == 1
+
+
+def test_same_corpus_test_bans_only_while_its_treebank_is_out():
+    pooled = {"bosque": {"train": [ex("o gato come .")], "dev": [], "test": []},
+              "floresta-bosque": {"train": [], "dev": [], "test": [ex("o gato come .")]}}
+    assert guard(pooled, ["bosque"]).train["bosque"] == [ex("o gato come .")]
+    assert guard(pooled, ["gsd"]).rows["bosque"]["train_sentences"] == 0
+
+
+@pytest.mark.parametrize("name", [n for n, d in DATASETS.items() if d.reader and d.every > 1])
+def test_test_part_is_the_benchmark_test_rule(name, monkeypatch):
+    """parts() test equals what benchmarks.datasets.load scores, and the three parts cover the corpus once."""
+    sentences = [Sentence(str(i), [(f"w{i}", "NOUN", {})]) for i in range(95)]
+    ds = Dataset(**{**DATASETS[name].__dict__, "reader": lambda _: sentences})
+    from benchmarks.datasets import load
+    got = parts(ds)
+    assert [w for w, _ in got["test"]] == [[t[0] for t in s.tokens] for s in load(ds)]
+    assert sorted(w[0] for p in got.values() for w, _ in p) == sorted(f"w{i}" for i in range(95))
+    assert len(got["dev"]) == len(range(ds.every // 2, 95, ds.every))
+
+
+def test_ud_treebank_with_no_dev_carves_dev_from_train(monkeypatch):
+    monkeypatch.setattr(train_data, "split", lambda name, part: [ex(f"{part} {i}") for i in range(30)])
+    got = parts(DATASETS["alienista"])
+    assert [w[1] for w, _ in got["dev"]] == ["5", "15", "25"]
+    assert len(got["train"]) == 27 and len(got["test"]) == 30
+    assert parts(DATASETS["pud"])["train"] == []
+
+
+def test_weights_keep_the_token_mass():
+    tokens = {"big": 10000, "small": 100}
+    for mode in ("none", "sqrt", "equal"):
+        w = weights(tokens, mode)
+        assert sum(tokens[k] * w[k] for k in tokens) == pytest.approx(10100)
+    assert weights(tokens, "none") == {"big": 1.0, "small": 1.0}
+    sqrt = weights(tokens, "sqrt")
+    assert sqrt["small"] / sqrt["big"] == pytest.approx(10.0)
+    equal = weights(tokens, "equal")
+    assert tokens["small"] * equal["small"] == pytest.approx(tokens["big"] * equal["big"])
+
+
+def test_featurize_drops_tokens_with_no_upos():
+    ids, tags = featurize([(["o", "gato", "_"], ["DET", None, "PUNCT"])], DIM)
+    assert tags == ["DET", "PUNCT"] and ids.shape == (2, 20)
 
 
 ARCH_SCRIPT = Path(__file__).parents[1] / ".github" / "scripts" / "train_arch.sh"
 
 
-def choose(branch, arch="", seed=""):
-    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed], capture_output=True, text=True)
+def choose(branch, arch="", seed="", grid="false", variant=""):
+    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed, grid, variant], capture_output=True, text=True)
 
 
 def test_train_branch_name_sets_arch_and_seed():
-    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7"]
+    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7", "GRID=", "VARIANT=clean"]
+
+
+def test_grid_suffix_sets_grid():
+    assert choose("train-run/linearsvc-3-grid").stdout.split() == ["ARCH=linearsvc", "SEED=3", "GRID=--grid", "VARIANT=clean"]
+
+
+@pytest.mark.parametrize("branch, grid", [("train-run/mlp-7-full", "GRID="), ("train-run/mlp-7-grid-full", "GRID=--grid")])
+def test_full_suffix_sets_the_full_variant(branch, grid):
+    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, "VARIANT=full"]
+
+
+def test_dispatch_variant_input():
+    assert choose("dev", "mlp", "1", "false", "full").stdout.split()[-1] == "VARIANT=full"
+
+
+def test_variant_clean_leaves_out_the_nd_corpora():
+    import argparse
+    parser = argparse.ArgumentParser()
+    train_data.add_args(parser)
+    clean = train_data.chosen(parser.parse_args([]))
+    full = train_data.chosen(parser.parse_args(["--variant", "full"]))
+    assert set(full) - set(clean) == {"cordial-sin", "cintil"}
+
+
+def test_non_commercial_note_names_each_restricted_source():
+    import argparse
+    parser = argparse.ArgumentParser()
+    train_data.add_args(parser)
+    clean = train_data.restricted(train_data.chosen(parser.parse_args([])))
+    full = train_data.restricted(train_data.chosen(parser.parse_args(["--variant", "full"])))
+    assert clean == ["macmorpho", "tycho"]
+    assert full == ["cintil", "cordial-sin", "macmorpho", "tycho"]
+
+
+@pytest.mark.parametrize("seed", ["1; echo X=1", "a", "-3"])
+def test_dispatch_seed_must_be_digits(seed):
+    run = choose("dev", "logreg", seed)
+    assert run.returncode == 1 and "must be a whole number" in run.stderr and "SEED=" not in run.stdout
 
 
 def test_dispatch_inputs_and_defaults():
-    assert choose("dev", "linearsvc", "5").stdout.split() == ["ARCH=linearsvc", "SEED=5"]
-    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13"]
+    assert choose("dev", "linearsvc", "5", "true").stdout.split() == ["ARCH=linearsvc", "SEED=5", "GRID=--grid", "VARIANT=clean"]
+    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13", "GRID=", "VARIANT=clean"]
 
 
-@pytest.mark.parametrize("branch", ["train-run/mlp-13-v2", "train-run/svm-1", "train-run/mlp", "train-run/mlp-"])
+@pytest.mark.parametrize("branch", ["train-run/mlp-13-v2", "train-run/svm-1", "train-run/mlp",
+                                    "train-run/mlp-", "train-run/mlp-1-grid-2", "train-run/mlp-grid", "train-run/mlp-1-full-grid"])
 def test_bad_train_branch_name_fails(branch):
     run = choose(branch)
     assert run.returncode == 1 and "must be named train-run/<arch>-<seed>" in run.stderr

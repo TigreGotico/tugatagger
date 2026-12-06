@@ -229,10 +229,7 @@ see: tagsets.md
 
 Each engine tags the test split of every open Universal Dependencies (UD) Portuguese treebank, and four other Portuguese corpora whose tags tugatagger converts to UPOS. The score is UPOS accuracy in percent.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-dark.svg">
-  <img alt="UPOS accuracy of the best engine per dataset: {alt}" src="img/benchmarks.svg">
-</picture>
+![UPOS accuracy of the best engine per dataset: {alt}](img/benchmarks.png)
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The figure leaves out `dummy+tugamorph` to stay within the eight series colours.
 
@@ -240,13 +237,13 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 {table}
 
-The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph` runs with `tugamorph` installed and `tugalex` blocked. `lexicon`, `brill` and `rules+extras` run with both packages installed. A treebank with sentence-level varieties has one extra row for each variety. Each `onnx:<name>` column is the model in the directory `<name>`, trained by `train/sklearn_<name>.py`: `logreg` is a logistic regression, `linearsvc` a linear SVM and `mlp` a multilayer perceptron. The result file names the training treebanks of each model. A star marks an in-domain `onnx:` score: the model trained on the train split of that treebank, or the dataset holds that treebank.
+The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph` and `rules+tugamorph` run with `tugamorph` installed and `tugalex` blocked. `rules+lexicon` runs with `tugalex` installed and `tugamorph` blocked. `lexicon`, `brill` and `rules+tugamorph+lexicon` run with both packages installed. A column shows only after a benchmark run measures it. A treebank with sentence-level varieties has one extra row for each variety. Each `onnx:<name>` column is the model in the directory `<name>`, trained by `train/sklearn_<name>.py`: `logreg` is a logistic regression, `linearsvc` a linear SVM and `mlp` a multilayer perceptron. The result file names the training datasets of each model. A star marks an in-domain `onnx:` score: the model trained on the train part of that dataset, or the dataset holds a training treebank. An in-domain score is on a public test part that the model never saw, but it is not a held-out score.
 
 ## Method
 
 - Gold: the syntactic words of a UD treebank, with multiword tokens split. The input to each engine is the gold words joined by one space, so a contraction such as "do" is the two words "de o". Every engine is scored on the same gold tokens.
 - Other corpora: the native tags (Mac-Morpho, Tycho Brahe, CORDIAL-SIN, Floresta) convert to UPOS through `tugatagger.tagsets`. A tag that the tagset documentation does not cover has no UPOS, and its token is excluded from the score. The result file lists the excluded count. Where the documentation leaves the class open (for example a participle can be a verb or an adjective), any listed UPOS counts as correct. Mac-Morpho, Tycho Brahe and CORDIAL-SIN have no split, so the runner scores a fixed sample of every n-th sentence, named in the split column.
-- onnx:*: the training data excludes every sentence that is also in a scored dataset, except in Floresta Bosque, which holds all of UD Bosque. `train/data.py` checks this by sentence hash.
+- onnx:*: the training and dev data exclude every sentence that is also in the test part of a dataset, except in Floresta Bosque, which holds all of UD Bosque. `train/data.py` checks this by sentence key. Some train sentences differ from a test sentence only in numbers (template lines in DANTEStocks, GSD and Mac-Morpho), and these raise the in-domain scores.
 - brill: its Portuguese model is `pt_bosque-ud-brill`. Its Bosque scores are in-domain, and the overlap of its training split with the Bosque test split is not checked.
 - Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file. `unaligned_tokens` counts the scored gold tokens that no engine token covers exactly. On CINTIL most of them are the first word of a contraction, which the corpus writes with a final underscore (`de_`, `em_`): the tokenizer gives the underscore its own token.
 - Abbreviations: `tugatagger/data/abbreviations.json` comes from the same test splits that the benchmark scores. The tokenizer score on those splits is therefore in-sample.
@@ -258,10 +255,7 @@ The columns are the engines. `dummy` and `rules` run with the optional packages 
 
 The engines that read UD features are {feats_engines}. They take the verb features (Mood, Tense, VerbForm, Person, Number) and the participle Gender and Number from tugamorph, through the table `tugatagger/tagsets/tugamorph_ud.json`. The other engines give no FEATS, so their cells hold "n/a" and not 0. `rules` runs with tugamorph blocked and reads none either.
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-feats-dark.svg">
-  <img alt="Accuracy on each of the six features per dataset, and the exact match on the six features: {feats_alt}" src="img/benchmarks-feats.svg">
-</picture>
+![Accuracy on each of the six features per dataset, and the exact match on the six features: {feats_alt}](img/benchmarks-feats.png)
 
 `img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/benchmarks-feats.json`.
 

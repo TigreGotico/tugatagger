@@ -235,3 +235,10 @@ def test_figure_data_matches_result_files():
 def test_onnx_engine_column_is_named_after_the_model_directory():
     from benchmarks.run import onnx_label
     assert onnx_label("out/linearsvc") == "onnx:linearsvc"
+
+
+def test_rules_engines_are_an_ablation_of_the_optional_packages():
+    from benchmarks.run import ENGINES
+    rules = {name: set(blocked) for name, (kind, blocked) in ENGINES.items() if kind == "rules"}
+    assert rules == {"rules": {"tugamorph", "tugalex"}, "rules+tugamorph": {"tugalex"},
+                     "rules+lexicon": {"tugamorph"}, "rules+tugamorph+lexicon": set()}

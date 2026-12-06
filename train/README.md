@@ -13,17 +13,70 @@ The packages of the `train` extra are for training only. They are not dependenci
 
 ## Data
 
-`data.py` reads the UD treebanks through `benchmarks/datasets.py`, at the pinned UD release. The default training data is the Bosque train split, and the Bosque dev split selects the model. Add `--treebank gsd porttinari petrogold` to train on more splits.
+`data.py` reads every tagged corpus of `benchmarks/datasets.py` that downloads with no registration. Each dataset gives a train part, a dev part and a test part:
+
+| Dataset kind | Train | Dev | Test |
+| :--- | :--- | :--- | :--- |
+| UD treebank with train, dev and test files | train file | dev file | test file |
+| UD treebank with train and test files (Alienista) | train file, less the dev part | every 10th train sentence, offset 5 | test file |
+| UD treebank with only a test file (PUD, PPrincipe) | none | none | test file |
+| Corpus that the benchmark scores on every n-th sentence (Mac-Morpho, Tycho Brahe, CORDIAL-SIN) | the other sentences | sentence index % n == n // 2 | sentence index % n == 0, the benchmark rule |
+| Corpus that the benchmark scores whole | none | none | all |
+
+Floresta Bosque holds all of UD Bosque, so it gives no training data. Its score is in-domain when Bosque trains. A gated corpus is read only when its `TUGATAGGER_BENCH_<NAME>_DIR` variable is set. Otherwise the script prints one line and skips it.
+
+The leak guard removes from train and dev each sentence that is also in the test part of a dataset, and an assertion checks that none is left. The check compares a key: the words in lower case, with the contractions joined (`de os` gives `dos`), and only the letters and digits. A different tokenization of a sentence gives the same key. Train also loses each sentence that is in the train part of an earlier dataset or in a dev part ("Dup drops").
+
+A non-UD corpus goes through the tagset converters of `tugatagger/tagsets`. A token with no single UPOS stays in the feature window of its neighbours, but it is not a training row ("No UPOS").
 
 ```bash
-python -m train.data --treebank bosque
+python -m train.data                       # every dataset with a train part
+python -m train.data --exclude tycho       # ablation
+python -m train.data --sources bosque gsd  # only these
 ```
 
-The script removes each training sentence that is also in a dataset of `benchmarks/run.py`, and prints the count for each dataset. The check compares a hash of a key: the words in lower case, with the contractions joined (`de os` gives `dos`), and only the letters and digits. A different tokenization of a sentence gives the same key. Floresta Bosque holds all of UD Bosque, so the check skips it, and its score is in-domain.
+The table that `python -m train.data --variant full` prints at UD r2.19, with no gated corpus:
+
+| Dataset | Train sent. | Train tok. | Dev sent. | Dev tok. | Test sent. | Test tok. | No UPOS (train) | Leak drops | Dup drops |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | 6969 | 171289 | 1172 | 28447 | 1167 | 27604 | 0 | 30 | 19 |
+| gsd | 9608 | 255050 | 1203 | 32064 | 1200 | 31477 | 0 | 5 | 4 |
+| cintil | 29694 | 336772 | 3789 | 46561 | 3840 | 82298 | 0 | 438 | 639 |
+| petrogold | 6986 | 197100 | 729 | 22147 | 1039 | 29623 | 0 | 46 | 146 |
+| porttinari | 5854 | 117270 | 841 | 16510 | 1683 | 33580 | 0 | 14 | 26 |
+| dantestocks | 3030 | 60733 | 500 | 9992 | 501 | 10061 | 0 | 3 | 8 |
+| portjur | 1385 | 70864 | 200 | 9404 | 401 | 20345 | 0 | 2 | 17 |
+| alienista | 352 | 9664 | 39 | 938 | 400 | 10099 | 0 | 9 | 1 |
+| macmorpho | 41025 | 836982 | 5274 | 108254 | 5335 | 107063 | 120694 | 608 | 1106 |
+| tycho | 89533 | 1590758 | 5116 | 87202 | 5335 | 88520 | 364548 | 4239 | 2476 |
+| cordial-sin | 49734 | 476171 | 6492 | 59647 | 7179 | 60379 | 101447 | 5917 | 2466 |
+| pud | 0 | 0 | 0 | 0 | 1000 | 23407 | 0 | 0 | 0 |
+| pprincipe | 0 | 0 | 0 | 0 | 1527 | 16800 | 0 | 0 | 0 |
+| floresta-bosque | 0 | 0 | 0 | 0 | 9367 | 175058 | 0 | 0 | 0 |
+
+Some train sentences differ from a test sentence only in numbers, for example template lines in DANTEStocks, GSD and Mac-Morpho. The key keeps the digits, so the leak guard keeps these sentences, and they raise the in-domain scores.
+
+"Leak drops" counts the train and dev sentences that the leak guard removed. Most CORDIAL-SIN and Tycho Brahe drops are short spoken or formulaic sentences that are also in a test part ("Pois .", "Sim senhor ."). A sentence with an empty key, for example punctuation only, is never a leak, but train keeps only one copy of it.
+
+### Variants
+
+`--variant clean` (the default) leaves out CORDIAL-SIN and CINTIL, the two corpora under CC BY-NC-ND. They stay test-only benchmarks, and their scores are out-of-domain for a clean model. `--variant full` trains on every source. `tagger.json` records the variant. "Clean" means without the ND corpora. It does not mean safe for commercial use: Tycho Brahe has non-commercial terms, and the commercial terms of Mac-Morpho are unverified, so a clean model also carries a non-commercial note.
+
+### Balance
+
+Mac-Morpho and Tycho Brahe have more tokens than all the pt-PT treebanks together. `--balance` sets a sample weight for each token of a dataset:
+
+| `--balance` | Weight of one token of a dataset with n tokens | Mass of the dataset |
+| :--- | :--- | :--- |
+| `none` | 1 | n |
+| `sqrt` (default) | 1 / sqrt(n) | sqrt(n) |
+| `equal` | 1 / n | the same for all |
+
+The weights are scaled so that the weighted token count equals the token count. The macro average of the dev UPOS of the datasets selects the model, and the micro average is printed too.
 
 ## Train a model
 
-Each script takes the same options: `--out`, `--treebank`, `--dim`, `--seed`, `--grid`, `--max-sentences` and `--repeat`. The shared steps are in `common.py`.
+Each script takes the same options: `--out`, `--sources`, `--exclude`, `--balance`, `--dim`, `--seed`, `--grid`, `--max-sentences` and `--repeat`. The shared steps are in `common.py`.
 
 ```bash
 python -m train.sklearn_logreg --out out/logreg --repeat
@@ -33,15 +86,15 @@ python -m train.sklearn_mlp --out out/mlp --repeat
 
 | Script | Model | Default `--dim` | `--grid` searches |
 | :--- | :--- | :--- | :--- |
-| `sklearn_logreg` | `SGDClassifier` with log loss | 262144 | C of a full logistic regression (much more time and memory) |
-| `sklearn_linearsvc` | `LinearSVC` with C 0.1 | 262144 | C |
-| `sklearn_mlp` | `MLPClassifier`, one hidden layer of `--hidden` units (default 256) | 65536 | the hidden size |
+| `sklearn_logreg` | `SGDClassifier` with log loss, alpha 1e-6 | 262144 | alpha 1e-7, 3e-7, 1e-6, 3e-6 (alpha is the inverse of C) |
+| `sklearn_linearsvc` | `LinearSVC` with C 0.1 | 262144 | C 0.03, 0.1, 0.3, 1 |
+| `sklearn_mlp` | `MLPClassifier`, one hidden layer of `--hidden` units (default 256), learning rate 0.003 | 65536 | dim 131072, hidden 256 and 512, learning rate 0.001 and 0.003 |
 
-All scripts use the window-v1 features. `--repeat` fits the model again with the same seed and stops when the dev score changes. `--max-sentences 300` cuts each split for a smoke test.
+All scripts use the window-v1 features. `--repeat` fits the model again with the same seed and stops when the dev score changes. `--max-sentences 200` cuts each part of each dataset for a smoke test.
 
-The two linear models export one graph: gather one weight row for each id, sum the rows of the token and add the bias. For the SVM, the decision function is the logit. The MLP applies the same sum as its first layer, then adds the bias, applies ReLU and the output layer. The MLP trains one epoch at a time (at most 15, batches of 4096), stops after two epochs with no gain on dev and keeps the best epoch. `tagger.json` names the hidden size in the `model` text.
+The two linear models export one graph: gather one weight row for each id, sum the rows of the token and add the bias. For the SVM, the decision function is the logit. The MLP applies the same sum as its first layer, then adds the bias, applies ReLU and the output layer. The MLP trains one epoch at a time (at most 15, batches of 4096), stops after two epochs with no gain in macro dev UPOS and keeps the best epoch. `tagger.json` names the hidden size in the `model` text.
 
-Each script writes `model.onnx` and `tagger.json`, and stops when the ONNX labels and the scikit-learn labels differ on one token of the test split.
+Each script writes `model.onnx` and `tagger.json`, and stops when the ONNX labels and the scikit-learn labels differ on one token of a test part. `tagger.json` records the sources, the counts of each dataset, the balance mode and weights, the grid, the selected model, the dev and test UPOS of each dataset, and the terms of each source.
 
 ## Benchmark a model
 
@@ -50,17 +103,26 @@ python -m benchmarks.run --model out/logreg
 python -m benchmarks.report
 ```
 
+Each dataset with a train part in the model is in-domain: its benchmark JSON has `in_domain: true`, and `docs/benchmarks.md` marks the score with a star. The test parts are never in training, but they are public benchmark sets. Do not call them held-out.
+
 ## Train on GitHub
 
-The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f treebanks=bosque -f seed=13`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
+The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
 
 ## Data terms
 
-| Treebank | Licence |
+| Dataset | Terms |
 | :--- | :--- |
-| UD Bosque | CC BY-SA 4.0 |
-| UD GSD | CC BY-SA 4.0 |
-| UD Porttinari | CC BY 4.0 |
-| UD PetroGold | CC BY-SA 4.0 |
+| bosque | CC BY-SA 4.0 |
+| gsd | CC BY-SA 4.0 |
+| cintil | CC BY-NC-ND 4.0 |
+| petrogold | CC BY-SA 4.0 |
+| porttinari | CC BY 4.0 |
+| dantestocks | CC BY 4.0 |
+| portjur | CC BY-SA 4.0 |
+| alienista | CC BY-SA 4.0 |
+| macmorpho | Distributed with permission of NILC through the NLTK package. Commercial terms unverified |
+| tycho | Academic and pedagogic use only, no commercial use, no redistribution (Tycho Brahe terms of use) |
+| cordial-sin | CC BY-NC-ND 4.0 (stated in the XML of the corpus). Evaluate only, never redistribute |
 
-`tagger.json` names the licence of each treebank that a model trained on.
+The project trains on data with non-commercial terms. `tagger.json` names the terms of each source in `data_terms`. When a source has non-commercial or unverified commercial terms, `non_commercial_note` names it, and the model carries those terms.
