@@ -16,7 +16,7 @@ uv pip install tugatagger                       # core: the "rules" and "dummy" 
 uv pip install "tugatagger[onnx,tugamorph]"     # the recommended install: onnx engine and morph-v1 models
 uv pip install "tugatagger[lexicon]"            # adds the lexicon engine (tugalex)
 uv pip install "tugatagger[tugamorph]"          # adds tugamorph verbal analysis to the rules engine
-uv pip install "tugatagger[brill]"              # adds the legacy brill engine, a benchmark baseline
+uv pip install "tugatagger[brill]"              # adds the brill engine, a baseline
 uv pip install "tugatagger[spacy]"              # adds the spacy engine; then download a model:
 python -m spacy download pt_core_news_lg
 ```
@@ -55,7 +55,7 @@ The `engine` argument takes one of eight values:
 | `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
 | `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |
 | `stanza` | `tugatagger[stanza]` | yes | Stanza neural pipeline for Portuguese. |
-| `brill` | `tugatagger[brill]` | yes | Legacy baseline for benchmarks. |
+| `brill` | `tugatagger[brill]` | yes | Baseline: a Brill tagger, between the rules engine and the trained ONNX models. |
 | `lexicon` | `tugatagger[lexicon]` | no | Lookup in the ambiguous-word table, then the heuristic. |
 | `dummy` | nothing | no | Heuristic rules from suffixes and function words. |
 
