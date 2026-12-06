@@ -1,6 +1,10 @@
 """Score every engine on every dataset and write benchmarks/results/<dataset>.json.
 
-    python -m benchmarks.run [--dataset gsd ...] [--engine rules ...]
+    python -m benchmarks.run [--dataset gsd ...] [--engine rules ...] [--model <dir>]
+
+The `onnx` engine runs only with `--model`, a model directory (docs/onnx.md). A dataset
+whose train split, or whose corpus, is in the `trained_on` treebanks of the model is
+marked in-domain.
 
 Each engine runs in its own process, because "bare" engines run with the optional
 packages blocked. Input to every engine is the gold syntactic words joined by one space
@@ -19,6 +23,7 @@ from collections import Counter
 from pathlib import Path
 
 from benchmarks.datasets import DATASETS, UD_RELEASE, load
+from train.data import in_domain
 
 RESULTS = Path(__file__).parent / "results"
 OPTIONAL = ("tugamorph", "tugalex")
@@ -33,6 +38,7 @@ ENGINES = {
     "brill": ("brill", ()),
     "rules": ("rules", OPTIONAL),
     "rules+extras": ("rules", ()),
+    "onnx": ("onnx", ()),
 }
 
 
@@ -128,14 +134,14 @@ def score(tagger, sentences, variety_of):
     return totals
 
 
-def worker(engine, names):
+def worker(engine, names, model=None):
     """Print the scores of one engine on the named datasets as JSON."""
     kind, blocked = ENGINES[engine]
     for module in blocked:
         sys.modules[module] = None  # makes `import module` raise ImportError
     from tugatagger import TugaTagger
 
-    tagger = TugaTagger(engine=kind)
+    tagger = TugaTagger(engine=kind, model=model)
     result = {}
     for name in names:
         ds = DATASETS[name]
@@ -190,7 +196,13 @@ def write_unavailable(name):
     print(f"{name}: data not available")
 
 
-def write(name, scores):
+def model_info(model):
+    """The model directory and its training treebanks, from tagger.json."""
+    config = json.loads((Path(model) / "tagger.json").read_text(encoding="utf-8"))
+    return {"model": Path(model).name, "trained_on": config["trained_on"]["treebanks"]}
+
+
+def write(name, scores, model=None):
     ds = DATASETS[name]
     result = {
         "dataset": name,
@@ -216,6 +228,9 @@ def write(name, scores):
                  "unaligned_tokens": s["all"][3],
                  "feats": feats_result(s["all"][7])}
         for engine, s in scores.items()}
+    if model and "onnx" in scores:
+        info = model_info(model)
+        result["engines"]["onnx"].update(info, in_domain=in_domain(name, info["trained_on"]))
     result["feats_gold"] = feats_gold(first["all"][7])
     if ds.variety_of:
         result["by_variety"] = {
@@ -231,23 +246,29 @@ def write(name, scores):
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--dataset", nargs="*", default=list(DATASETS), choices=list(DATASETS))
-    parser.add_argument("--engine", nargs="*", default=list(ENGINES), choices=list(ENGINES))
+    parser.add_argument("--engine", nargs="*", choices=list(ENGINES), help="default: every engine; onnx only with --model")
     parser.add_argument("--worker")
+    parser.add_argument("--model", help="model directory for the onnx engine")
     args = parser.parse_args()
+    if args.engine is None:
+        args.engine = [e for e in ENGINES if e != "onnx" or args.model]
+    if "onnx" in args.engine and not args.model:
+        parser.error("the onnx engine needs --model")
     available = [n for n in args.dataset if not DATASETS[n].missing()]
     if args.worker:
-        return worker(args.worker, available)
+        return worker(args.worker, available, args.model)
     per_engine = {}
     for engine in args.engine:
         proc = subprocess.run(
-            [sys.executable, "-m", "benchmarks.run", "--worker", engine, "--dataset", *available],
+            [sys.executable, "-m", "benchmarks.run", "--worker", engine, "--dataset", *available,
+             *(["--model", args.model] if args.model else [])],
             capture_output=True, text=True, check=True)
         per_engine[engine] = json.loads(proc.stdout.splitlines()[-1])
     for name in args.dataset:
         if DATASETS[name].missing():
             write_unavailable(name)
         else:
-            write(name, {engine: per_engine[engine][name] for engine in args.engine})
+            write(name, {engine: per_engine[engine][name] for engine in args.engine}, args.model)
     print(f"{len(args.dataset)} datasets in, {len(available)} scored x {len(args.engine)} engines, "
           f"{len(args.dataset) - len(available)} not available")
 
