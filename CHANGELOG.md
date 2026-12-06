@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.0.0a1](https://github.com/TigreGotico/tugatagger/tree/3.0.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/2.1.0a2...3.0.0a1)
+
+**Breaking changes:**
+
+- feat!: use Brill as a fallback in auto before the rules engine [\#86](https://github.com/TigreGotico/tugatagger/pull/86) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [2.1.0a2](https://github.com/TigreGotico/tugatagger/tree/2.1.0a2) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/2.1.0a1...2.1.0a2)
@@ -239,6 +247,10 @@
 **Merged pull requests:**
 
 - docs: add docs/ and examples/ [\#2](https://github.com/TigreGotico/tugatagger/pull/2) ([JarbasAl](https://github.com/JarbasAl))
+
+## [0.0.1](https://github.com/TigreGotico/tugatagger/tree/0.0.1) (2026-02-25)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/d48a3bf305a2a8372b3741e9f4fcaf0636dd360f...0.0.1)
 
 
 
