@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.2.1a1](https://github.com/TigreGotico/tugatagger/tree/3.2.1a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.2.0a2...3.2.1a1)
+
+**Merged pull requests:**
+
+- fix: strip CINTIL multiword markers from gold words [\#107](https://github.com/TigreGotico/tugatagger/pull/107) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.2.0a2](https://github.com/TigreGotico/tugatagger/tree/3.2.0a2) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.2.0a1...3.2.0a2)
