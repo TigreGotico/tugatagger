@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.0a1](https://github.com/TigreGotico/tugatagger/tree/3.1.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.0.0a1...3.1.0a1)
+
+**Merged pull requests:**
+
+- feat: choose the feature spec when training [\#81](https://github.com/TigreGotico/tugatagger/pull/81) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.0.0a1](https://github.com/TigreGotico/tugatagger/tree/3.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/2.1.0a2...3.0.0a1)
