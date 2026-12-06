@@ -6,10 +6,10 @@ The scripts in this folder train the models of the `onnx` engine. The package ne
 
 ```bash
 uv venv
-uv pip install --prerelease=allow -e ".[onnx,test]" -r train/requirements-sklearn.txt
+uv pip install --prerelease=allow -e ".[onnx,test,train]"
 ```
 
-The packages in `requirements-sklearn.txt` are for training only. They are not dependencies of `tugatagger`.
+The packages of the `train` extra are for training only. They are not dependencies of `tugatagger`.
 
 ## Data
 

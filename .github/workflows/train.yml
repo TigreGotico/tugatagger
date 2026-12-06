@@ -32,7 +32,7 @@ jobs:
       - name: Install
         run: |
           uv venv
-          uv pip install --prerelease=allow -e ".[onnx,test,brill,lexicon,tugamorph]" -r train/requirements-sklearn.txt
+          uv pip install --prerelease=allow -e ".[onnx,test,train,brill,lexicon,tugamorph]"
       - name: Check the training data
         run: .venv/bin/python -m train.data --treebank ${{ inputs.treebanks }}
       - name: Train, and repeat the fit with the same seed

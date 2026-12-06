@@ -1,4 +1,0 @@
-scikit-learn
-onnx
-numpy
-scipy
