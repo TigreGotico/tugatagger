@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.1.0a2](https://github.com/TigreGotico/tugatagger/tree/2.1.0a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/2.1.0a1...2.1.0a2)
+
+**Merged pull requests:**
+
+- docs: recommend auto and the ONNX models, not Brill [\#82](https://github.com/TigreGotico/tugatagger/pull/82) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [2.1.0a1](https://github.com/TigreGotico/tugatagger/tree/2.1.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/2.0.0a1...2.1.0a1)
