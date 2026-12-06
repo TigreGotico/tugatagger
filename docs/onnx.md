@@ -31,7 +31,7 @@ print(local.tag("O gato preto pulou o muro."))
 
 The `onnx` engine loads in strict mode. A missing file, a missing extra or an unknown feature spec raises an error.
 
-The tokens are the tokens of the `rules` engine, so the two engines split a sentence at the same boundaries. The engine runs the model one time for each sentence, and the tag of each token is the label with the highest logit.
+The tokens are the tokens of the `rules` engine, so the two engines split a sentence at the same boundaries. The model trained on UD syntactic words, so the engine splits each surface token into syntactic words before it builds the features: a contraction ("do" is "de o") and a verb with enclitics ("Vi-o" is "Vi o", "dei-lho" is "dei lhe o"). The split table is `tugatagger/data/contractions.json`, and `tugatagger.span.split_words` applies it. The output keeps one pair for each surface token, and the tag is the tag of the first syntactic word, as in the `rules` engine: `do` is `ADP`, `Vi-o` is `VERB`. "nos" stays one word, a pronoun. The engine runs the model one time for each sentence, and the tag of each token is the label with the highest logit.
 
 ## How `auto` uses ONNX
 

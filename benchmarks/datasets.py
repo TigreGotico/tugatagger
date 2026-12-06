@@ -125,6 +125,41 @@ def parse_conllu(lines) -> List[Sentence]:
     return sentences
 
 
+@dataclass(frozen=True)
+class SurfaceSentence:
+    text: str  # the "# text" line
+    tokens: List[Tuple[str, str]]  # surface token, UPOS; a multiword token has the UPOS of its first word
+
+
+def parse_conllu_surface(lines) -> List[SurfaceSentence]:
+    """Parse CoNLL-U into the raw text and its surface tokens, multiword tokens kept whole."""
+    sentences, text, tokens, range_end = [], "", [], 0
+    for line in lines:
+        line = line.rstrip("\n")
+        if line.startswith("# text ="):
+            text = line.split("=", 1)[1].strip()
+        elif line.startswith("#"):
+            continue
+        elif not line:
+            if tokens and text:
+                sentences.append(SurfaceSentence(text, tokens))
+            text, tokens, range_end = "", [], 0
+        else:
+            cols = line.split("\t")
+            if "-" in cols[0] and cols[0].replace("-", "").isdigit():
+                range_end = int(cols[0].split("-")[1])
+                tokens.append((cols[1], ""))
+            elif cols[0].isdigit():
+                if int(cols[0]) <= range_end:
+                    if tokens[-1][1] == "":
+                        tokens[-1] = (tokens[-1][0], cols[3])
+                else:
+                    tokens.append((cols[1], cols[3]))
+    if tokens and text:
+        sentences.append(SurfaceSentence(text, tokens))
+    return sentences
+
+
 class DataNotAvailable(Exception):
     pass
 
@@ -141,6 +176,14 @@ def load(ds: Dataset) -> List[Sentence]:
     path = _fetch(ds, f"{ds.prefix}-{ds.split}.conllu")
     with open(path, encoding="utf-8") as handle:
         return parse_conllu(handle)
+
+
+def load_surface(ds: Dataset) -> List[SurfaceSentence]:
+    """The test split of a UD treebank as raw text with surface tokens; [] for a corpus with a reader."""
+    if ds.reader or ds.missing():
+        return []
+    with open(_fetch(ds, f"{ds.prefix}-{ds.split}.conllu"), encoding="utf-8") as handle:
+        return parse_conllu_surface(handle)
 
 
 def _download(ds: Dataset, url: str) -> bytes:

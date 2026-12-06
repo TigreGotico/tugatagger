@@ -11,6 +11,11 @@ packages blocked. Input to every engine is the gold syntactic words joined by on
 (a contraction such as "do" is the two words "de o"), and every engine is scored on
 the same gold tokens through `align`.
 
+Each UD treebank is also scored on its raw text (the `# text` line): the engine tokenises it, and
+a gold token is a surface token ("do"), with the UPOS of its first syntactic word for a multiword
+token. This is `surface_accuracy` in the result file. It shows a mismatch between the tokens of
+training and the tokens of the engine, which the syntactic-word input above hides.
+
 An engine that reads UD FEATS (the `rules` engine with tugamorph installed) is also scored on
 FEATS. An engine that reads none gets null, never 0.
 """
@@ -22,7 +27,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from benchmarks.datasets import DATASETS, UD_RELEASE, load
+from benchmarks.datasets import DATASETS, UD_RELEASE, load, load_surface
 from train.data import in_domain
 
 RESULTS = Path(__file__).parent / "results"
@@ -136,6 +141,22 @@ def score(tagger, sentences, variety_of):
     return totals
 
 
+def score_surface(tagger, sentences):
+    """[surface tokens, correct, unaligned] for the raw text of each sentence.
+
+    The text is the "# text" line, so the engine tokenises it and splits contractions itself. A
+    gold token is a surface token ("do"); a multiword token has the UPOS of its first word.
+    """
+    total = correct = unaligned = 0
+    for sent in sentences:
+        gold = [(form, upos) for form, upos in sent.tokens if upos != "_"]
+        tags = align([form for form, _ in gold], tag(tagger, sent.text))
+        total += len(gold)
+        correct += sum(pred is not None and pred[0] == upos for pred, (_, upos) in zip(tags, gold))
+        unaligned += sum(pred is None for pred in tags)
+    return [total, correct, unaligned]
+
+
 def worker(engine, names, model=None):
     """Print the scores of one engine on the named datasets as JSON."""
     kind, blocked = ENGINES[engine]
@@ -148,6 +169,9 @@ def worker(engine, names, model=None):
     for name in names:
         ds = DATASETS[name]
         result[name] = score(tagger, load(ds), ds.variety_of)
+        surface = load_surface(ds)
+        if surface:
+            result[f"surface:{name}"] = score_surface(tagger, surface)
     print(json.dumps(result))
 
 
@@ -209,7 +233,7 @@ def onnx_label(model):
     return f"onnx:{Path(model).name}"
 
 
-def write(name, scores, model=None):
+def write(name, scores, model=None, surface=None):
     ds = DATASETS[name]
     result = {
         "dataset": name,
@@ -238,6 +262,9 @@ def write(name, scores, model=None):
                  "unaligned_tokens": s["all"][3],
                  "feats": feats_result(s["all"][7])}
         for engine, s in scores.items()})
+    for engine, (tokens, correct, unaligned) in (surface or {}).items():
+        result["engines"][engine].update(surface_tokens=tokens, surface_accuracy=round(100 * correct / tokens, 2),
+                                         surface_unaligned_tokens=unaligned)
     if model and onnx_label(model) in scores:
         info = model_info(model)
         result["engines"][onnx_label(model)].update(info, in_domain=in_domain(name, info["trained_on"]))
@@ -283,7 +310,8 @@ def main():
         if DATASETS[name].missing():
             write_unavailable(name)
         else:
-            write(name, {engine: runs[name] for engine, runs in per_engine.items()}, args.model)
+            write(name, {engine: runs[name] for engine, runs in per_engine.items()}, args.model,
+                  {engine: runs[f"surface:{name}"] for engine, runs in per_engine.items() if f"surface:{name}" in runs})
     print(f"{len(args.dataset)} datasets in, {len(available)} scored x {len(args.engine)} engines, "
           f"{len(args.dataset) - len(available)} not available")
 

@@ -12,7 +12,7 @@ from onnxruntime.capi.onnxruntime_pybind11_state import Fail, InvalidGraph, Inva
 LOAD_ERRORS = (Fail, InvalidGraph, InvalidProtobuf, NoSuchFile)
 
 from tugatagger.features import SPEC_PACKAGES, get_spec
-from tugatagger.span import tokenize
+from tugatagger.span import split_words, tokenize
 
 MODEL_FILES = ("model.onnx", "tagger.json")
 LOG = logging.getLogger("tugatagger")
@@ -54,9 +54,19 @@ class OnnxTagger:
         return cls(paths["model.onnx"], config)
 
     def tag(self, sentence: str) -> List[Tuple[str, str]]:
+        """One (surface token, UPOS) pair per token.
+
+        The model trained on UD syntactic words, so each surface token is split first ("do" is
+        "de o", "Vi-o" is "Vi o") and keeps the tag of its first word, as the rules engine does.
+        """
         tokens = [m.group() for m in tokenize(sentence)]
         if not tokens:
             return []
-        ids = self.extract(tokens, **self.feature_params)
+        words, first = [], []
+        for token in tokens:
+            first.append(len(words))
+            words.extend(split_words(token))
+        ids = self.extract(words, **self.feature_params)
         logits = self.session.run(["logits"], {"features": ids})[0]
-        return [(token, self.labels[k]) for token, k in zip(tokens, logits.argmax(axis=1))]
+        tags = logits.argmax(axis=1)
+        return [(token, self.labels[tags[k]]) for token, k in zip(tokens, first)]
