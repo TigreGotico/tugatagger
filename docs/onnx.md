@@ -64,7 +64,7 @@ tagger = TugaTagger("auto", model="TigreGotico/tugatagger-models",
 
 The first load downloads the model to the Hugging Face cache. When the download fails, for example offline, `auto` logs one warning and falls back to Brill or `rules`.
 
-Data terms: the training data includes Mac-Morpho and Tycho Brahe. Mac-Morpho has non-commercial terms and the commercial terms of Tycho Brahe are not verified, so check them before a commercial use. The `data_terms` key of each `tagger.json` lists the terms.
+Data terms: the training data includes Mac-Morpho and Tycho Brahe. Tycho Brahe allows academic and pedagogic use only, with no commercial use and no redistribution, and the commercial terms of Mac-Morpho are not verified, so check them before a commercial use. The `data_terms` key of each `tagger.json` lists the terms, and its `non_commercial_note` key names these datasets.
 
 A missing optional package is not an error for a default model. When `onnxruntime` or `tugamorph` is not installed, `auto` logs a debug message and tries the next item. Any other failure logs one warning for that model, and `auto` tries the next item. These causes give a warning:
 

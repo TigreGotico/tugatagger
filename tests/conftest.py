@@ -12,5 +12,5 @@ PUBLISHED_DEFAULT_MODELS = list(tugatagger.DEFAULT_MODELS)
 
 @pytest.fixture(autouse=True)
 def no_download(monkeypatch):
-    """A test that builds `auto` must not download the published model."""
+    """A test that builds `auto` in this process must not download the published model; test_docs runs its examples offline."""
     monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", [])
