@@ -159,7 +159,7 @@ def run(description, default_out, default_dim, candidates, export, fit=None, add
         "features": {"name": "window-v1", "params": {"dim": dim}},
         "trained_on": {"ud_release": UD_RELEASE, "treebanks": in_domain_sources, "seed": args.seed,
                        "split": "train part of each dataset (train/data.py)", "selection": "macro dev UPOS over the datasets",
-                       "balance": args.balance, "weights": {k: round(v, 4) for k, v in pool.weights.items()},
+                       "variant": args.variant, "balance": args.balance, "weights": {k: round(v, 4) for k, v in pool.weights.items()},
                        "max_sentences": args.max_sentences, "skipped": data.skipped,
                        "datasets": data.rows, "tokens": len(pool.y),
                        "grid": [f"dim {d}, {m}" for d, m in candidates(args)] if args.grid else None,

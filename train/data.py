@@ -36,6 +36,8 @@ DEV_EVERY = 10
 # training data, their score is in-domain, and the leak guard skips them while that treebank trains.
 SAME_CORPUS = {"floresta-bosque": "bosque"}
 BALANCE = ("none", "sqrt", "equal")
+# The clean variant leaves out the CC BY-NC-ND corpora: they stay test-only, out-of-domain benchmarks.
+VARIANTS = {"full": (), "clean": ("cordial-sin", "cintil")}
 
 # (words, UPOS tags) for one sentence. A tag is None when the token has no single UPOS:
 # the word stays in the feature window of its neighbours, and the token is not a training row.
@@ -133,8 +135,9 @@ class Data:
 def guard(data: Dict[str, Dict[str, List[Example]]], sources: List[str], seed: int = SEED,
           max_sentences: Optional[int] = None) -> Data:
     """Apply the leak guard and the dedup to the parts of every dataset, keep train and dev of `sources`."""
+    # An empty key (a sentence of punctuation only) says nothing about a leak.
     banned: Set[str] = {sentence_key(w) for name, p in data.items() for w, _ in p["test"]
-                        if SAME_CORPUS.get(name) not in sources}
+                        if SAME_CORPUS.get(name) not in sources} - {""}
     dev_keys: Set[str] = set()
     dev_leaks = {}
     out = Data(sources=[s for s in sources if s in data])
@@ -210,13 +213,15 @@ def table(data: Data) -> str:
 def add_args(parser):
     parser.add_argument("--sources", nargs="+", choices=list(DATASETS), help="datasets to train on (default: all with a train part)")
     parser.add_argument("--exclude", nargs="+", default=[], choices=list(DATASETS), help="datasets to leave out of training")
+    parser.add_argument("--variant", choices=list(VARIANTS), default="clean",
+                        help="clean leaves out the CC BY-NC-ND corpora; full trains on every source")
     parser.add_argument("--balance", choices=BALANCE, default="sqrt", help="per-dataset sample weights")
     parser.add_argument("--seed", type=int, default=SEED)
     parser.add_argument("--max-sentences", type=int, help="cut each part of each dataset to N sentences, for a smoke test")
 
 
 def chosen(args) -> List[str]:
-    return [s for s in (args.sources or trainable()) if s not in args.exclude]
+    return [s for s in (args.sources or trainable()) if s not in args.exclude + list(VARIANTS[args.variant])]
 
 
 def main():
@@ -224,7 +229,7 @@ def main():
     add_args(parser)
     args = parser.parse_args()
     data = build(chosen(args), args.seed, args.max_sentences)
-    print(f"UD release {UD_RELEASE}; sources {data.sources}")
+    print(f"UD release {UD_RELEASE}; variant {args.variant}; sources {data.sources}")
     for name, why in data.skipped.items():
         print(f"skipped {name}: {why}")
     print(table(data))

@@ -129,6 +129,15 @@ def test_leak_guard_drops_a_test_sentence_copied_into_another_corpus():
     assert out.rows["gsd"]["dropped_dup"] == 1
 
 
+def test_empty_key_is_no_leak_but_still_dedups():
+    pooled = {"bosque": {"train": [ex("- ."), ex("o gato .")], "dev": [], "test": []},
+              "gsd": {"train": [ex("« ; »")], "dev": [], "test": [ex("( . )")]}}
+    out = guard(pooled, ["bosque", "gsd"])
+    assert sorted(out.train["bosque"]) == sorted([ex("- ."), ex("o gato .")])
+    assert out.rows["bosque"]["dropped_leak"] == 0
+    assert out.train["gsd"] == [] and out.rows["gsd"]["dropped_dup"] == 1
+
+
 def test_same_corpus_test_bans_only_while_its_treebank_is_out():
     pooled = {"bosque": {"train": [ex("o gato come .")], "dev": [], "test": []},
               "floresta-bosque": {"train": [], "dev": [], "test": [ex("o gato come .")]}}
@@ -176,25 +185,43 @@ def test_featurize_drops_tokens_with_no_upos():
 ARCH_SCRIPT = Path(__file__).parents[1] / ".github" / "scripts" / "train_arch.sh"
 
 
-def choose(branch, arch="", seed="", grid="false"):
-    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed, grid], capture_output=True, text=True)
+def choose(branch, arch="", seed="", grid="false", variant=""):
+    return subprocess.run([str(ARCH_SCRIPT), branch, arch, seed, grid, variant], capture_output=True, text=True)
 
 
 def test_train_branch_name_sets_arch_and_seed():
-    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7", "GRID="]
+    assert choose("train-run/mlp-7", "logreg", "13").stdout.split() == ["ARCH=mlp", "SEED=7", "GRID=", "VARIANT=clean"]
 
 
 def test_grid_suffix_sets_grid():
-    assert choose("train-run/linearsvc-3-grid").stdout.split() == ["ARCH=linearsvc", "SEED=3", "GRID=--grid"]
+    assert choose("train-run/linearsvc-3-grid").stdout.split() == ["ARCH=linearsvc", "SEED=3", "GRID=--grid", "VARIANT=clean"]
+
+
+@pytest.mark.parametrize("branch, grid", [("train-run/mlp-7-full", "GRID="), ("train-run/mlp-7-grid-full", "GRID=--grid")])
+def test_full_suffix_sets_the_full_variant(branch, grid):
+    assert choose(branch).stdout.split() == ["ARCH=mlp", "SEED=7", grid, "VARIANT=full"]
+
+
+def test_dispatch_variant_input():
+    assert choose("dev", "mlp", "1", "false", "full").stdout.split()[-1] == "VARIANT=full"
+
+
+def test_variant_clean_leaves_out_the_nd_corpora():
+    import argparse
+    parser = argparse.ArgumentParser()
+    train_data.add_args(parser)
+    clean = train_data.chosen(parser.parse_args([]))
+    full = train_data.chosen(parser.parse_args(["--variant", "full"]))
+    assert set(full) - set(clean) == {"cordial-sin", "cintil"}
 
 
 def test_dispatch_inputs_and_defaults():
-    assert choose("dev", "linearsvc", "5", "true").stdout.split() == ["ARCH=linearsvc", "SEED=5", "GRID=--grid"]
-    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13", "GRID="]
+    assert choose("dev", "linearsvc", "5", "true").stdout.split() == ["ARCH=linearsvc", "SEED=5", "GRID=--grid", "VARIANT=clean"]
+    assert choose("dev").stdout.split() == ["ARCH=logreg", "SEED=13", "GRID=", "VARIANT=clean"]
 
 
 @pytest.mark.parametrize("branch", ["train-run/mlp-13-v2", "train-run/svm-1", "train-run/mlp",
-                                    "train-run/mlp-", "train-run/mlp-1-grid-2", "train-run/mlp-grid"])
+                                    "train-run/mlp-", "train-run/mlp-1-grid-2", "train-run/mlp-grid", "train-run/mlp-1-full-grid"])
 def test_bad_train_branch_name_fails(branch):
     run = choose(branch)
     assert run.returncode == 1 and "must be named train-run/<arch>-<seed>" in run.stderr

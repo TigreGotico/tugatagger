@@ -20,8 +20,8 @@ EPOCHS = 15
 BATCH = 4096
 PATIENCE = 2
 LEARNING_RATE = 0.003
-# (dim, hidden, learning rate). A dim of 2**18 with 512 units needs 1 GiB for each float64 copy of W1.
-GRID = [(dim, hidden, lr) for dim in (2 ** 16, 2 ** 17) for hidden in (256, 512) for lr in (0.001, 0.003)]
+# (dim, hidden, learning rate)
+GRID = [(2 ** 17, hidden, lr) for hidden in (256, 512) for lr in (0.001, 0.003)]
 
 
 def add_args(parser):

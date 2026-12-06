@@ -35,26 +35,30 @@ python -m train.data --exclude tycho       # ablation
 python -m train.data --sources bosque gsd  # only these
 ```
 
-The table that `python -m train.data` prints at UD r2.19, with no gated corpus:
+The table that `python -m train.data --variant full` prints at UD r2.19, with no gated corpus:
 
 | Dataset | Train sent. | Train tok. | Dev sent. | Dev tok. | Test sent. | Test tok. | No UPOS (train) | Leak drops | Dup drops |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | bosque | 6969 | 171289 | 1172 | 28447 | 1167 | 27604 | 0 | 30 | 19 |
 | gsd | 9608 | 255050 | 1203 | 32064 | 1200 | 31477 | 0 | 5 | 4 |
 | cintil | 29694 | 336772 | 3789 | 46561 | 3840 | 82298 | 0 | 438 | 639 |
-| petrogold | 6986 | 197100 | 729 | 22147 | 1039 | 29623 | 0 | 66 | 126 |
+| petrogold | 6986 | 197100 | 729 | 22147 | 1039 | 29623 | 0 | 46 | 146 |
 | porttinari | 5854 | 117270 | 841 | 16510 | 1683 | 33580 | 0 | 14 | 26 |
 | dantestocks | 3030 | 60733 | 500 | 9992 | 501 | 10061 | 0 | 3 | 8 |
 | portjur | 1385 | 70864 | 200 | 9404 | 401 | 20345 | 0 | 2 | 17 |
 | alienista | 352 | 9664 | 39 | 938 | 400 | 10099 | 0 | 9 | 1 |
-| macmorpho | 41025 | 836982 | 5250 | 108226 | 5335 | 107063 | 120694 | 866 | 872 |
-| tycho | 89533 | 1590758 | 5079 | 87161 | 5335 | 88520 | 364548 | 4908 | 1844 |
-| cordial-sin | 49734 | 476171 | 6441 | 59596 | 7179 | 60379 | 101447 | 6344 | 2090 |
+| macmorpho | 41025 | 836982 | 5274 | 108254 | 5335 | 107063 | 120694 | 608 | 1106 |
+| tycho | 89533 | 1590758 | 5116 | 87202 | 5335 | 88520 | 364548 | 4239 | 2476 |
+| cordial-sin | 49734 | 476171 | 6492 | 59647 | 7179 | 60379 | 101447 | 5917 | 2466 |
 | pud | 0 | 0 | 0 | 0 | 1000 | 23407 | 0 | 0 | 0 |
 | pprincipe | 0 | 0 | 0 | 0 | 1527 | 16800 | 0 | 0 | 0 |
 | floresta-bosque | 0 | 0 | 0 | 0 | 9367 | 175058 | 0 | 0 | 0 |
 
-"Leak drops" counts the train and dev sentences that the leak guard removed. Most CORDIAL-SIN and Tycho Brahe drops are short spoken or formulaic sentences that are also in a test part.
+"Leak drops" counts the train and dev sentences that the leak guard removed. Most CORDIAL-SIN and Tycho Brahe drops are short spoken or formulaic sentences that are also in a test part ("Pois .", "Sim senhor ."). A sentence with an empty key, for example punctuation only, is never a leak, but train keeps only one copy of it.
+
+### Variants
+
+`--variant clean` (the default) leaves out CORDIAL-SIN and CINTIL, the two corpora under CC BY-NC-ND. They stay test-only benchmarks, and their scores are out-of-domain for a clean model. `--variant full` trains on every source. `tagger.json` records the variant.
 
 ### Balance
 
@@ -82,7 +86,7 @@ python -m train.sklearn_mlp --out out/mlp --repeat
 | :--- | :--- | :--- | :--- |
 | `sklearn_logreg` | `SGDClassifier` with log loss, alpha 1e-6 | 262144 | alpha 1e-7, 3e-7, 1e-6, 3e-6 (alpha is the inverse of C) |
 | `sklearn_linearsvc` | `LinearSVC` with C 0.1 | 262144 | C 0.03, 0.1, 0.3, 1 |
-| `sklearn_mlp` | `MLPClassifier`, one hidden layer of `--hidden` units (default 256), learning rate 0.003 | 65536 | dim 65536 and 131072, hidden 256 and 512, learning rate 0.001 and 0.003 |
+| `sklearn_mlp` | `MLPClassifier`, one hidden layer of `--hidden` units (default 256), learning rate 0.003 | 65536 | dim 131072, hidden 256 and 512, learning rate 0.001 and 0.003 |
 
 All scripts use the window-v1 features. `--repeat` fits the model again with the same seed and stops when the dev score changes. `--max-sentences 200` cuts each part of each dataset for a smoke test.
 
@@ -101,7 +105,7 @@ Each dataset with a train part in the model is in-domain: its benchmark JSON has
 
 ## Train on GitHub
 
-The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The name `train-run/<arch>-<seed>-grid` also searches the grid. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
+The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
 
 ## Data terms
 
