@@ -196,3 +196,18 @@ def test_ambiguous_words_need_no_tugalex_lexicon(monkeypatch):
     assert tagger._lexicon is None
     assert [(s.text, s.upos) for s in tagger.analyze("Eu jogo à bola")] == [
         ("Eu", "PRON"), ("jogo", "VERB"), ("à", "ADP"), ("bola", "NOUN")]
+
+
+def test_tag_surface_gives_each_token_the_tag_of_its_first_word():
+    from tugatagger.span import tag_surface
+
+    seen = []
+
+    def tag_words(words):
+        seen.append(words)
+        return [f"T{i}" for i in range(len(words))]
+
+    assert tag_surface(["Vi-o", "do", "muro", "dei-lho"], tag_words) == [
+        ("Vi-o", "T0"), ("do", "T2"), ("muro", "T4"), ("dei-lho", "T5")]
+    assert seen == [["Vi", "o", "de", "o", "muro", "dei", "lhe", "o"]]
+    assert tag_surface([], lambda words: []) == []

@@ -2,7 +2,7 @@ import json
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional, Tuple
 
 _ABBREVIATIONS = json.loads(
     (Path(__file__).parent / "data" / "abbreviations.json").read_text(encoding="utf-8"))["abbreviations"]
@@ -82,6 +82,20 @@ def split_words(token: str) -> List[str]:
     if len(token) > 1 and token.isupper():
         return [p.upper() for p in parts]
     return [parts[0].capitalize() if token[0].isupper() else parts[0], *parts[1:]]
+
+
+def tag_surface(tokens: List[str], tag_words: Callable[[List[str]], List[str]]) -> List[Tuple[str, str]]:
+    """(surface token, tag) pairs from an engine trained on UD syntactic words.
+
+    `tag_words` takes the syntactic words of all tokens and returns one tag per word. A surface
+    token keeps the tag of its first word ("do" is "de o", so it gets the tag of "de").
+    """
+    words, first = [], []
+    for token in tokens:
+        first.append(len(words))
+        words.extend(split_words(token))
+    tags = tag_words(words)
+    return [(token, tags[k]) for token, k in zip(tokens, first)]
 
 
 def _split_clitics(token: str) -> List[str]:
