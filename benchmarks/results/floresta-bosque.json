@@ -236,11 +236,31 @@
     }
    }
   },
-  "onnx": {
+  "onnx:logreg": {
    "accuracy": 95.2,
    "unaligned_tokens": 2660,
    "feats": null,
    "model": "logreg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": true
+  },
+  "onnx:linearsvc": {
+   "accuracy": 95.17,
+   "unaligned_tokens": 2660,
+   "feats": null,
+   "model": "linearsvc",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": true
+  },
+  "onnx:mlp": {
+   "accuracy": 95.32,
+   "unaligned_tokens": 2660,
+   "feats": null,
+   "model": "mlp",
    "trained_on": [
     "bosque"
    ],
@@ -272,7 +292,9 @@
     "brill": 94.1,
     "rules": 81.9,
     "rules+extras": 85.68,
-    "onnx": 95.88
+    "onnx:logreg": 95.88,
+    "onnx:linearsvc": 95.68,
+    "onnx:mlp": 95.89
    }
   },
   "pt-PT": {
@@ -285,7 +307,9 @@
     "brill": 92.07,
     "rules": 80.83,
     "rules+extras": 84.91,
-    "onnx": 94.79
+    "onnx:logreg": 94.79,
+    "onnx:linearsvc": 94.87,
+    "onnx:mlp": 94.98
    }
   }
  }

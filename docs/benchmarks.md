@@ -12,46 +12,46 @@ Each engine tags the test split of every open Universal Dependencies (UD) Portug
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="img/benchmarks-dark.svg">
-  <img alt="UPOS accuracy of the best engine per dataset: bosque 94.4%, bosque pt-BR 94.7%, bosque pt-PT 94.2%, gsd 91.4%, pud 90.2%, cintil 85.0%, petrogold 93.1%, porttinari 93.3%, dantestocks 72.2%, portjur 92.0%, pprincipe 90.6%, alienista 91.0%, floresta-bosque 95.2%, floresta-bosque pt-BR 95.9%, floresta-bosque pt-PT 94.8%, macmorpho 90.0%, tycho 85.7%, cordial-sin 85.8%" src="img/benchmarks.svg">
+  <img alt="UPOS accuracy of the best engine per dataset: bosque 94.9%, bosque pt-BR 95.0%, bosque pt-PT 94.8%, gsd 92.4%, pud 90.7%, cintil 85.9%, petrogold 93.9%, porttinari 94.4%, dantestocks 72.2%, portjur 93.5%, pprincipe 91.0%, alienista 92.2%, floresta-bosque 95.3%, floresta-bosque pt-BR 95.9%, floresta-bosque pt-PT 95.0%, macmorpho 90.8%, tycho 86.9%, cordial-sin 86.2%" src="img/benchmarks.svg">
 </picture>
 
-`img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`.
+`img/plot_benchmarks.py` makes this figure from `benchmarks/results/*.json`. The figure leaves out `dummy+tugamorph` to stay within the eight series colours.
 
 ## Results
 
-| Dataset | Variety | Tokens | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx |
-| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | pt-PT+pt-BR | 27604 | 75.27 | 72.87 | 68.96 | 91.15 | 79.44 | 80.77 | 94.38* |
-| bosque pt-BR | pt-BR | 10313 | 76.22 | 73.38 | 69.12 | 90.98 | 80.36 | 81.38 | 94.67* |
-| bosque pt-PT | pt-PT | 17291 | 74.70 | 72.56 | 68.87 | 91.24 | 78.88 | 80.40 | 94.22* |
-| gsd | pt-BR | 31477 | 75.93 | 73.12 | 67.74 | 71.64 | 80.81 | 81.69 | 91.44 |
-| pud | unspecified | 23407 | 74.82 | 73.40 | 69.96 | 79.69 | 79.69 | 81.69 | 90.18 |
-| cintil | pt-PT (inferred) | 82298 | 69.83 | 67.45 | 63.34 | 79.16 | 75.00 | 77.09 | 84.99 |
-| petrogold | pt-BR | 29623 | 77.22 | 74.54 | 73.35 | 87.03 | 80.23 | 79.49 | 93.10 |
-| porttinari | pt-BR (inferred) | 33580 | 76.28 | 74.82 | 71.21 | 77.16 | 80.44 | 82.64 | 93.26 |
-| dantestocks | pt-BR | 10061 | 62.32 | 61.79 | 57.99 | 66.03 | 65.67 | 66.56 | 72.20 |
-| portjur | pt-BR (inferred) | 20345 | 76.96 | 74.96 | 72.96 | 79.13 | 80.46 | 81.43 | 92.03 |
-| pprincipe | pt-BR (inferred) | 16800 | 72.20 | 76.41 | 74.95 | 84.18 | 76.92 | 83.45 | 90.64 |
-| alienista | pt-BR (inferred) | 10099 | 73.41 | 74.55 | 71.93 | 81.19 | 77.78 | 81.87 | 91.01 |
-| floresta-bosque | pt-PT+pt-BR | 206508 | 76.67 | 77.52 | 76.10 | 92.83 | 81.23 | 85.20 | 95.20* |
-| floresta-bosque pt-BR | pt-BR | 77201 | 77.61 | 78.27 | 76.88 | 94.10 | 81.90 | 85.68 | 95.88* |
-| floresta-bosque pt-PT | pt-PT | 129307 | 76.11 | 77.07 | 75.64 | 92.07 | 80.83 | 84.91 | 94.79* |
-| macmorpho | pt-BR | 121657 | 75.96 | 74.87 | 70.40 | 65.34 | 79.97 | 82.44 | 90.03 |
-| tycho | historical, mixed | 93641 | 69.62 | 71.60 | 68.40 | 79.77 | 73.17 | 77.62 | 85.65 |
-| cordial-sin | pt-PT dialects | 66032 | 71.92 | 76.00 | 75.50 | 74.97 | 77.52 | 82.76 | 85.79 |
+| Dataset | Variety | Tokens | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx:logreg | onnx:linearsvc | onnx:mlp |
+| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | pt-PT+pt-BR | 27604 | 75.27 | 72.87 | 68.96 | 91.15 | 79.44 | 80.77 | 94.38* | 94.87* | 94.68* |
+| bosque pt-BR | pt-BR | 10313 | 76.22 | 73.38 | 69.12 | 90.98 | 80.36 | 81.38 | 94.67* | 94.98* | 94.61* |
+| bosque pt-PT | pt-PT | 17291 | 74.70 | 72.56 | 68.87 | 91.24 | 78.88 | 80.40 | 94.22* | 94.80* | 94.73* |
+| gsd | pt-BR | 31477 | 75.93 | 73.12 | 67.74 | 71.64 | 80.81 | 81.69 | 91.44 | 92.36 | 90.84 |
+| pud | unspecified | 23407 | 74.82 | 73.40 | 69.96 | 79.69 | 79.69 | 81.69 | 90.18 | 90.72 | 90.03 |
+| cintil | pt-PT (inferred) | 82298 | 69.83 | 67.45 | 63.34 | 79.16 | 75.00 | 77.09 | 84.99 | 85.93 | 85.49 |
+| petrogold | pt-BR | 29623 | 77.22 | 74.54 | 73.35 | 87.03 | 80.23 | 79.49 | 93.10 | 93.92 | 92.69 |
+| porttinari | pt-BR (inferred) | 33580 | 76.28 | 74.82 | 71.21 | 77.16 | 80.44 | 82.64 | 93.26 | 94.43 | 92.54 |
+| dantestocks | pt-BR | 10061 | 62.32 | 61.79 | 57.99 | 66.03 | 65.67 | 66.56 | 72.20 | 72.17 | 71.68 |
+| portjur | pt-BR (inferred) | 20345 | 76.96 | 74.96 | 72.96 | 79.13 | 80.46 | 81.43 | 92.03 | 93.50 | 92.23 |
+| pprincipe | pt-BR (inferred) | 16800 | 72.20 | 76.41 | 74.95 | 84.18 | 76.92 | 83.45 | 90.64 | 91.03 | 89.98 |
+| alienista | pt-BR (inferred) | 10099 | 73.41 | 74.55 | 71.93 | 81.19 | 77.78 | 81.87 | 91.01 | 92.21 | 91.28 |
+| floresta-bosque | pt-PT+pt-BR | 206508 | 76.67 | 77.52 | 76.10 | 92.83 | 81.23 | 85.20 | 95.20* | 95.17* | 95.32* |
+| floresta-bosque pt-BR | pt-BR | 77201 | 77.61 | 78.27 | 76.88 | 94.10 | 81.90 | 85.68 | 95.88* | 95.68* | 95.89* |
+| floresta-bosque pt-PT | pt-PT | 129307 | 76.11 | 77.07 | 75.64 | 92.07 | 80.83 | 84.91 | 94.79* | 94.87* | 94.98* |
+| macmorpho | pt-BR | 121657 | 75.96 | 74.87 | 70.40 | 65.34 | 79.97 | 82.44 | 90.03 | 90.81 | 88.82 |
+| tycho | historical, mixed | 93641 | 69.62 | 71.60 | 68.40 | 79.77 | 73.17 | 77.62 | 85.65 | 86.87 | 86.29 |
+| cordial-sin | pt-PT dialects | 66032 | 71.92 | 76.00 | 75.50 | 74.97 | 77.52 | 82.76 | 85.79 | 86.25 | 83.75 |
 
-The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph` runs with `tugamorph` installed and `tugalex` blocked. `lexicon`, `brill` and `rules+extras` run with both packages installed. A treebank with sentence-level varieties has one extra row for each variety. `onnx` is the logistic-regression model of `train/sklearn_logreg.py`, and the result file names its training treebanks. A star marks an in-domain `onnx` score: the model trained on the train split of that treebank, or the dataset holds that treebank.
+The columns are the engines. `dummy` and `rules` run with the optional packages `tugamorph` and `tugalex` blocked. `dummy+tugamorph` runs with `tugamorph` installed and `tugalex` blocked. `lexicon`, `brill` and `rules+extras` run with both packages installed. A treebank with sentence-level varieties has one extra row for each variety. Each `onnx:<name>` column is the model in the directory `<name>`, trained by `train/sklearn_<name>.py`: `logreg` is a logistic regression, `linearsvc` a linear SVM and `mlp` a multilayer perceptron. The result file names the training treebanks of each model. A star marks an in-domain `onnx:` score: the model trained on the train split of that treebank, or the dataset holds that treebank.
 
 ## Method
 
 - Gold: the syntactic words of a UD treebank, with multiword tokens split. The input to each engine is the gold words joined by one space, so a contraction such as "do" is the two words "de o". Every engine is scored on the same gold tokens.
 - Other corpora: the native tags (Mac-Morpho, Tycho Brahe, CORDIAL-SIN, Floresta) convert to UPOS through `tugatagger.tagsets`. A tag that the tagset documentation does not cover has no UPOS, and its token is excluded from the score. The result file lists the excluded count. Where the documentation leaves the class open (for example a participle can be a verb or an adjective), any listed UPOS counts as correct. Mac-Morpho, Tycho Brahe and CORDIAL-SIN have no split, so the runner scores a fixed sample of every n-th sentence, named in the split column.
-- onnx: the training data excludes every sentence that is also in a scored dataset, except in Floresta Bosque, which holds all of UD Bosque. `train/data.py` checks this by sentence hash.
+- onnx:*: the training data excludes every sentence that is also in a scored dataset, except in Floresta Bosque, which holds all of UD Bosque. `train/data.py` checks this by sentence hash.
 - brill: its Portuguese model is `pt_bosque-ud-brill`. Its Bosque scores are in-domain, and the overlap of its training split with the Bosque test split is not checked.
 - Alignment: the gold tokens and the engine tokens lie over the same text without spaces. A gold token takes the tag of the engine token that starts at the same character. If that engine token ends elsewhere, the token counts as wrong and is listed under `unaligned_tokens` in the result file. `unaligned_tokens` counts the scored gold tokens that no engine token covers exactly. On CINTIL most of them are the first word of a contraction, which the corpus writes with a final underscore (`de_`, `em_`): the tokenizer gives the underscore its own token.
 - Abbreviations: `tugatagger/data/abbreviations.json` comes from the same test splits that the benchmark scores. The tokenizer score on those splits is therefore in-sample.
 - Data: each treebank downloads on demand from its UD release tag into a cache directory, and never enters this repository. Set `TUGATAGGER_BENCH_CACHE` to move the cache. CORDIAL-SIN (CC BY-NC-ND) also downloads to the cache, for evaluation only. The corpora behind a registration or click-through licence read from the directory in `TUGATAGGER_BENCH_<NAME>_DIR`, for example `TUGATAGGER_BENCH_CINTIL_DEFINITIONS_DIR`.
-- Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page. Result files are always regenerated for all engines together.
+- Run: `python -m benchmarks.run` writes the result files, and `python -m benchmarks.report` writes this page. A run replaces the columns it measures and keeps the other `onnx:` columns of the file.
 - Tagger version: tugatagger 1.0.0a1.
 
 ## FEATS
@@ -71,53 +71,53 @@ Three scores, each in percent, over the scored tokens of the gold:
 - Exact match on the six features: the same test with both sides cut to Mood, Tense, VerbForm, Person, Number and Gender, on tokens where the gold has any of them.
 - AllTags: the UPOS is correct and the predicted features equal the gold features, on every scored token. A token with no features on both sides counts as correct.
 
-| FEATS exact match | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | n/a | n/a | n/a | n/a | n/a | 12.46 | n/a |
-| gsd | n/a | n/a | n/a | n/a | n/a | 5.22 | n/a |
-| pud | n/a | n/a | n/a | n/a | n/a | 0.04 | n/a |
-| cintil | n/a | n/a | n/a | n/a | n/a | 16.23 | n/a |
-| petrogold | n/a | n/a | n/a | n/a | n/a | 11.93 | n/a |
-| porttinari | n/a | n/a | n/a | n/a | n/a | 17.03 | n/a |
-| dantestocks | n/a | n/a | n/a | n/a | n/a | 12.75 | n/a |
-| portjur | n/a | n/a | n/a | n/a | n/a | 9.28 | n/a |
-| pprincipe | n/a | n/a | n/a | n/a | n/a | 22.15 | n/a |
-| alienista | n/a | n/a | n/a | n/a | n/a | 18.63 | n/a |
-| floresta-bosque | n/a | n/a | n/a | n/a | n/a | 8.70 | n/a |
-| tycho | n/a | n/a | n/a | n/a | n/a | 11.01 | n/a |
-| cordial-sin | n/a | n/a | n/a | n/a | n/a | 36.66 | n/a |
+| FEATS exact match | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx:logreg | onnx:linearsvc | onnx:mlp |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | n/a | n/a | n/a | n/a | n/a | 12.46 | n/a | n/a | n/a |
+| gsd | n/a | n/a | n/a | n/a | n/a | 5.22 | n/a | n/a | n/a |
+| pud | n/a | n/a | n/a | n/a | n/a | 0.04 | n/a | n/a | n/a |
+| cintil | n/a | n/a | n/a | n/a | n/a | 16.23 | n/a | n/a | n/a |
+| petrogold | n/a | n/a | n/a | n/a | n/a | 11.93 | n/a | n/a | n/a |
+| porttinari | n/a | n/a | n/a | n/a | n/a | 17.03 | n/a | n/a | n/a |
+| dantestocks | n/a | n/a | n/a | n/a | n/a | 12.75 | n/a | n/a | n/a |
+| portjur | n/a | n/a | n/a | n/a | n/a | 9.28 | n/a | n/a | n/a |
+| pprincipe | n/a | n/a | n/a | n/a | n/a | 22.15 | n/a | n/a | n/a |
+| alienista | n/a | n/a | n/a | n/a | n/a | 18.63 | n/a | n/a | n/a |
+| floresta-bosque | n/a | n/a | n/a | n/a | n/a | 8.70 | n/a | n/a | n/a |
+| tycho | n/a | n/a | n/a | n/a | n/a | 11.01 | n/a | n/a | n/a |
+| cordial-sin | n/a | n/a | n/a | n/a | n/a | 36.66 | n/a | n/a | n/a |
 
-| Exact match on the six features | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | n/a | n/a | n/a | n/a | n/a | 14.51 | n/a |
-| gsd | n/a | n/a | n/a | n/a | n/a | 7.35 | n/a |
-| pud | n/a | n/a | n/a | n/a | n/a | 0.04 | n/a |
-| cintil | n/a | n/a | n/a | n/a | n/a | 17.02 | n/a |
-| petrogold | n/a | n/a | n/a | n/a | n/a | 15.67 | n/a |
-| porttinari | n/a | n/a | n/a | n/a | n/a | 19.76 | n/a |
-| dantestocks | n/a | n/a | n/a | n/a | n/a | 15.76 | n/a |
-| portjur | n/a | n/a | n/a | n/a | n/a | 13.15 | n/a |
-| pprincipe | n/a | n/a | n/a | n/a | n/a | 23.58 | n/a |
-| alienista | n/a | n/a | n/a | n/a | n/a | 20.10 | n/a |
-| floresta-bosque | n/a | n/a | n/a | n/a | n/a | 19.38 | n/a |
-| tycho | n/a | n/a | n/a | n/a | n/a | 11.01 | n/a |
-| cordial-sin | n/a | n/a | n/a | n/a | n/a | 36.66 | n/a |
+| Exact match on the six features | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx:logreg | onnx:linearsvc | onnx:mlp |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | n/a | n/a | n/a | n/a | n/a | 14.51 | n/a | n/a | n/a |
+| gsd | n/a | n/a | n/a | n/a | n/a | 7.35 | n/a | n/a | n/a |
+| pud | n/a | n/a | n/a | n/a | n/a | 0.04 | n/a | n/a | n/a |
+| cintil | n/a | n/a | n/a | n/a | n/a | 17.02 | n/a | n/a | n/a |
+| petrogold | n/a | n/a | n/a | n/a | n/a | 15.67 | n/a | n/a | n/a |
+| porttinari | n/a | n/a | n/a | n/a | n/a | 19.76 | n/a | n/a | n/a |
+| dantestocks | n/a | n/a | n/a | n/a | n/a | 15.76 | n/a | n/a | n/a |
+| portjur | n/a | n/a | n/a | n/a | n/a | 13.15 | n/a | n/a | n/a |
+| pprincipe | n/a | n/a | n/a | n/a | n/a | 23.58 | n/a | n/a | n/a |
+| alienista | n/a | n/a | n/a | n/a | n/a | 20.10 | n/a | n/a | n/a |
+| floresta-bosque | n/a | n/a | n/a | n/a | n/a | 19.38 | n/a | n/a | n/a |
+| tycho | n/a | n/a | n/a | n/a | n/a | 11.01 | n/a | n/a | n/a |
+| cordial-sin | n/a | n/a | n/a | n/a | n/a | 36.66 | n/a | n/a | n/a |
 
-| AllTags (UPOS and FEATS) | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx |
-| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bosque | n/a | n/a | n/a | n/a | n/a | 37.83 | n/a |
-| gsd | n/a | n/a | n/a | n/a | n/a | 56.85 | n/a |
-| pud | n/a | n/a | n/a | n/a | n/a | 32.23 | n/a |
-| cintil | n/a | n/a | n/a | n/a | n/a | 40.01 | n/a |
-| petrogold | n/a | n/a | n/a | n/a | n/a | 36.55 | n/a |
-| porttinari | n/a | n/a | n/a | n/a | n/a | 46.50 | n/a |
-| dantestocks | n/a | n/a | n/a | n/a | n/a | 40.42 | n/a |
-| portjur | n/a | n/a | n/a | n/a | n/a | 40.31 | n/a |
-| pprincipe | n/a | n/a | n/a | n/a | n/a | 49.10 | n/a |
-| alienista | n/a | n/a | n/a | n/a | n/a | 46.22 | n/a |
-| floresta-bosque | n/a | n/a | n/a | n/a | n/a | 61.65 | n/a |
-| tycho | n/a | n/a | n/a | n/a | n/a | 59.14 | n/a |
-| cordial-sin | n/a | n/a | n/a | n/a | n/a | 69.58 | n/a |
+| AllTags (UPOS and FEATS) | dummy | dummy+tugamorph | lexicon | brill | rules | rules+extras | onnx:logreg | onnx:linearsvc | onnx:mlp |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bosque | n/a | n/a | n/a | n/a | n/a | 37.83 | n/a | n/a | n/a |
+| gsd | n/a | n/a | n/a | n/a | n/a | 56.85 | n/a | n/a | n/a |
+| pud | n/a | n/a | n/a | n/a | n/a | 32.23 | n/a | n/a | n/a |
+| cintil | n/a | n/a | n/a | n/a | n/a | 40.01 | n/a | n/a | n/a |
+| petrogold | n/a | n/a | n/a | n/a | n/a | 36.55 | n/a | n/a | n/a |
+| porttinari | n/a | n/a | n/a | n/a | n/a | 46.50 | n/a | n/a | n/a |
+| dantestocks | n/a | n/a | n/a | n/a | n/a | 40.42 | n/a | n/a | n/a |
+| portjur | n/a | n/a | n/a | n/a | n/a | 40.31 | n/a | n/a | n/a |
+| pprincipe | n/a | n/a | n/a | n/a | n/a | 49.10 | n/a | n/a | n/a |
+| alienista | n/a | n/a | n/a | n/a | n/a | 46.22 | n/a | n/a | n/a |
+| floresta-bosque | n/a | n/a | n/a | n/a | n/a | 61.65 | n/a | n/a | n/a |
+| tycho | n/a | n/a | n/a | n/a | n/a | 59.14 | n/a | n/a | n/a |
+| cordial-sin | n/a | n/a | n/a | n/a | n/a | 69.58 | n/a | n/a | n/a |
 
 The next table gives the accuracy on each feature separately. A feature is scored on the tokens where the gold has it, and the engine counts as wrong when it predicts another value or none. The cell shows the accuracy and, in brackets, the number of gold tokens. The engine reads Number and Gender on verbs and participles only, so a nominal token with a gold Number or Gender counts as wrong.
 

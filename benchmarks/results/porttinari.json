@@ -228,11 +228,31 @@
     }
    }
   },
-  "onnx": {
+  "onnx:logreg": {
    "accuracy": 93.26,
    "unaligned_tokens": 89,
    "feats": null,
    "model": "logreg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "onnx:linearsvc": {
+   "accuracy": 94.43,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "model": "linearsvc",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "onnx:mlp": {
+   "accuracy": 92.54,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "model": "mlp",
    "trained_on": [
     "bosque"
    ],
