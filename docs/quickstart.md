@@ -71,6 +71,8 @@ print(TugaTagger(engine="rules").tag("Vou ao mercado comprar pão."))
 [('Vou', 'VERB'), ('ao', 'ADP'), ('mercado', 'ADJ'), ('comprar', 'VERB'), ('pão', 'NOUN'), ('.', 'PUNCT')]
 ```
 
+The `rules` engine tags `ao` correctly as `ADP`, but it tags `mercado` as `ADJ`, which is wrong. Issue #83 tracks it.
+
 `auto` is the default. The same code runs with or without the `onnx` extra. Without a model, `auto` gives the tags of the `rules` engine.
 
 ## Next steps
