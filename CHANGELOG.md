@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.2a2](https://github.com/TigreGotico/tugatagger/tree/3.1.2a2) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.2a1...3.1.2a2)
+
+**Merged pull requests:**
+
+- chore: benchmark spaCy and Stanza, merge engine rows, fill raw-text scores [\#95](https://github.com/TigreGotico/tugatagger/pull/95) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.1.2a1](https://github.com/TigreGotico/tugatagger/tree/3.1.2a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.1a1...3.1.2a1)
