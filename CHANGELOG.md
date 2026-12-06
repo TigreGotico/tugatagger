@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.1.2a1](https://github.com/TigreGotico/tugatagger/tree/3.1.2a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.1a1...3.1.2a1)
+
+**Merged pull requests:**
+
+- fix: split contractions and enclitics before the ONNX features [\#90](https://github.com/TigreGotico/tugatagger/pull/90) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.1.1a1](https://github.com/TigreGotico/tugatagger/tree/3.1.1a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.1.0a1...3.1.1a1)
