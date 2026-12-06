@@ -8,7 +8,7 @@
  "variety_evidence": "README: 'contains both European (CETEMPúblico) and Brazilian (CETENFolha) variants'. Sent_id prefix CP is European, CF is Brazilian",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "1.0.0a1",
+  "tugatagger": "3.1.2a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -19,27 +19,42 @@
   "dummy": {
    "accuracy": 75.27,
    "unaligned_tokens": 83,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 25589,
+   "surface_accuracy": 73.18,
+   "surface_unaligned_tokens": 101
   },
   "dummy+tugamorph": {
    "accuracy": 72.87,
    "unaligned_tokens": 83,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 25589,
+   "surface_accuracy": 70.49,
+   "surface_unaligned_tokens": 101
   },
   "lexicon": {
    "accuracy": 68.96,
    "unaligned_tokens": 50,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 25589,
+   "surface_accuracy": 52.76,
+   "surface_unaligned_tokens": 4737
   },
   "brill": {
    "accuracy": 91.02,
    "unaligned_tokens": 83,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 25589,
+   "surface_accuracy": 84.25,
+   "surface_unaligned_tokens": 101
   },
   "rules": {
    "accuracy": 79.44,
    "unaligned_tokens": 83,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 25589,
+   "surface_accuracy": 79.01,
+   "surface_unaligned_tokens": 101
   },
   "rules+tugamorph+lexicon": {
    "accuracy": 80.77,
@@ -221,7 +236,10 @@
       "correct": 403
      }
     }
-   }
+   },
+   "surface_tokens": 25589,
+   "surface_accuracy": 80.18,
+   "surface_unaligned_tokens": 101
   },
   "onnx:logreg": {
    "accuracy": 94.38,
@@ -248,6 +266,225 @@
    "unaligned_tokens": 83,
    "feats": null,
    "model": "mlp",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": true
+  },
+  "rules+tugamorph": {
+   "accuracy": 80.74,
+   "unaligned_tokens": 83,
+   "feats": {
+    "full": {
+     "tokens": 17738,
+     "correct": 2196,
+     "accuracy": 12.38
+    },
+    "core": {
+     "tokens": 16900,
+     "correct": 2436,
+     "accuracy": 14.41
+    },
+    "alltags": {
+     "tokens": 27604,
+     "correct": 10427,
+     "accuracy": 37.77
+    },
+    "features": {
+     "Mood": {
+      "tokens": 1960,
+      "correct": 1493,
+      "accuracy": 76.17
+     },
+     "Tense": {
+      "tokens": 1859,
+      "correct": 1394,
+      "accuracy": 74.99
+     },
+     "VerbForm": {
+      "tokens": 3207,
+      "correct": 2592,
+      "accuracy": 80.82
+     },
+     "Person": {
+      "tokens": 2307,
+      "correct": 1513,
+      "accuracy": 65.58
+     },
+     "Number": {
+      "tokens": 16145,
+      "correct": 2360,
+      "accuracy": 14.62
+     },
+     "Gender": {
+      "tokens": 13256,
+      "correct": 664,
+      "accuracy": 5.01
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 1960,
+      "correct": 1493,
+      "accuracy": 76.17
+     },
+     "Tense": {
+      "tokens": 1859,
+      "correct": 1394,
+      "accuracy": 74.99
+     },
+     "VerbForm": {
+      "tokens": 3207,
+      "correct": 2592,
+      "accuracy": 80.82
+     },
+     "Person": {
+      "tokens": 1998,
+      "correct": 1513,
+      "accuracy": 75.73
+     },
+     "Number": {
+      "tokens": 2452,
+      "correct": 1908,
+      "accuracy": 77.81
+     },
+     "Gender": {
+      "tokens": 448,
+      "correct": 372,
+      "accuracy": 83.04
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 5825,
+      "predicted": 267,
+      "correct": 257
+     },
+     "Gender=Masc": {
+      "gold": 7431,
+      "predicted": 455,
+      "correct": 407
+     },
+     "Mood=Cnd": {
+      "gold": 51,
+      "predicted": 50,
+      "correct": 33
+     },
+     "Mood=Ind": {
+      "gold": 1806,
+      "predicted": 1641,
+      "correct": 1404
+     },
+     "Mood=Sub": {
+      "gold": 103,
+      "predicted": 106,
+      "correct": 56
+     },
+     "Number=Plur": {
+      "gold": 3834,
+      "predicted": 812,
+      "correct": 773
+     },
+     "Number=Sing": {
+      "gold": 12311,
+      "predicted": 1707,
+      "correct": 1587
+     },
+     "Person=1": {
+      "gold": 152,
+      "predicted": 151,
+      "correct": 80
+     },
+     "Person=2": {
+      "gold": 0,
+      "predicted": 75,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 2155,
+      "predicted": 1571,
+      "correct": 1433
+     },
+     "Tense=Fut": {
+      "gold": 95,
+      "predicted": 128,
+      "correct": 85
+     },
+     "Tense=Imp": {
+      "gold": 161,
+      "predicted": 257,
+      "correct": 147
+     },
+     "Tense=Past": {
+      "gold": 491,
+      "predicted": 597,
+      "correct": 462
+     },
+     "Tense=Pqp": {
+      "gold": 3,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Tense=Pres": {
+      "gold": 1109,
+      "predicted": 765,
+      "correct": 700
+     },
+     "VerbForm=Fin": {
+      "gold": 1960,
+      "predicted": 1797,
+      "correct": 1512
+     },
+     "VerbForm=Ger": {
+      "gold": 100,
+      "predicted": 100,
+      "correct": 91
+     },
+     "VerbForm=Inf": {
+      "gold": 643,
+      "predicted": 739,
+      "correct": 586
+     },
+     "VerbForm=Part": {
+      "gold": 504,
+      "predicted": 722,
+      "correct": 403
+     }
+    }
+   },
+   "surface_tokens": 25589,
+   "surface_accuracy": 80.15,
+   "surface_unaligned_tokens": 101
+  },
+  "rules+lexicon": {
+   "accuracy": 79.44,
+   "unaligned_tokens": 83,
+   "feats": null,
+   "surface_tokens": 25589,
+   "surface_accuracy": 79.01,
+   "surface_unaligned_tokens": 101
+  },
+  "spacy": {
+   "accuracy": 97.69,
+   "unaligned_tokens": 10,
+   "feats": null,
+   "surface_tokens": 25589,
+   "surface_accuracy": 97.94,
+   "surface_unaligned_tokens": 37,
+   "model": "pt_core_news_lg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": true
+  },
+  "stanza": {
+   "accuracy": 97.8,
+   "unaligned_tokens": 15,
+   "feats": null,
+   "surface_tokens": 25589,
+   "surface_accuracy": 97.55,
+   "surface_unaligned_tokens": 45,
+   "model": "pt",
    "trained_on": [
     "bosque"
    ],
@@ -281,7 +518,11 @@
     "rules+tugamorph+lexicon": 81.38,
     "onnx:logreg": 94.67,
     "onnx:linearsvc": 94.98,
-    "onnx:mlp": 94.61
+    "onnx:mlp": 94.61,
+    "rules+tugamorph": 81.36,
+    "rules+lexicon": 80.36,
+    "spacy": 97.31,
+    "stanza": 97.8
    }
   },
   "pt-PT": {
@@ -296,7 +537,11 @@
     "rules+tugamorph+lexicon": 80.4,
     "onnx:logreg": 94.22,
     "onnx:linearsvc": 94.8,
-    "onnx:mlp": 94.73
+    "onnx:mlp": 94.73,
+    "rules+tugamorph": 80.37,
+    "rules+lexicon": 78.88,
+    "spacy": 97.91,
+    "stanza": 97.81
    }
   }
  }

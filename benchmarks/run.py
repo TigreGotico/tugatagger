@@ -45,7 +45,15 @@ ENGINES = {
     "rules+tugamorph": ("rules", ("tugalex",)),
     "rules+lexicon": ("rules", ("tugamorph",)),
     "rules+tugamorph+lexicon": ("rules", ()),
+    "spacy": ("spacy", ()),
+    "stanza": ("stanza", ()),
     "onnx": ("onnx", ()),
+}
+
+# engine -> (model, trained_on): the treebanks whose train split the pretrained model saw. Sources are in docs/benchmarks.md.
+PRETRAINED = {
+    "spacy": ("pt_core_news_lg", ["bosque"]),
+    "stanza": ("pt", ["bosque"]),
 }
 
 
@@ -256,7 +264,7 @@ def write(name, scores, model=None, surface=None):
         result["open_class_by_tag"] = dict(sorted(first["all"][6].items(), key=lambda kv: (-kv[1], kv[0])))
     path = RESULTS / f"{name}.json"
     previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    result["engines"] = {e: v for e, v in previous.get("engines", {}).items() if e.startswith("onnx:")}
+    result["engines"] = dict(previous.get("engines", {}))
     result["engines"].update({
         engine: {"accuracy": round(100 * s["all"][2] / s["all"][1], 2),
                  "unaligned_tokens": s["all"][3],
@@ -265,6 +273,9 @@ def write(name, scores, model=None, surface=None):
     for engine, (tokens, correct, unaligned) in (surface or {}).items():
         result["engines"][engine].update(surface_tokens=tokens, surface_accuracy=round(100 * correct / tokens, 2),
                                          surface_unaligned_tokens=unaligned)
+    for engine, (model_name, trained_on) in PRETRAINED.items():
+        if engine in scores:
+            result["engines"][engine].update(model=model_name, trained_on=trained_on, in_domain=in_domain(name, trained_on))
     if model and onnx_label(model) in scores:
         info = model_info(model)
         result["engines"][onnx_label(model)].update(info, in_domain=in_domain(name, info["trained_on"]))
@@ -276,8 +287,7 @@ def write(name, scores, model=None, surface=None):
                             for engine, s in scores.items()}}
             for v in sorted(k for k in first if k != "all")}
         for v, row in result["by_variety"].items():
-            kept = {e: a for e, a in previous.get("by_variety", {}).get(v, {}).get("engines", {}).items()
-                    if e.startswith("onnx:")}
+            kept = previous.get("by_variety", {}).get(v, {}).get("engines", {})
             row["engines"] = {**kept, **row["engines"]}
     path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"{name}: {result['tokens']} tokens -> {path}")

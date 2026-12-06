@@ -8,7 +8,7 @@
  "variety_evidence": "README: 'a collection of Brazilian Portuguese tweets on the stock market domain'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "1.0.0a1",
+  "tugatagger": "3.1.2a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -19,27 +19,42 @@
   "dummy": {
    "accuracy": 62.32,
    "unaligned_tokens": 1354,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 9632,
+   "surface_accuracy": 57.97,
+   "surface_unaligned_tokens": 1646
   },
   "dummy+tugamorph": {
    "accuracy": 61.79,
    "unaligned_tokens": 1354,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 9632,
+   "surface_accuracy": 57.73,
+   "surface_unaligned_tokens": 1646
   },
   "lexicon": {
    "accuracy": 57.99,
    "unaligned_tokens": 393,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 9632,
+   "surface_accuracy": 42.06,
+   "surface_unaligned_tokens": 2511
   },
   "brill": {
    "accuracy": 65.19,
    "unaligned_tokens": 1354,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 9632,
+   "surface_accuracy": 58.24,
+   "surface_unaligned_tokens": 1646
   },
   "rules": {
    "accuracy": 65.67,
    "unaligned_tokens": 1354,
-   "feats": null
+   "feats": null,
+   "surface_tokens": 9632,
+   "surface_accuracy": 62.01,
+   "surface_unaligned_tokens": 1646
   },
   "rules+tugamorph+lexicon": {
    "accuracy": 66.56,
@@ -221,7 +236,10 @@
       "correct": 61
      }
     }
-   }
+   },
+   "surface_tokens": 9632,
+   "surface_accuracy": 62.84,
+   "surface_unaligned_tokens": 1646
   },
   "onnx:logreg": {
    "accuracy": 72.2,
@@ -248,6 +266,225 @@
    "unaligned_tokens": 1354,
    "feats": null,
    "model": "mlp",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "rules+tugamorph": {
+   "accuracy": 66.57,
+   "unaligned_tokens": 1354,
+   "feats": {
+    "full": {
+     "tokens": 4572,
+     "correct": 581,
+     "accuracy": 12.71
+    },
+    "core": {
+     "tokens": 3827,
+     "correct": 601,
+     "accuracy": 15.7
+    },
+    "alltags": {
+     "tokens": 10061,
+     "correct": 4068,
+     "accuracy": 40.43
+    },
+    "features": {
+     "Mood": {
+      "tokens": 715,
+      "correct": 376,
+      "accuracy": 52.59
+     },
+     "Tense": {
+      "tokens": 593,
+      "correct": 356,
+      "accuracy": 60.03
+     },
+     "VerbForm": {
+      "tokens": 1006,
+      "correct": 657,
+      "accuracy": 65.31
+     },
+     "Person": {
+      "tokens": 799,
+      "correct": 390,
+      "accuracy": 48.81
+     },
+     "Number": {
+      "tokens": 3579,
+      "correct": 562,
+      "accuracy": 15.7
+     },
+     "Gender": {
+      "tokens": 2659,
+      "correct": 128,
+      "accuracy": 4.81
+     }
+    },
+    "verb_features": {
+     "Mood": {
+      "tokens": 715,
+      "correct": 376,
+      "accuracy": 52.59
+     },
+     "Tense": {
+      "tokens": 593,
+      "correct": 356,
+      "accuracy": 60.03
+     },
+     "VerbForm": {
+      "tokens": 1000,
+      "correct": 651,
+      "accuracy": 65.1
+     },
+     "Person": {
+      "tokens": 720,
+      "correct": 390,
+      "accuracy": 54.17
+     },
+     "Number": {
+      "tokens": 791,
+      "correct": 464,
+      "accuracy": 58.66
+     },
+     "Gender": {
+      "tokens": 71,
+      "correct": 55,
+      "accuracy": 77.46
+     }
+    },
+    "values": {
+     "Gender=Fem": {
+      "gold": 1305,
+      "predicted": 51,
+      "correct": 48
+     },
+     "Gender=Masc": {
+      "gold": 1354,
+      "predicted": 81,
+      "correct": 80
+     },
+     "Mood=Cnd": {
+      "gold": 7,
+      "predicted": 8,
+      "correct": 5
+     },
+     "Mood=Imp": {
+      "gold": 116,
+      "predicted": 0,
+      "correct": 0
+     },
+     "Mood=Ind": {
+      "gold": 540,
+      "predicted": 440,
+      "correct": 362
+     },
+     "Mood=Sub": {
+      "gold": 52,
+      "predicted": 29,
+      "correct": 9
+     },
+     "Number=Plur": {
+      "gold": 653,
+      "predicted": 112,
+      "correct": 106
+     },
+     "Number=Sing": {
+      "gold": 2926,
+      "predicted": 498,
+      "correct": 456
+     },
+     "Person=1": {
+      "gold": 108,
+      "predicted": 66,
+      "correct": 40
+     },
+     "Person=2": {
+      "gold": 26,
+      "predicted": 25,
+      "correct": 0
+     },
+     "Person=3": {
+      "gold": 665,
+      "predicted": 387,
+      "correct": 350
+     },
+     "Tense=Fut": {
+      "gold": 69,
+      "predicted": 43,
+      "correct": 30
+     },
+     "Tense=Imp": {
+      "gold": 16,
+      "predicted": 54,
+      "correct": 15
+     },
+     "Tense=Past": {
+      "gold": 146,
+      "predicted": 158,
+      "correct": 130
+     },
+     "Tense=Pres": {
+      "gold": 362,
+      "predicted": 214,
+      "correct": 181
+     },
+     "VerbForm=Fin": {
+      "gold": 715,
+      "predicted": 477,
+      "correct": 404
+     },
+     "VerbForm=Ger": {
+      "gold": 66,
+      "predicted": 62,
+      "correct": 58
+     },
+     "VerbForm=Inf": {
+      "gold": 148,
+      "predicted": 219,
+      "correct": 134
+     },
+     "VerbForm=Part": {
+      "gold": 77,
+      "predicted": 132,
+      "correct": 61
+     }
+    }
+   },
+   "surface_tokens": 9632,
+   "surface_accuracy": 62.86,
+   "surface_unaligned_tokens": 1646
+  },
+  "rules+lexicon": {
+   "accuracy": 65.67,
+   "unaligned_tokens": 1354,
+   "feats": null,
+   "surface_tokens": 9632,
+   "surface_accuracy": 62.01,
+   "surface_unaligned_tokens": 1646
+  },
+  "spacy": {
+   "accuracy": 81.22,
+   "unaligned_tokens": 389,
+   "feats": null,
+   "surface_tokens": 9632,
+   "surface_accuracy": 64.99,
+   "surface_unaligned_tokens": 2256,
+   "model": "pt_core_news_lg",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "stanza": {
+   "accuracy": 85.48,
+   "unaligned_tokens": 251,
+   "feats": null,
+   "surface_tokens": 9632,
+   "surface_accuracy": 78.68,
+   "surface_unaligned_tokens": 970,
+   "model": "pt",
    "trained_on": [
     "bosque"
    ],

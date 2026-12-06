@@ -120,11 +120,14 @@ class TugaTagger:
                 raise
 
     def tag_stanza(self, sentence: str) -> List[Tuple[str, str]]:
-        """Tag a sentence with the Stanza pipeline; returns (token, UPOS) pairs."""
+        """Tag a sentence with the Stanza pipeline; returns one (surface token, UPOS) pair per token.
+
+        A multiword token ("do") takes the UPOS of its first word, as in the `rules` and `onnx` engines.
+        """
         if self._stanza is None:
             self.load_stanza(self._stanza_lang, strict=True)
         doc = self._stanza(sentence)
-        return [(word.text, word.upos) for sent in doc.sentences for word in sent.words]
+        return [(token.text, token.words[0].upos) for sent in doc.sentences for token in sent.tokens]
 
     def load_spacy(self, spacy_model: str = "pt_core_news_lg", strict: bool = True):
         """Load the spaCy model into `self._spacy`. Non-strict loads leave it None on failure."""
