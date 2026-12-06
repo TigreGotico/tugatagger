@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.0a1](https://github.com/TigreGotico/tugatagger/tree/1.1.0a1) (2026-12-06)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/1.0.0a1...1.1.0a1)
+
+**Merged pull requests:**
+
+- feat: training data split and logistic-regression ONNX tagger [\#69](https://github.com/TigreGotico/tugatagger/pull/69) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [1.0.0a1](https://github.com/TigreGotico/tugatagger/tree/1.0.0a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.6a2...1.0.0a1)
