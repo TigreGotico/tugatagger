@@ -74,7 +74,7 @@ jobs:
         run: .venv/bin/python -W ignore -m train.sklearn_${{ env.ARCH }} --out out/${{ env.ARCH }}-${{ env.FEATURES }} --features "$FEATURES" --variant "$VARIANT" $DATA_ARGS --seed "$SEED" $GRID $([ -z "$GRID" ] && echo --repeat)
       - name: Benchmark every engine and the model
         run: .venv/bin/python -m benchmarks.run --model out/${{ env.ARCH }}-${{ env.FEATURES }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ env.ARCH }}-${{ env.SEED }}${{ env.GRID && '-grid' || '' }}-${{ env.VARIANT }}-${{ env.FEATURES }}
           path: |
