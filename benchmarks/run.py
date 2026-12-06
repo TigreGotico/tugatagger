@@ -37,7 +37,9 @@ ENGINES = {
     "lexicon": ("lexicon", ()),
     "brill": ("brill", ()),
     "rules": ("rules", OPTIONAL),
-    "rules+extras": ("rules", ()),
+    "rules+tugamorph": ("rules", ("tugalex",)),
+    "rules+lexicon": ("rules", ("tugamorph",)),
+    "rules+tugamorph+lexicon": ("rules", ()),
     "onnx": ("onnx", ()),
 }
 

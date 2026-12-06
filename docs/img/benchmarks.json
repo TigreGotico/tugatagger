@@ -4,7 +4,7 @@
   "lexicon",
   "brill",
   "rules",
-  "rules+extras",
+  "rules+tugamorph+lexicon",
   "onnx:logreg",
   "onnx:linearsvc",
   "onnx:mlp"

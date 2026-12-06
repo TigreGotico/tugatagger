@@ -53,7 +53,7 @@
    "unaligned_tokens": 677,
    "feats": null
   },
-  "rules+extras": {
+  "rules+tugamorph+lexicon": {
    "accuracy": 82.44,
    "unaligned_tokens": 677,
    "feats": null

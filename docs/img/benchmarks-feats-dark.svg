@@ -133,7 +133,7 @@ L 314.816468 26.001021
      </g>
     </g>
     <g id="text_7">
-     <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #efefef" x="201.329448" y="354.597416" transform="rotate(-0 201.329448 354.597416)">Accuracy of rules+extras on the gold tokens that have the feature (%)</text>
+     <text style="font-size: 10px; font-family: 'DejaVu Sans', 'Bitstream Vera Sans', 'Computer Modern Sans Serif', 'Lucida Grande', 'Verdana', 'Geneva', 'Lucid', 'Arial', 'Helvetica', 'Avant Garde', sans-serif; text-anchor: middle; fill: #efefef" x="201.329448" y="354.597416" transform="rotate(-0 201.329448 354.597416)">Accuracy of rules+tugamorph+lexicon on the gold tokens that have the feature (%)</text>
     </g>
    </g>
    <g id="matplotlib.axis_2">
