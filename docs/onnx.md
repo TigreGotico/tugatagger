@@ -76,7 +76,9 @@ Each cell of `features` is a hashed feature id in `[0, dim)`. Column `k` of `log
 | `metrics` | The scores of the model, for example UPOS accuracy for each test set. |
 | `data_terms` | The licence and the terms of use of the training data. |
 
-The engine reads `labels` and `features`. The other keys are for people who choose a model.
+| `decode` | Optional. `"viterbi"` makes the engine choose the label path with the highest score, with `transitions` (`[n_labels, n_labels]`, row = previous label), `start` and `end` (`[n_labels]`), all in the order of `labels`. The score of a path is the sum of its logits, its transitions, the start score of its first label and the end score of its last label. Without `decode`, the tag of a token is the argmax of its logits. |
+
+The engine reads `labels`, `features`, `decode` and the path scores. The other keys are for people who choose a model.
 
 ## Feature specs
 

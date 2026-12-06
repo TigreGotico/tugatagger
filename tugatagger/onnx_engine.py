@@ -5,6 +5,7 @@ import os
 from importlib.metadata import version
 from typing import List, Optional, Tuple
 
+import numpy as np
 import onnxruntime as ort
 from onnxruntime.capi.onnxruntime_pybind11_state import Fail, InvalidGraph, InvalidProtobuf, NoSuchFile
 
@@ -18,8 +19,25 @@ MODEL_FILES = ("model.onnx", "tagger.json")
 LOG = logging.getLogger("tugatagger")
 
 
+def viterbi(logits: np.ndarray, transitions: np.ndarray, start: np.ndarray, end: np.ndarray) -> List[int]:
+    """The label path with the highest score: the sum of its logits, transitions, start and end scores."""
+    delta = start + logits[0]
+    back = []
+    for row in logits[1:]:
+        step = delta[:, None] + transitions
+        back.append(step.argmax(axis=0))
+        delta = step.max(axis=0) + row
+    label = int((delta + end).argmax())
+    path = [label]
+    for arg in reversed(back):
+        label = int(arg[label])
+        path.append(label)
+    return path[::-1]
+
+
 class OnnxTagger:
-    """Tags every token of a sentence in one ONNX run; the tag is the argmax of the logits."""
+    """Tags every token of a sentence in one ONNX run; the tag is the argmax of the logits, or the Viterbi path
+    when `tagger.json` has `decode: "viterbi"` with `transitions`, `start` and `end`."""
 
     def __init__(self, model_path: str, config: dict):
         self.config = config
@@ -37,6 +55,9 @@ class OnnxTagger:
             if trained is None or trained.split(".")[:2] != installed.split(".")[:2]:
                 LOG.warning("Model features were made with %s %s, %s is installed; tags can differ.",
                             package, trained, installed)
+        self.path_scores = None
+        if config.get("decode") == "viterbi":
+            self.path_scores = tuple(np.asarray(config[k], np.float32) for k in ("transitions", "start", "end"))
         self.session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
 
     @classmethod
@@ -70,4 +91,6 @@ class OnnxTagger:
             logits = self.session.run(["logits"], feed)[0][0]
         else:
             logits = self.session.run(["logits"], {"features": ids})[0]
+        if self.path_scores:
+            return [self.labels[i] for i in viterbi(logits, *self.path_scores)]
         return [self.labels[i] for i in logits.argmax(axis=1)]
