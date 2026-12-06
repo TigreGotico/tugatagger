@@ -7,7 +7,7 @@ from tugatagger import _data
 from tugatagger._data import (_CLOSED, _ENCLITICS, HAS_TUGAMORPH, _SUFFIX_CAT_TO_POS,
                               _SUFFIX_RULES, _TENSE_MOOD_TO_POS, _get_morph)
 from tugatagger.rules import analyze_text
-from tugatagger.span import ADDRESS, NUMBER, Span, tokenize
+from tugatagger.span import ADDRESS, NUMBER, Span, tag_surface, tokenize
 
 _NUMBER = re.compile(NUMBER)
 _ADDRESS = re.compile(ADDRESS)
@@ -219,7 +219,8 @@ class TugaTagger:
         """Tag a sentence with the Brill tagger, loading it on first use."""
         if self._brill is None:
             self.load_brill(strict=True)
-        return self._brill.tag([m.group() for m in tokenize(sentence)])
+        tokens = [m.group() for m in tokenize(sentence)]
+        return tag_surface(tokens, lambda words: [tag for _, tag in self._brill.tag(words)])
 
     def tag_spacy(self, sentence: str) -> List[Tuple[str, str]]:
         """Tag a sentence with the spaCy model, loading it on first use."""

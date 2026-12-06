@@ -41,11 +41,11 @@
    "surface_unaligned_tokens": 4737
   },
   "brill": {
-   "accuracy": 91.02,
+   "accuracy": 91.03,
    "unaligned_tokens": 83,
    "feats": null,
    "surface_tokens": 25589,
-   "surface_accuracy": 84.25,
+   "surface_accuracy": 90.3,
    "surface_unaligned_tokens": 101
   },
   "rules": {
@@ -513,7 +513,7 @@
     "dummy": 76.22,
     "dummy+tugamorph": 73.38,
     "lexicon": 69.12,
-    "brill": 90.84,
+    "brill": 90.85,
     "rules": 80.36,
     "rules+tugamorph+lexicon": 81.38,
     "onnx:logreg": 94.67,
@@ -532,7 +532,7 @@
     "dummy": 74.7,
     "dummy+tugamorph": 72.56,
     "lexicon": 68.87,
-    "brill": 91.13,
+    "brill": 91.14,
     "rules": 78.88,
     "rules+tugamorph+lexicon": 80.4,
     "onnx:logreg": 94.22,

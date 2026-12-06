@@ -41,11 +41,11 @@
    "surface_unaligned_tokens": 3202
   },
   "brill": {
-   "accuracy": 85.41,
+   "accuracy": 85.44,
    "unaligned_tokens": 11,
    "feats": null,
    "surface_tokens": 21917,
-   "surface_accuracy": 79.06,
+   "surface_accuracy": 84.06,
    "surface_unaligned_tokens": 149
   },
   "rules": {

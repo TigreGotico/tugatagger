@@ -12,7 +12,7 @@ from onnxruntime.capi.onnxruntime_pybind11_state import Fail, InvalidGraph, Inva
 LOAD_ERRORS = (Fail, InvalidGraph, InvalidProtobuf, NoSuchFile)
 
 from tugatagger.features import SPEC_PACKAGES, get_spec
-from tugatagger.span import split_words, tokenize
+from tugatagger.span import tag_surface, tokenize
 
 MODEL_FILES = ("model.onnx", "tagger.json")
 LOG = logging.getLogger("tugatagger")
@@ -62,11 +62,9 @@ class OnnxTagger:
         tokens = [m.group() for m in tokenize(sentence)]
         if not tokens:
             return []
-        words, first = [], []
-        for token in tokens:
-            first.append(len(words))
-            words.extend(split_words(token))
+        return tag_surface(tokens, self._tag_words)
+
+    def _tag_words(self, words: List[str]) -> List[str]:
         ids = self.extract(words, **self.feature_params)
         logits = self.session.run(["logits"], {"features": ids})[0]
-        tags = logits.argmax(axis=1)
-        return [(token, self.labels[tags[k]]) for token, k in zip(tokens, first)]
+        return [self.labels[i] for i in logits.argmax(axis=1)]

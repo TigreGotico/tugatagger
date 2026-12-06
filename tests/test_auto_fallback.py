@@ -85,3 +85,10 @@ def test_brill_works_without_nltk_tokenizer(no_models, monkeypatch):
         assert tagger._brill is not None
         assert tagger.tag("O sofá é confortável.") == [
             ("O", "DET"), ("sofá", "NOUN"), ("é", "AUX"), ("confortável", "ADJ"), (".", "PUNCT")]
+
+
+def test_brill_splits_clitics_and_contractions(no_models):
+    # Surface tokens keep the tag of their first syntactic word: Vi VERB, de ADP, dei VERB.
+    tagged = TugaTagger("brill").tag("Vi-o do muro, dei-lho.")
+    assert [t for t in tagged if t[0] in ("Vi-o", "do", "dei-lho")] == [
+        ("Vi-o", "VERB"), ("do", "ADP"), ("dei-lho", "VERB")]
