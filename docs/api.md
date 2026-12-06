@@ -28,7 +28,7 @@ Create a tagger that uses one backend. `engine` takes one of `"auto"`, `"onnx"`,
 The constructor loads the backend that `engine` names:
 
 - `"onnx"`, `"spacy"`, `"brill"`, `"stanza"` and `"lexicon"` load in strict mode. A load failure raises an error.
-- `"auto"` loads `model`, else `DEFAULT_MODEL`, as ONNX. With no model set, it uses the rules engine. When a set model does not load, it logs one warning and uses the rules engine. See [ONNX models](onnx.md).
+- `"auto"` loads `model`, else the first model in `DEFAULT_MODELS` that loads, as ONNX. When no model loads, it uses the rules engine. See [ONNX models](onnx.md).
 - `"rules"` loads tugalex in non-strict mode, when it is installed.
 - `"dummy"` loads nothing.
 

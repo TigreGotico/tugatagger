@@ -18,9 +18,9 @@ __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
 LOG = logging.getLogger("tugatagger")
 
-# The model that `auto` loads: a Hugging Face repo id at a pinned revision. None until a model is published.
-DEFAULT_MODEL: Optional[str] = None
-DEFAULT_REVISION: Optional[str] = None
+# The models that `auto` tries in order, as (Hugging Face repo id, pinned revision): a morph-v1 model,
+# then a window-v1 model. Empty until a model is published.
+DEFAULT_MODELS: List[Tuple[str, str]] = []
 
 
 class TugaTagger:
@@ -46,7 +46,7 @@ class TugaTagger:
                 - "brill": preload the Brill tagger in strict mode.
                 - "lexicon": preload the tugalex lexicon in strict mode.
                 - "rules": load tugalex when installed (not strict); tugamorph is used when installed.
-                - "auto": load `model`, else DEFAULT_MODEL, as ONNX; with no model use "rules", and when the model fails to load log one warning and use "rules".
+                - "auto": load `model`, else the first of DEFAULT_MODELS that loads, as ONNX; else use "rules". See docs/onnx.md.
             spacy_model (str): Name of the spaCy Portuguese model to load when using spaCy (default "pt_core_news_lg").
             stanza_lang (str): Language code for the Stanza pipeline (default "pt").
             model (str): ONNX model directory or Hugging Face repo id.
@@ -64,7 +64,7 @@ class TugaTagger:
         if engine == "onnx":
             self.load_onnx(model, revision)
         if engine == "auto":
-            self.load_onnx_or_rules(model or DEFAULT_MODEL, revision or DEFAULT_REVISION)
+            self.load_onnx_or_rules([(model, revision)] if model else DEFAULT_MODELS, explicit=bool(model))
         if engine == "spacy":
             self.load_spacy(spacy_model)
         if engine == "brill":
@@ -79,22 +79,34 @@ class TugaTagger:
         from tugatagger.onnx_engine import OnnxTagger
         self._onnx = OnnxTagger.load(model, revision)
 
-    def load_onnx_or_rules(self, model: Optional[str], revision: Optional[str]):
-        """Load the ONNX model; when it fails, log one warning and leave `auto` on the rules engine."""
-        if model is None:
+    def load_onnx_or_rules(self, models: List[Tuple[str, Optional[str]]], explicit: bool = False):
+        """Load the first of `models` that loads; with none, leave `auto` on the rules engine.
+
+        A missing optional package (`onnxruntime`, or `tugamorph` for a morph-v1 model) is a debug
+        message for a default model. Any other failure, and every failure of an `explicit` model,
+        logs one warning for that model.
+        """
+        if not models:
             LOG.debug("No default ONNX model is set; the 'auto' engine uses the 'rules' engine.")
             return
         try:
             from tugatagger.onnx_engine import LOAD_ERRORS, OnnxTagger
         except ImportError as e:
-            LOG.warning("The 'onnx' extra is not installed (%s); the 'auto' engine uses the 'rules' engine.", e)
+            (LOG.warning if explicit else LOG.debug)(
+                "The 'onnx' extra is not installed (%s); the 'auto' engine uses the 'rules' engine.", e)
             return
-        try:
-            self._onnx = OnnxTagger.load(model, revision)
-        # OSError covers missing files and the Hugging Face network and offline errors.
-        except (OSError, ValueError, KeyError, *LOAD_ERRORS) as e:
-            LOG.warning("ONNX model %s did not load (%s: %s); the 'auto' engine uses the 'rules' engine.",
-                        model, type(e).__name__, e)
+        for model, revision in models:
+            try:
+                self._onnx = OnnxTagger.load(model, revision)
+                return
+            except ImportError as e:  # a package that the feature spec needs, for example tugamorph
+                (LOG.warning if explicit else LOG.debug)(
+                    "ONNX model %s needs a package that is not installed (%s); the 'auto' engine tries "
+                    "the next model, then the 'rules' engine.", model, e)
+            # OSError covers missing files and the Hugging Face network and offline errors.
+            except (OSError, ValueError, KeyError, *LOAD_ERRORS) as e:
+                LOG.warning("ONNX model %s did not load (%s: %s); the 'auto' engine tries the next model, "
+                            "then the 'rules' engine.", model, type(e).__name__, e)
 
     def load_lexicon(self, strict: bool = True):
         try:

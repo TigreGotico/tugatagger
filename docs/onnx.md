@@ -1,6 +1,6 @@
 # ONNX models
 <!-- agent-hint
-covers: the onnx engine, the model contract (files, tensors, tagger.json keys), the window-v1 feature spec and the auto fallback
+covers: the onnx engine, the model contract (files, tensors, tagger.json keys), the window-v1 and morph-v1 feature specs, featurization speed and the auto fallback chain
 source: tugatagger/onnx_engine.py, tugatagger/features.py, tugatagger/__init__.py:TugaTagger.load_onnx_or_rules
 generated: no
 verify: .venv/bin/python -m pytest -q tests/test_onnx.py tests/test_docs.py -k onnx
@@ -35,13 +35,20 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 ## How `auto` uses ONNX
 
-`auto` loads the `model` argument. Without it, `auto` loads `tugatagger.DEFAULT_MODEL` at `tugatagger.DEFAULT_REVISION`. When `DEFAULT_MODEL` is `None` and you give no `model`, `auto` uses the `rules` engine with no warning. No default model is published, so this is the result in every install.
+`auto` loads the `model` argument. Without it, `auto` tries the models in `tugatagger.DEFAULT_MODELS` in order. Each item is a pair of a Hugging Face repo id and a pinned revision. The order is:
 
-When a model is set but does not load, `auto` logs one warning on the `tugatagger` logger and uses the `rules` engine. These causes give the fallback:
+1. A `morph-v1` model. It loads only when `tugamorph` is installed.
+2. A `window-v1` model. It needs no `tugamorph`.
+3. The `rules` engine, when no model loads.
 
-- `onnxruntime` or another package of the `onnx` extra is not installed.
+`auto` uses the first model that loads. `DEFAULT_MODELS` is empty because no default model is published, so `auto` uses the `rules` engine with no warning in every install.
+
+A missing optional package is not an error for a default model. When `onnxruntime` or `tugamorph` is not installed, `auto` logs a debug message and tries the next item. Any other failure logs one warning for that model, and `auto` tries the next item. These causes give a warning:
+
 - A model file is missing or corrupt, `tagger.json` is not valid, or the Hugging Face download fails, for example offline.
-- `tagger.json` names a feature spec that the package does not know.
+- `tagger.json` names a feature spec that the package does not know, or parameters that the spec does not accept.
+
+When you give `model`, every failure logs one warning, a missing package too, and `auto` uses the `rules` engine.
 
 `auto` does not use Brill or spaCy. Use `engine="brill"` or `engine="spacy"` to tag with them.
 
@@ -63,7 +70,7 @@ Each cell of `features` is a hashed feature id in `[0, dim)`. Column `k` of `log
 | Key | Content |
 | :--- | :--- |
 | `labels` | The UPOS tags, in the order of the `logits` columns. |
-| `features` | `{"name": <spec name>, "params": {...}}`. The loader calls the spec with these parameters. |
+| `features` | `{"name": <spec name>, "params": {...}}`. The loader calls the spec with these parameters on a probe sentence, so a bad parameter fails at load. A `morph-v1` model also has the key `"tugamorph"`, the `tugamorph` version of the training run. |
 | `trained_on` | The dataset, its UD release, the split and the seed. |
 | `metrics` | The scores of the model, for example UPOS accuracy for each test set. |
 | `data_terms` | The licence and the terms of use of the training data. |
@@ -73,6 +80,8 @@ The engine reads `labels` and `features`. The other keys are for people who choo
 ## Feature specs
 
 `tugatagger/features.py` holds the feature specs. The training scripts import the same module, so a model sees the same features in training and in use. A spec name is a version: a change to the output of a spec needs a new name.
+
+### `window-v1`
 
 `window-v1` gives 20 slots for each token. Its one parameter is `dim`. The slots are:
 
@@ -86,6 +95,35 @@ The engine reads `labels` and `features`. The other keys are for people who choo
 | 15–17 | The flags: the word is all digits, the word has no letter or digit, the word is in title case. |
 | 18–19 | The token is the first token, the token is the last token. |
 
+### `morph-v1`
+
+`morph-v1` gives 30 slots for each token. Its one parameter is `dim`. Slots 0–19 are the slots of `window-v1`. Slots 20–29 come from the `tugamorph` analysis of each word form:
+
+| Slot | Feature |
+| :--- | :--- |
+| 20 | The candidate UPOS set of the word at position −1, for example `NOUN\|VERB`. Padding marks the sentence start. |
+| 21 | The candidate UPOS set of the word. |
+| 22 | The candidate UPOS set of the word at position +1. Padding marks the sentence end. |
+| 23 | The lemma of the word. |
+| 24 | The gender: `Masc`, `Fem` or `none`. |
+| 25 | The number: `Sing`, `Plur` or `none`. |
+| 26 | The person and number of a verb reading, for example `3sg`, or `none`. |
+| 27 | The `tugamorph` tense and mood value, for example `pret_perf`, `participle` or `infinitive`, or `none`. |
+| 28 | The word is known: `tugamorph` found a lemma, a verb reading, a suffix or a tag other than its `NOUN` default. |
+| 29 | The candidate UPOS set and the last 3 characters of the word, as one value. |
+
+The candidate UPOS set is the `tugamorph` tag of the word, plus `VERB` when `tugamorph` also finds a verb reading. `tugamorph` gives one tag for each word, so the set has one or two tags. `tugamorph` gives no gender for a noun or an adjective. For a participle, the gender comes from `tugamorph`. For a noun, an adjective, a proper noun, a determiner or a pronoun, it comes from the ending of the singular: `-a` gives `Fem`, `-o` gives `Masc`. A field with no value is `none`, so the slot count does not change.
+
+`morph-v1` needs `tugamorph`:
+
+```bash
+uv pip install "tugatagger[onnx,tugamorph]"
+```
+
+Without `tugamorph`, a `morph-v1` model does not load. The `tugamorph` analysis can change between versions, so the ids can change too. When the major or minor version of the installed `tugamorph` is not the version in `tagger.json`, the loader logs one warning.
+
+### Hashing
+
 Each slot is the string `<name>=<value>`. Its id is the CRC-32 of the UTF-8 bytes, modulo `dim`. CRC-32 gives the same id in every process. The Python `hash()` function does not, because Python randomises it for each process.
 
 ```python
@@ -97,6 +135,15 @@ print(window_v1(["Lisboa", "é", "bonita", "."], dim=1000).shape)
 ```text
 (4, 20)
 ```
+
+### Speed
+
+The table gives the featurization speed on the test split of UD Portuguese-Bosque, 1,167 sentences and 27,604 tokens, on one CPU core. A cold run starts with an empty cache. `morph-v1` keeps the analysis of each word form in a cache, so a warm run analyses no word form again.
+
+| Spec | Cold run, tokens/s | Warm run, tokens/s |
+| :--- | ---: | ---: |
+| `window-v1` | 135,000 | 138,000 |
+| `morph-v1` | 18,000 | 105,000 |
 
 ---
 [← Spans](spans.md) · [Home](index.md) · [Advanced →](advanced.md)
