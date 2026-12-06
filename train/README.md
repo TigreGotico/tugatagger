@@ -123,6 +123,16 @@ python -m train.bilstm_chars --out out/bilstm-chars-morph --device cuda --epochs
 
 Options: `--device cuda|cpu`, `--epochs`, `--patience`, `--batch` (sentences, default 32), `--lr`, `--max-sentences`, `--time-budget` (seconds), `--no-morph`, plus the data options of the other scripts. Training stops after `--patience` epochs with no gain in macro dev UPOS or at the time budget, and keeps the best epoch. The script exports `model.onnx` (opset 17, dynamic batch and token axes) and `tagger.json`, and stops when the ONNX labels differ from the torch labels on a test sentence. The spec is `chars-morph-v1`, or `chars-v1` with `--no-morph`. `chars-morph-v1` needs `tugamorph`, as `morph-v1` does. `tagger.json` records the architecture in `trained_on.architecture`. The sklearn scripts do not offer the `chars` specs.
 
+## Train a CRF model
+
+`crf.py` trains a linear-chain CRF with torch (the `train-bilstm` extra). The emissions are the hashed linear model of the sklearn scripts, from `--features` (`window-v1`, `morph-v1` or `lex-v1`). A transition matrix and start and end vectors score the label path. The loss is the negative log-likelihood of the gold path, with the forward algorithm over batches of padded sentences. Each token has its sample weight from `--balance`. A token with no UPOS is summed out of the gold path. Dev scores use Viterbi decoding, and the epoch with the best macro dev UPOS is kept.
+
+```bash
+python -m train.crf --features morph-v1 --dim 262144 --device cuda --out out/crf-morph-v1
+```
+
+Options: `--device cuda|cpu`, `--dim`, `--quantize none|int16` (the emission graph of `export_linear`), `--optimizer adam|adagrad`, `--lr`, `--epochs`, `--patience`, `--batch`, `--time-budget`, `--no-transitions` (zero transitions: a plain linear model, for a comparison) and the data options of the other scripts. `model.onnx` holds the emission graph, and `tagger.json` has `decode`, `transitions`, `start` and `end`, see [docs/onnx.md](../docs/onnx.md). The script stops when the ONNX emissions with Viterbi give a different path from torch on a test sentence.
+
 ## Benchmark a model
 
 ```bash

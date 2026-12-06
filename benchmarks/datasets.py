@@ -101,9 +101,12 @@ def parse_conllu(lines) -> List[Sentence]:
     """Parse CoNLL-U into sentences of syntactic words.
 
     Multiword token ranges ("3-4 do") and empty nodes ("5.1") are skipped, so the
-    gold holds the syntactic words ("de", "o"), never the surface contraction.
+    gold holds the syntactic words ("de", "o"), never the surface contraction. CINTIL marks the
+    pieces of a multiword token: a final "_" on a contraction head ("de_" + "o"), a final "#" on
+    a verb before a clitic ("encontrá#" + "-la"), and a hyphen before the clitic. The marks are
+    removed, so the words are those of the other treebanks ("de", "encontrá", "la").
     """
-    sentences, sent_id, tokens = [], "", []
+    sentences, sent_id, tokens, range_end = [], "", [], 0
     for line in lines:
         line = line.rstrip("\n")
         if line.startswith("# sent_id"):
@@ -113,13 +116,18 @@ def parse_conllu(lines) -> List[Sentence]:
         elif not line:
             if tokens:
                 sentences.append(Sentence(sent_id, tokens))
-            sent_id, tokens = "", []
+            sent_id, tokens, range_end = "", [], 0
         else:
             cols = line.split("\t")
+            if "-" in cols[0] and cols[0].replace("-", "").isdigit():
+                range_end = int(cols[0].split("-")[1])
             if not cols[0].isdigit():
                 continue
+            form = cols[1]
+            if int(cols[0]) <= range_end and len(form) > 1:
+                form = form.removesuffix("_").removesuffix("#").removeprefix("-")
             feats = {} if cols[5] == "_" else dict(f.split("=", 1) for f in cols[5].split("|"))
-            tokens.append((cols[1], cols[3], feats))
+            tokens.append((form, cols[3], feats))
     if tokens:
         sentences.append(Sentence(sent_id, tokens))
     return sentences

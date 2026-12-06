@@ -42,6 +42,40 @@ def test_parse_conllu_keeps_syntactic_words():
     assert sentences[0].tokens[2][2] == {"Definite": "Def", "Gender": "Masc"}
 
 
+# Real lines of UD_Portuguese-CINTIL r2.19 (sent_id 34561, a verb with an enclitic, and a contraction
+# of a preposition with a name).
+CINTIL = """\
+# sent_id = 34561
+# text = Os computadores eram primitivos pelos padrões actuais .
+1\tOs\tos\tDET\tDA\tDefinite=Def|Gender=Masc|Number=Plur|PronType=Art\t2\tdet\t_\t_
+2\tcomputadores\tcomputador\tNOUN\tCN\tGender=Masc|Number=Plur\t4\tnsubj\t_\t_
+3\teram\tser\tAUX\tV\tMood=Ind\t4\tcop\t_\t_
+4\tprimitivos\tprimitivo\tADJ\tADJ\tGender=Masc|Number=Plur\t0\troot\t_\t_
+5-6\tpelos\t_\t_\t_\t_\t_\t_\t_\t_
+5\tpor_\tpor_\tADP\tPREP\t_\t7\tcase\t_\t_
+6\tos\tos\tDET\tDA\tDefinite=Def|Gender=Masc|Number=Plur|PronType=Art\t7\tdet\t_\t_
+7\tpadrões\tpadrão\tNOUN\tCN\tGender=Masc|Number=Plur\t4\tobl\t_\t_
+
+# sent_id = X
+# text = Vai encontrá-la lá de_s .
+1\tVai\tir\tVERB\tV\t_\t0\troot\t_\t_
+2-3\tencontrá-la\t_\t_\t_\t_\t_\t_\t_\t_
+2\tencontrá#\tencontrar\tVERB\tINF\t_\t1\txcomp\t_\t_
+3\t-la\t-la\tPRON\tCL\t_\t2\tobj\t_\t_
+4\tlá\tlá\tADV\tADV\t_\t1\tadvmod\t_\t_
+5\tsum_\t_\tX\tX\t_\t1\tdep\t_\t_
+
+"""
+
+
+def test_parse_conllu_strips_cintil_multiword_marks():
+    sentences = parse_conllu(CINTIL.splitlines(keepends=True))
+    assert [f for f, _, _ in sentences[0].tokens] == [
+        "Os", "computadores", "eram", "primitivos", "por", "os", "padrões"]
+    assert [f for f, _, _ in sentences[1].tokens] == ["Vai", "encontrá", "la", "lá", "sum_"]
+    assert [u for _, u, _ in sentences[1].tokens] == ["VERB", "VERB", "PRON", "ADV", "X"]
+
+
 def test_bosque_variety_from_sent_id_prefix():
     assert _bosque_variety("CF1-1") == "pt-BR"
     assert _bosque_variety("CP2-1") == "pt-PT"
