@@ -1,0 +1,109 @@
+{
+ "models": [
+  "rules+tugamorph+lexicon",
+  "brill",
+  "onnx:linearsvc-morph-v1-clean",
+  "onnx:nupyml-perceptron-morph-v1-clean",
+  "onnx:bilstm-morph-v1-clean",
+  "onnx:bertimbau-base-ud-equal",
+  "spacy",
+  "stanza"
+ ],
+ "family": {
+  "rules+tugamorph+lexicon": "rules",
+  "brill": "brill",
+  "onnx:linearsvc-morph-v1-clean": "linearsvc",
+  "onnx:nupyml-perceptron-morph-v1-clean": "nupyml",
+  "onnx:bilstm-morph-v1-clean": "bilstm",
+  "onnx:bertimbau-base-ud-equal": "bertimbau",
+  "spacy": "spacy",
+  "stanza": "stanza"
+ },
+ "fair_datasets": [
+  "pud",
+  "pprincipe",
+  "cintil",
+  "cordial-sin"
+ ],
+ "in_domain_datasets": {
+  "rules+tugamorph+lexicon": [],
+  "brill": [
+   "bosque",
+   "floresta-bosque"
+  ],
+  "onnx:linearsvc-morph-v1-clean": [
+   "bosque",
+   "gsd",
+   "petrogold",
+   "porttinari",
+   "dantestocks",
+   "portjur",
+   "alienista",
+   "floresta-bosque",
+   "macmorpho",
+   "tycho"
+  ],
+  "onnx:nupyml-perceptron-morph-v1-clean": [
+   "bosque",
+   "gsd",
+   "petrogold",
+   "porttinari",
+   "dantestocks",
+   "portjur",
+   "alienista",
+   "floresta-bosque",
+   "macmorpho",
+   "tycho"
+  ],
+  "onnx:bilstm-morph-v1-clean": [
+   "bosque",
+   "gsd",
+   "petrogold",
+   "porttinari",
+   "dantestocks",
+   "portjur",
+   "alienista",
+   "floresta-bosque",
+   "macmorpho",
+   "tycho"
+  ],
+  "onnx:bertimbau-base-ud-equal": [
+   "bosque",
+   "gsd",
+   "petrogold",
+   "porttinari",
+   "dantestocks",
+   "portjur",
+   "alienista",
+   "floresta-bosque"
+  ],
+  "spacy": [
+   "bosque",
+   "floresta-bosque"
+  ],
+  "stanza": [
+   "bosque",
+   "floresta-bosque"
+  ]
+ },
+ "in_domain": {
+  "rules+tugamorph+lexicon": null,
+  "brill": 92.44,
+  "onnx:linearsvc-morph-v1-clean": 95.69,
+  "onnx:nupyml-perceptron-morph-v1-clean": 95.92,
+  "onnx:bilstm-morph-v1-clean": 96.62,
+  "onnx:bertimbau-base-ud-equal": 97.86,
+  "spacy": 96.8,
+  "stanza": 97.06
+ },
+ "out_of_domain": {
+  "rules+tugamorph+lexicon": 82.77,
+  "brill": 85.44,
+  "onnx:linearsvc-morph-v1-clean": 93.02,
+  "onnx:nupyml-perceptron-morph-v1-clean": 93.09,
+  "onnx:bilstm-morph-v1-clean": 93.35,
+  "onnx:bertimbau-base-ud-equal": 93.86,
+  "spacy": 90.9,
+  "stanza": 92.31
+ }
+}
