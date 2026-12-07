@@ -15,6 +15,7 @@ from transformers import BertConfig, BertForTokenClassification, PreTrainedToken
 
 from tugatagger.features import wordpiece_v1  # noqa: E402
 from tugatagger.onnx_engine import OnnxTagger  # noqa: E402
+import train.bert as bert  # noqa: E402
 from train.bert import IGNORE, encode, export, onnx_paths, predict  # noqa: E402
 
 LABELS = ["NOUN", "VERB", "DET", "PUNCT", "ADJ"]
@@ -112,3 +113,78 @@ def test_missing_tokenizers_names_the_extra(tmp_path, monkeypatch):
     monkeypatch.setitem(sys.modules, "tokenizers", None)
     with pytest.raises(ImportError, match=r"tugatagger\[bert\]"):
         load_tokenizer(str(tmp_path / "tokenizer.json"))
+
+
+def fake_run(monkeypatch, tmp_path, export_fn):
+    """Run `train.bert.main` on tiny data and a tiny random model, with `export_fn` as the export step."""
+    from train.data import Data
+    tok = PreTrainedTokenizerFast(tokenizer_object=tiny_tokenizer(), unk_token="[UNK]", cls_token="[CLS]",
+                                  sep_token="[SEP]", pad_token="[PAD]", mask_token="[MASK]")
+    exs = [(["o", "gatos", "preto", "."], ["DET", "NOUN", "ADJ", "PUNCT"]), (["come", "peixe"], ["VERB", "NOUN"])]
+    name = next(iter(bert.DATASETS))
+    data = Data(sources=[name], train={name: exs}, dev={name: exs}, test={name: exs})
+    monkeypatch.setattr(bert, "build", lambda *a: data)
+    monkeypatch.setattr(bert, "chosen", lambda args: [name])
+    monkeypatch.setattr(bert.AutoTokenizer, "from_pretrained", lambda *a, **k: tok)
+    monkeypatch.setattr(bert.AutoModelForTokenClassification, "from_pretrained",
+                        lambda *a, **k: BertForTokenClassification(tiny_model().config))
+    monkeypatch.setattr(bert, "export", export_fn)
+    monkeypatch.setattr("sys.argv", ["bert", "--out", str(tmp_path), "--device", "cpu", "--epochs", "1"])
+    bert.main()
+
+
+def test_state_is_saved_before_export(tmp_path, monkeypatch):
+    def boom(model, path):
+        raise RuntimeError("export failed")
+
+    with pytest.raises(RuntimeError, match="export failed"):
+        fake_run(monkeypatch, tmp_path, boom)
+    state = torch.load(tmp_path / "torch_state.pt")
+    meta = json.loads((tmp_path / "run.json").read_text())
+    assert state["labels"] == ["ADJ", "DET", "NOUN", "PUNCT", "VERB"] == meta["labels"]
+    assert meta["features"]["name"] == "wordpiece-v1" and meta["metrics"]["upos_dev_macro"] is not None
+    assert meta["trained_on"]["treebanks"] and meta["data_terms"]["base_model"]
+
+
+def test_export_only_reproduces_the_model(tmp_path, monkeypatch):
+    import onnxruntime as ort
+    with pytest.raises(RuntimeError):
+        fake_run(monkeypatch, tmp_path, lambda m, p: (_ for _ in ()).throw(RuntimeError()))
+    monkeypatch.setattr(bert, "export", export)
+    out = tmp_path / "again"
+    monkeypatch.setattr("sys.argv", ["bert", "--export-only", str(tmp_path / "torch_state.pt"), "--out", str(out)])
+    bert.main()
+    state = torch.load(tmp_path / "torch_state.pt")
+    model = bert.fresh_cpu_model(bert.AutoConfig.for_model(**state["config"]), state["state_dict"])
+    ids = torch.tensor([[2, 6, 7, 3]])
+    with torch.no_grad():
+        expected = model(input_ids=ids, attention_mask=torch.ones_like(ids)).logits.numpy()
+    session = ort.InferenceSession(str(out / "model.onnx"), providers=["CPUExecutionProvider"])
+    got = session.run(["logits"], {"input_ids": ids.numpy(), "attention_mask": np.ones((1, 4), np.int64)})[0]
+    assert np.allclose(got, expected, atol=1e-5)
+    assert json.loads((out / "tagger.json").read_text())["labels"] == state["labels"]
+    assert (out / "tokenizer.json").exists()
+
+
+def test_export_ignores_the_given_models_kernels(tmp_path):
+    """The traced model is a fresh one, so a kernelized or CUDA-bound layer of the trained model never enters the graph."""
+    model = tiny_model()
+    class Unusable(torch.nn.Module):
+        def forward(self, x):
+            raise AssertionError("the trained model's activation was traced")
+
+    model.bert.encoder.layer[0].intermediate.intermediate_act_fn = Unusable()
+    export(model, tmp_path)
+    assert (tmp_path / "model.onnx").exists()
+
+
+def test_op_domain_check_rejects_custom_ops(tmp_path):
+    import onnx
+    from onnx import TensorProto, helper
+    node = helper.make_node("Gelu", ["x"], ["y"], domain="kernels.custom")
+    graph = helper.make_graph([node], "g", [helper.make_tensor_value_info("x", TensorProto.FLOAT, [1])],
+                              [helper.make_tensor_value_info("y", TensorProto.FLOAT, [1])])
+    onnx.save(helper.make_model(graph), str(tmp_path / "m.onnx"))
+    with pytest.raises(AssertionError, match="kernels.custom"):
+        bert.assert_standard_ops(tmp_path / "m.onnx")
+    export(tiny_model(), tmp_path)

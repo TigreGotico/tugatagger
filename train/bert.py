@@ -10,6 +10,11 @@ linearly to 0. Training stops after `--patience` epochs with no gain in macro de
 and keeps the best epoch. The model directory has `model.onnx`, `tagger.json` and the tokenizer files; the
 engine reads `tokenizer.json` with the `tokenizers` package (extra `bert`). Torch and transformers are for
 training only.
+
+The selected weights are saved to `torch_state.pt`, with `run.json` (the content of `tagger.json`), before the
+export starts. `--export-only out/bertimbau/torch_state.pt` redoes the export from them. Hub kernels (the
+`kernels` package) are off for the training model, and the export always traces a fresh CPU model built from the
+config, so the graph has only standard ONNX ops.
 """
 import argparse
 import json
@@ -20,10 +25,11 @@ from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
+import onnx
 import onnxruntime as ort
 import torch
 from torch import nn
-from transformers import AutoModelForTokenClassification, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import AutoConfig, AutoModelForTokenClassification, AutoTokenizer, get_linear_schedule_with_warmup
 
 from benchmarks.datasets import DATASETS, UD_RELEASE
 from tugatagger.features import wordpiece_v1
@@ -109,18 +115,62 @@ def onnx_paths(session, model, items, pad_id):
     return np.concatenate(onnx_pred), predict(model, items, torch.device("cpu"), pad_id)[0]
 
 
+def fresh_cpu_model(config, state):
+    """A model built from `config` without Hub kernels, on the CPU, holding `state`."""
+    model = AutoModelForTokenClassification.from_config(config, attn_implementation="eager")
+    model.load_state_dict({k: v.cpu() for k, v in state.items()})
+    return model.eval()
+
+
+def save_state(model, labels, path: Path, meta):
+    """`torch_state.pt` (weights and model config) and `run.json` (the content of `tagger.json`)."""
+    torch.save({"state_dict": {k: v.detach().cpu() for k, v in model.state_dict().items()},
+                "config": model.config.to_dict(), "labels": labels}, path / "torch_state.pt")
+    (path / "run.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"saved {path / 'torch_state.pt'}")
+
+
+def assert_standard_ops(path: Path):
+    domains = {node.domain for node in onnx.load(str(path)).graph.node}
+    assert domains <= {"", "ai.onnx"}, f"non-standard ONNX op domains: {sorted(domains)}"
+
+
 def export(model, path: Path):
     """ONNX with `input_ids` and `attention_mask` int64 [batch, n] and `logits` [batch, n, labels]."""
-    model = Logits(model.cpu().eval()).eval()
+    model.eval()
+    model = Logits(fresh_cpu_model(model.config, model.state_dict())).eval()
     dummy = torch.tensor([[2, 8, 9, 3]]), torch.ones(1, 4, dtype=torch.int64)
     axes = {name: {0: "batch", 1: "n"} for name in ("input_ids", "attention_mask", "logits")}
     torch.onnx.export(model, dummy, str(path / "model.onnx"), input_names=["input_ids", "attention_mask"],
                       output_names=["logits"], dynamic_axes=axes, opset_version=OPSET, dynamo=False)
+    assert_standard_ops(path / "model.onnx")
+
+
+def export_only(state_file: Path, out: Path, threads):
+    """Export `torch_state.pt` and write `tagger.json` from the `run.json` beside it."""
+    saved = torch.load(state_file, map_location="cpu")
+    meta = json.loads((state_file.parent / "run.json").read_text(encoding="utf-8"))
+    model = fresh_cpu_model(AutoConfig.for_model(**saved["config"]), saved["state_dict"])
+    out.mkdir(parents=True, exist_ok=True)
+    export(model, out)
+    if out != state_file.parent:
+        AutoTokenizer.from_pretrained(state_file.parent).save_pretrained(out)
+    options = ort.SessionOptions()
+    options.intra_op_num_threads, options.inter_op_num_threads = threads, 1
+    session = ort.InferenceSession(str(out / "model.onnx"), options, providers=["CPUExecutionProvider"])
+    ids = torch.randint(0, model.config.vocab_size, (2, 12))
+    mask = torch.ones_like(ids)
+    with torch.no_grad():
+        expected = model(input_ids=ids, attention_mask=mask).logits.numpy()
+    got = session.run(["logits"], {"input_ids": ids.numpy(), "attention_mask": mask.numpy()})[0]
+    assert np.allclose(got, expected, atol=1e-4), "ONNX logits differ from torch"
+    (out / "tagger.json").write_text(json.dumps(meta, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote {out}")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--out", type=Path, default=Path("out/bertimbau"))
+    parser.add_argument("--out", type=Path, help="output directory (default out/bertimbau, or the directory of --export-only)")
     parser.add_argument("--base", default=BASE, help="Hugging Face repo of the pretrained BERT model")
     parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda" if torch.cuda.is_available() else "cpu")
     parser.add_argument("--epochs", type=int, default=4)
@@ -130,11 +180,15 @@ def main():
     parser.add_argument("--max-len", type=int, default=256, help="most pieces of a chunk, [CLS] and [SEP] included; a longer sentence is split")
     parser.add_argument("--fp16", action="store_true", help="mixed precision on cuda")
     parser.add_argument("--time-budget", type=float, help="stop after this many seconds of training")
+    parser.add_argument("--export-only", type=Path, metavar="TORCH_STATE", help="export a saved torch_state.pt without training")
     parser.add_argument("--threads", type=int, default=1, help="intra-op threads of torch and of the ONNX parity session")
     data_args(parser)
     args = parser.parse_args()
     sys.stdout.reconfigure(line_buffering=True)
     torch.set_num_threads(args.threads)
+    if args.export_only:
+        return export_only(args.export_only, args.out or args.export_only.parent, args.threads)
+    args.out = args.out or Path("out/bertimbau")
     start = time.time()
     random.seed(args.seed), np.random.seed(args.seed), torch.manual_seed(args.seed)
     rng = random.Random(args.seed)
@@ -157,7 +211,7 @@ def main():
     print(f"{len(train)} train chunks, {len(labels)} labels")
 
     model = AutoModelForTokenClassification.from_pretrained(
-        args.base, num_labels=len(labels), attn_implementation="eager").to(device)
+        args.base, num_labels=len(labels), attn_implementation="eager", use_kernels=False).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
     steps = args.epochs * -(-len(train) // args.batch)
     scheduler = get_linear_schedule_with_warmup(optimizer, int(WARMUP * steps), steps)
@@ -202,7 +256,6 @@ def main():
         print(f"test UPOS {name}: {score}{' (in-domain)' if in_domain(name, sources) else ''}")
 
     args.out.mkdir(parents=True, exist_ok=True)
-    export(model, args.out)
     tokenizer.save_pretrained(args.out)
 
     nc = restricted(sources)
@@ -226,6 +279,8 @@ def main():
         "non_commercial_note": (f"Trained on data with non-commercial or unverified commercial terms: {', '.join(nc)}. "
                                 "Check those terms before any commercial use." if nc else None),
     }
+    save_state(model, labels, args.out, config)
+    export(model, args.out)
     tagger_json = args.out / "tagger.json"
     tagger_json.write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
