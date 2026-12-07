@@ -166,7 +166,7 @@ def test_auto_offline_uses_rules(caplog, monkeypatch):
     import huggingface_hub.constants
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     monkeypatch.setattr(huggingface_hub.constants, "HF_HUB_OFFLINE", True)
-    monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", [("TigreGotico/no-such-tugatagger-model", "0" * 40)])
+    monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", [("no-such-tugatagger-folder", "0" * 40)])
     _assert_rules_with_one_warning(caplog)
 
 

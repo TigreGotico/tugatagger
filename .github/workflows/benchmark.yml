@@ -1,16 +1,16 @@
 name: Benchmark a published model
 
-# Scores a model of a Hugging Face repo at one revision on the benchmark datasets, so the run
+# Scores one model folder of TigreGotico/tugatagger-models on the benchmark datasets, so the run
 # does not load a developer machine. It publishes nothing and pushes nothing.
 on:
   workflow_dispatch:
     inputs:
       model:
-        description: Hugging Face repo id of the model
-        default: TigreGotico/tugatagger-models
-      revision:
-        description: Branch or commit of the model repo
+        description: Folder of the model in TigreGotico/tugatagger-models
         required: true
+      revision:
+        description: Commit of the model repo
+        default: main
       datasets:
         description: Datasets to score, separated by spaces
         default: bosque pud cintil pprincipe cordial-sin
@@ -28,6 +28,7 @@ jobs:
     env:
       MODEL: ${{ inputs.model }}
       REVISION: ${{ inputs.revision }}
+      REPO: TigreGotico/tugatagger-models
       DATASETS: ${{ inputs.datasets }}
       ENGINES: ${{ inputs.engines }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
@@ -46,16 +47,16 @@ jobs:
           uv pip install --prerelease=allow -e ".[onnx,bert,test,train,brill,lexicon,tugamorph]"
       - name: Download the model
         run: |
-          SAFE_REVISION=$(printf '%s' "$REVISION" | tr -c 'A-Za-z0-9._-' '_')
-          echo "SAFE_REVISION=$SAFE_REVISION" >> "$GITHUB_ENV"
+          SAFE_MODEL=$(printf '%s' "$MODEL" | tr -c 'A-Za-z0-9._-' '_')
+          echo "SAFE_MODEL=$SAFE_MODEL" >> "$GITHUB_ENV"
           .venv/bin/python -c "
-          import os, sys
+          import os
           from huggingface_hub import snapshot_download
-          snapshot_download(os.environ['MODEL'], revision=os.environ['REVISION'], local_dir=sys.argv[1])
-          " "models/$SAFE_REVISION"
-          ls -l "models/$SAFE_REVISION"
+          snapshot_download(os.environ['REPO'], revision=os.environ['REVISION'], allow_patterns=os.environ['MODEL'] + '/*', local_dir='models')
+          "
+          ls -l "models/$MODEL"
       - name: Benchmark the model
-        run: .venv/bin/python -m benchmarks.run --dataset $DATASETS --engine $ENGINES --model "models/$SAFE_REVISION"
+        run: .venv/bin/python -m benchmarks.run --dataset $DATASETS --engine $ENGINES --model "models/$MODEL"
       - name: Print the scores
         if: always()
         run: .venv/bin/python .github/scripts/benchmark_summary.py >> "$GITHUB_STEP_SUMMARY"
@@ -68,6 +69,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: benchmark-${{ env.SAFE_REVISION }}-${{ github.run_id }}
+          name: benchmark-${{ env.SAFE_MODEL }}-${{ github.run_id }}
           path: scores/
           if-no-files-found: ignore

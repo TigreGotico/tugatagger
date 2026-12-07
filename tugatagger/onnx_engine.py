@@ -17,7 +17,24 @@ from tugatagger.span import tag_surface, tokenize
 
 MODEL_FILES = ("model.onnx", "tagger.json")
 WORDPIECE = "wordpiece-v1"
+DEFAULT_REPO = "TigreGotico/tugatagger-models"
 LOG = logging.getLogger("tugatagger")
+
+
+def resolve_model(model: str) -> Tuple[Optional[str], str]:
+    """(repo id, folder) of a Hugging Face model, or (None, directory) of a local one.
+
+    The first rule that fits wins: an existing local directory; a name with no "/", a folder of
+    DEFAULT_REPO; "<owner>/<repo>/<folder>", a folder of that repo. A name of two parts is an error.
+    """
+    if os.path.isdir(model):
+        return None, model
+    parts = model.split("/")
+    if len(parts) == 1:
+        return DEFAULT_REPO, model
+    if len(parts) >= 3:
+        return "/".join(parts[:2]), "/".join(parts[2:])
+    raise ValueError(f"Model {model!r} is not a local directory, a folder name or '<owner>/<repo>/<folder>'.")
 
 
 def _log_normalise(scores: np.ndarray, axis: int) -> np.ndarray:
@@ -85,20 +102,23 @@ class OnnxTagger:
         self.session = ort.InferenceSession(model_path, options, providers=["CPUExecutionProvider"])
 
     @classmethod
-    def load(cls, path_or_repo: str, revision: Optional[str] = None) -> "OnnxTagger":
-        """Load a local model directory, or a Hugging Face repo at `revision`."""
-        if os.path.isdir(path_or_repo):
-            paths = {name: os.path.join(path_or_repo, name) for name in MODEL_FILES}
+    def load(cls, model: str, revision: Optional[str] = None) -> "OnnxTagger":
+        """Load a model, see `resolve_model`. `revision` pins a commit of the Hugging Face repo."""
+        repo, folder = resolve_model(model)
+        if repo is None:
+            paths = {name: os.path.join(folder, name) for name in MODEL_FILES}
         else:
             from huggingface_hub import hf_hub_download
-            paths = {name: hf_hub_download(repo_id=path_or_repo, filename=name, revision=revision)
-                     for name in MODEL_FILES}
+
+            def fetch(name):
+                return hf_hub_download(repo_id=repo, filename=f"{folder}/{name}", revision=revision)
+
+            paths = {name: fetch(name) for name in MODEL_FILES}
         with open(paths["tagger.json"], encoding="utf-8") as f:
             config = json.load(f)
         features = config["features"]
-        if features["name"] == WORDPIECE and not os.path.isdir(path_or_repo):
-            from huggingface_hub import hf_hub_download
-            hf_hub_download(repo_id=path_or_repo, filename=features["params"]["tokenizer"], revision=revision)
+        if features["name"] == WORDPIECE and repo is not None:
+            fetch(features["params"]["tokenizer"])
         return cls(paths["model.onnx"], config)
 
     def tag(self, sentence: str) -> List[Tuple[str, str]]:

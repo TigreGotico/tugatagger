@@ -23,7 +23,7 @@ Create a tagger that uses one backend. `engine` takes one of `"auto"`, `"onnx"`,
 | `spacy_model` | `str` | `"pt_core_news_lg"` | The spaCy model. It loads only for the `spacy` engine. |
 | `stanza_lang` | `str` | `"pt"` | The language code of the Stanza pipeline. |
 | `model` | `str` | `None` | An ONNX model directory or Hugging Face repo id, for `onnx` and `auto`. |
-| `revision` | `str` | `None` | The Hugging Face revision of `model`. |
+| `revision` | `str` | `None` | The commit of the Hugging Face repo of `model`. |
 
 The constructor loads the backend that `engine` names:
 

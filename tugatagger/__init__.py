@@ -19,10 +19,10 @@ __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
 LOG = logging.getLogger("tugatagger")
 
-# The models that `auto` tries in order, as (Hugging Face repo id, pinned commit): a morph-v1 model (needs
-# tugamorph). A window-v1 model for installs without tugamorph follows.
+# The models that `auto` tries in order, as (folder of TigreGotico/tugatagger-models, pinned commit of its
+# main branch): a morph-v1 model (needs tugamorph). A window-v1 model for installs without tugamorph follows.
 DEFAULT_MODELS: List[Tuple[str, str]] = [
-    ("TigreGotico/tugatagger-models", "031fc40fca9ec54e4e24391e0ec03345f62253a7"),
+    ("linearsvc-morph-v1-clean", "c2ac3d3f39666911014c4e9fbe5ff50217ad51d5"),
 ]
 
 
@@ -43,7 +43,7 @@ class TugaTagger:
 
         Parameters:
             engine (str): Tagging engine to use: "onnx", "spacy", "stanza", "brill", "lexicon", "rules", "dummy", or "auto".
-                - "onnx": load the ONNX model `model` (a directory or a Hugging Face repo id) in strict mode.
+                - "onnx": load the ONNX model `model` (a local directory, a folder name of TigreGotico/tugatagger-models, or "<owner>/<repo>/<folder>") in strict mode.
                 - "spacy": preload the spaCy model in strict mode.
                 - "stanza": preload the Stanza neural pipeline in strict mode.
                 - "brill": preload the Brill tagger in strict mode.
@@ -52,8 +52,8 @@ class TugaTagger:
                 - "auto": load `model`, else the first of DEFAULT_MODELS that loads, as ONNX; else Brill; else "rules". See docs/onnx.md.
             spacy_model (str): Name of the spaCy Portuguese model to load when using spaCy (default "pt_core_news_lg").
             stanza_lang (str): Language code for the Stanza pipeline (default "pt").
-            model (str): ONNX model directory or Hugging Face repo id.
-            revision (str): Hugging Face revision of `model`.
+            model (str): ONNX model: a local directory, a folder name of TigreGotico/tugatagger-models, or "<owner>/<repo>/<folder>".
+            revision (str): Commit of the Hugging Face repo of `model`.
 
         Notes:
             Load failures for a backend will be propagated when that backend is loaded in strict mode.
