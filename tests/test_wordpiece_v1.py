@@ -239,3 +239,19 @@ def test_init_is_recorded_in_tagger_json(tmp_path, monkeypatch):
     assert init["treebanks"] == first["treebanks"] and init["variant"] == first["variant"]
     assert init["balance"] == first["balance"] and init["architecture"]["base"] == first["architecture"]["base"]
     assert "init" not in first
+
+
+def test_init_refuses_another_base(tmp_path, monkeypatch):
+    fake_run(monkeypatch, tmp_path, export)
+    run = json.loads((tmp_path / "run.json").read_text())
+    run["trained_on"]["architecture"]["base"] = "other/base-model"
+    (tmp_path / "run.json").write_text(json.dumps(run))
+    with pytest.raises(SystemExit, match="other/base-model"):
+        second_stage(monkeypatch, tmp_path)
+
+
+def test_init_without_run_json_names_the_file(tmp_path, monkeypatch):
+    fake_run(monkeypatch, tmp_path, export)
+    (tmp_path / "run.json").unlink()
+    with pytest.raises(SystemExit, match="run.json"):
+        second_stage(monkeypatch, tmp_path)

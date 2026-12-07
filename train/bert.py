@@ -137,9 +137,12 @@ def save_state(model, labels, path: Path, meta):
 
 def load_init(path: Path, device):
     """(model, saved labels, summary of the first stage) from a `torch_state.pt` and the `run.json` beside it."""
+    run = path.parent / "run.json"
+    if not run.exists():
+        sys.exit(f"--init needs {run} beside {path.name}: it names the base model of the first stage")
     saved = torch.load(path, map_location="cpu")
     model = fresh_cpu_model(AutoConfig.for_model(**saved["config"]), saved["state_dict"]).to(device)
-    trained_on = json.loads((path.parent / "run.json").read_text(encoding="utf-8"))["trained_on"]
+    trained_on = json.loads(run.read_text(encoding="utf-8"))["trained_on"]
     summary = {k: trained_on[k] for k in INIT_KEYS if k in trained_on}
     summary["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
     return model, saved["labels"], summary
@@ -222,6 +225,9 @@ def main():
     init = None
     if args.init:
         model, saved_labels, init = load_init(args.init, device)
+        first_base = init["architecture"]["base"]
+        if first_base != args.base:
+            sys.exit(f"--init {args.init} was trained from {first_base}, not {args.base}: pass --base {first_base}")
         unseen = sorted(set(labels) - set(saved_labels))
         if unseen:
             sys.exit(f"--init {args.init} has no output for the labels {unseen}; its labels are {saved_labels}")
