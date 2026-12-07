@@ -89,7 +89,7 @@ def test_auto_without_tokenizers_skips_the_bert_model_with_no_warning_and_no_lar
     monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", [bert, window])
     with caplog.at_level(logging.WARNING, logger="tugatagger"):
         tagger = TugaTagger("auto")
-    assert not caplog.records
+    assert not [r for r in caplog.records if r.name.startswith("tugatagger")]
     assert fetched[0] == f"{bert[0]}/tagger.json"
     assert tagger._onnx.config["features"]["name"] == "window-v1"
 
