@@ -138,11 +138,11 @@ Options: `--device cuda|cpu`, `--epochs`, `--patience`, `--batch` (sentences, de
 `bert.py` fine-tunes `neuralmind/bert-base-portuguese-cased` (BERTimbau) for UPOS on the same pooled data, variants and balance weights. BERTimbau is under the MIT licence, and `tagger.json` records it in `data_terms.base_model`. The data terms of the sources apply to the fine-tuned model as for every other model. Only the first WordPiece piece of a word has a label. The learning rate warms up over the first 10 % of the steps and then falls linearly to 0. A sentence of more than `--max-len` pieces is split into runs of whole words.
 
 ```bash
-uv pip install --prerelease=allow -e ".[onnx,test,train,train-bert,bert]"
+uv pip install --prerelease=allow -e ".[onnx,test,train,train-bert]"
 python -m train.bert --out out/bertimbau --device cuda --fp16 --epochs 4 --patience 2 --time-budget 14400
 ```
 
-Options: `--base` (the Hugging Face repo of the pretrained model), `--epochs` (default 4), `--patience`, `--lr` (default 5e-5), `--batch` (chunks, default 16), `--max-len` (pieces of a chunk, default 256), `--fp16`, `--threads`, `--time-budget` (seconds), `--max-sentences`, plus the data options of the other scripts. The script keeps the epoch with the best macro dev UPOS, exports `model.onnx` (opset 17), saves the tokenizer files in the model directory and writes `tagger.json` with the spec `wordpiece-v1`. It stops when the ONNX labels differ from the torch labels on more than 0.1 % of the words of up to 200 test sentences of each dataset. The engine needs the `bert` extra (`tokenizers`) to load the model.
+Options: `--base` (the Hugging Face repo of the pretrained model), `--epochs` (default 4), `--patience`, `--lr` (default 5e-5), `--batch` (chunks, default 16), `--max-len` (pieces of a chunk, default 256), `--fp16`, `--threads`, `--time-budget` (seconds), `--max-sentences`, plus the data options of the other scripts. The script keeps the epoch with the best macro dev UPOS, exports `model.onnx` (opset 17), saves the tokenizer files in the model directory and writes `tagger.json` with the spec `wordpiece-v1`. It stops when the ONNX labels differ from the torch labels on more than 0.1 % of the words of up to 200 test sentences of each dataset. The engine loads the model with the `onnx` extra only.
 
 ## Train a CRF model
 

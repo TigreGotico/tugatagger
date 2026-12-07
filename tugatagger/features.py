@@ -12,6 +12,7 @@ from typing import Callable, Dict, List, Tuple, Union
 import numpy as np
 
 from tugatagger._data import AMBIGUOUS_POS
+from tugatagger.wordpiece import WordPieceTokenizer
 
 _PAD_LEFT = ("<s2>", "<s1>")
 _PAD_RIGHT = ("</s1>", "</s2>")
@@ -198,21 +199,9 @@ def chars_morph_v1(tokens: List[str], dim: int, chars: str) -> Dict[str, np.ndar
     return {**chars_v1(tokens, dim, chars), "morph": morph_v1(tokens, dim)}
 
 
-def require_tokenizers():
-    """Raise an ImportError that names the `bert` extra when `tokenizers` is missing."""
-    try:
-        import tokenizers  # noqa: F401
-    except ImportError as e:
-        raise ImportError("The wordpiece-v1 spec needs the `tokenizers` package: pip install 'tugatagger[bert]'") from e
-
-
-def load_tokenizer(path: str):
-    """The WordPiece tokenizer in the `tokenizer.json` at `path`. Needs the `bert` extra."""
-    require_tokenizers()
-    from tokenizers import Tokenizer
-    tokenizer = Tokenizer.from_file(path)
-    # tokenizers 1.0 splits the editable `Tokenizer` from the `CompiledTokenizer` that encodes
-    return tokenizer.compile() if hasattr(tokenizer, "compile") else tokenizer
+def load_tokenizer(path: str) -> WordPieceTokenizer:
+    """The WordPiece tokenizer in the `tokenizer.json` at `path`."""
+    return WordPieceTokenizer.from_file(path)
 
 
 def wordpiece_v1(tokens: List[str], tokenizer, max_positions: int) -> List[Dict[str, np.ndarray]]:
@@ -232,8 +221,8 @@ def wordpiece_v1(tokens: List[str], tokenizer, max_positions: int) -> List[Dict[
             chunks.append({"input_ids": ids_all, "attention_mask": np.ones(len(ids_all), np.int64),
                            "first": np.array(first, np.int64)})
 
-    for encoding in tokenizer.encode_batch(tokens, add_special_tokens=False):
-        pieces = (encoding.ids or [unk])[:room]
+    for word in tokens:
+        pieces = (tokenizer.encode(word) or [unk])[:room]
         if len(ids) + len(pieces) > room:
             close()
             ids, first = [], []

@@ -9,7 +9,7 @@ The base model is `neuralmind/bert-base-portuguese-cased` (BERTimbau, MIT licenc
 piece of a word has a label. The learning rate warms up over the first `--warmup` (default 10 %) of the steps and then falls
 linearly to 0. Training stops after `--patience` epochs with no gain in macro dev UPOS, or at the time budget,
 and keeps the best epoch. The model directory has `model.onnx`, `tagger.json` and the tokenizer files; the
-engine reads `tokenizer.json` with the `tokenizers` package (extra `bert`). Torch and transformers are for
+engine reads `tokenizer.json` with its own WordPiece encoder. Torch and transformers are for
 training only.
 
 The selected weights are saved to `torch_state.pt`, with `run.json` (the content of `tagger.json`), before the
@@ -37,6 +37,7 @@ from transformers import AutoConfig, AutoModelForTokenClassification, AutoTokeni
 
 from benchmarks.datasets import DATASETS, UD_RELEASE
 from tugatagger.features import wordpiece_v1
+from tugatagger.wordpiece import WordPieceTokenizer
 from train.common import accuracy, macro
 from train.data import add_args as data_args, build, chosen, in_domain, restricted, table, weights
 
@@ -233,7 +234,7 @@ def main():
             sys.exit(f"--init {args.init} has no output for the labels {unseen}; its labels are {saved_labels}")
         labels = saved_labels
     tokenizer = AutoTokenizer.from_pretrained(args.base)
-    backend = tokenizer.backend_tokenizer
+    backend = WordPieceTokenizer.from_json(tokenizer.backend_tokenizer.to_str())
     pad_id = tokenizer.pad_token_id
     train = [s for name in sources for s in encode(data.train[name], labels, backend, args.max_len, wmap[name])]
     dev = {name: encode(exs, labels, backend, args.max_len) for name, exs in data.dev.items() if exs}

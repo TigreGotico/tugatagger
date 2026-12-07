@@ -13,10 +13,9 @@ The `onnx` engine tags with a trained model in the ONNX format. One model file a
 
 ```bash
 uv pip install "tugatagger[onnx]"
-uv pip install "tugatagger[onnx,bert]"   # adds tokenizers, for the best model of `auto`
 ```
 
-The `onnx` extra installs `onnxruntime`, `numpy` and `huggingface_hub`.
+The `onnx` extra installs `onnxruntime`, `numpy` and `huggingface_hub`. It is enough for every published model, the BERTimbau models too: the engine has its own WordPiece encoder.
 
 Set the environment variable `TUGATAGGER_ONNX_THREADS` to a number to set the intra-op and inter-op thread counts of the ONNX session; without it, `onnxruntime` chooses.
 
@@ -47,15 +46,15 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 `auto` loads the `model` argument. Without it, `auto` tries the models in `tugatagger.DEFAULT_MODELS` in order. Each item is a pair of a folder name of `TigreGotico/tugatagger-models` and a pinned commit of its `main` branch. The order is:
 
-1. `bertimbau-base-ud-bosque`, a BERTimbau model of 434 MB. It needs the `bert` extra.
+1. `bertimbau-base-ud-bosque-int8`, a BERTimbau model of 171 MB with int8 weights. It needs no extra package.
 2. `linearsvc-morph-v1-clean`, a `morph-v1` model of 18 MB. It needs `tugamorph`.
 3. `linearsvc-window-v1-clean-2e16-int16`, a `window-v1` model of 2.2 MB. It needs no extra package.
 4. The Brill tagger, when no model loads and the `brill` extra is installed.
 5. The `rules` engine, when nothing above loads.
 
-`auto` uses the first model that loads. For the best model, install `tugatagger[onnx,bert]`. The first load downloads 434 MB. Without `tokenizers`, `auto` skips the BERTimbau model before it downloads the large file, and uses the `morph-v1` model when `tugamorph` is installed, else the `window-v1` model. Without `onnxruntime` and `huggingface_hub`, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning.
+`auto` uses the first model that loads. With the `onnx` extra, the first load of `auto` downloads the 171 MB BERTimbau int8 model. To avoid this download, name a small model: `TugaTagger("auto", model="linearsvc-window-v1-clean-2e16-int16")`. Without `onnxruntime` and `huggingface_hub`, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning.
 
-In the TugaTagger benchmark (the `benchmark.yml` workflow), `bertimbau-base-ud-bosque` scores a higher UPOS accuracy than Stanza on all 14 datasets on gold tokens, and on all 10 datasets that have a raw-text score. The comparison is not like for like. The BERTimbau model trained on the train part of seven UD treebanks (Bosque, GSD, PetroGold, Porttinari, DANTEStocks, PortJur and Alienista), and the default Stanza model trained on Bosque only.
+In the TugaTagger benchmark (the `benchmark.yml` workflow), `bertimbau-base-ud-bosque-int8` scores a higher UPOS accuracy than Stanza on all 14 datasets on gold tokens, and on all 10 datasets that have a raw-text score. The comparison is not like for like. The BERTimbau model trained on the train part of seven UD treebanks (Bosque, GSD, PetroGold, Porttinari, DANTEStocks, PortJur and Alienista), and the default Stanza model trained on Bosque only.
 
 ### The published models
 
@@ -71,11 +70,12 @@ The repo is `TigreGotico/tugatagger-models`. Each model is one folder on the `ma
 | `bilstm-morph-v1-clean` | BiLSTM | `chars-morph-v1` | 146 MB |
 | `bilstm-morph-v1-ud` | BiLSTM | `chars-morph-v1` | 146 MB |
 | `bilstm-morph-v1-ud-wd` | BiLSTM | `chars-morph-v1` | 146 MB |
-| `bertimbau-base-ud-bosque` | BERTimbau base | `wordpiece-v1`, needs the `bert` extra | 434 MB |
-| `bertimbau-base-bosque` | BERTimbau base | `wordpiece-v1`, needs the `bert` extra | 434 MB |
-| `bertimbau-base-ud` | BERTimbau base | `wordpiece-v1`, needs the `bert` extra | 434 MB |
+| `bertimbau-base-ud-bosque-int8` | BERTimbau base, int8 MatMul weights per channel, fp32 embeddings | `wordpiece-v1` | 171 MB |
+| `bertimbau-base-ud-bosque` | BERTimbau base, fp32 | `wordpiece-v1` | 434 MB |
+| `bertimbau-base-bosque` | BERTimbau base | `wordpiece-v1` | 434 MB |
+| `bertimbau-base-ud` | BERTimbau base | `wordpiece-v1` | 434 MB |
 
-`auto` loads the first model of `DEFAULT_MODELS` that loads, see the order above. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
+`auto` loads the first model of `DEFAULT_MODELS` that loads, see the order above. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The fp32 BERTimbau models (434 MB) load only by name: `auto` never downloads them. The int8 model runs about 3 times faster than fp32 on one thread. The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
 
 ```python no-run
 from tugatagger import TugaTagger
@@ -194,7 +194,7 @@ These specs are for recurrent models. They give named arrays, not one `features`
 
 ### `wordpiece-v1`
 
-This spec is for BERT models. The model directory holds the tokenizer as `tokenizer.json` (`params.tokenizer` names the file), and `params.max_positions` is the position limit of the model. The engine reads the file with the `tokenizers` package, which the `bert` extra installs (`uv pip install "tugatagger[bert]"`); without it, loading the model raises an error that names the extra. The model has two int64 inputs `input_ids` and `attention_mask`, each `[batch, n_pieces]`, and gives `logits` `[batch, n_pieces, n_labels]`. The engine cuts a sentence into chunks of whole words that fit in `max_positions` pieces with [CLS] and [SEP], runs one chunk at a time, and takes the logits of the first piece of each word. A word with no piece becomes [UNK]. Loading from a Hugging Face repo downloads `tokenizer.json` with the model.
+This spec is for BERT models. The model directory holds the tokenizer as `tokenizer.json` (`params.tokenizer` names the file), and `params.max_positions` is the position limit of the model. The engine reads the file with its own WordPiece encoder (`tugatagger/wordpiece.py`), so the `onnx` extra is enough. The encoder supports the `BertNormalizer`, `BertPreTokenizer` and `WordPiece` components and raises `ValueError` for any other; it gives the same ids as the `tokenizers` package on every word form of the UD Portuguese treebanks. The model has two int64 inputs `input_ids` and `attention_mask`, each `[batch, n_pieces]`, and gives `logits` `[batch, n_pieces, n_labels]`. The engine cuts a sentence into chunks of whole words that fit in `max_positions` pieces with [CLS] and [SEP], runs one chunk at a time, and takes the logits of the first piece of each word. A word with no piece becomes [UNK]. Loading from a Hugging Face repo downloads `tokenizer.json` with the model.
 
 ### Hashing
 
