@@ -21,13 +21,20 @@ Set the environment variable `TUGATAGGER_ONNX_THREADS` to a number to set the in
 
 ## Load a model
 
-`model` is a local directory or a Hugging Face repo id. Give `revision` with a repo id, so that the files do not change under you.
+`model` names one model. The engine reads it with the first rule that fits:
+
+1. A path that is an existing local directory is a local model.
+2. A name with no `/` is a folder of the repo `TigreGotico/tugatagger-models`.
+3. A name of the form `<owner>/<repo>/<folder>` is a folder of that Hugging Face repo.
+
+Any other name is an error. Each model of a repo is one folder on the `main` branch. Give `revision` with a Hugging Face model, a commit of the repo, so that the files do not change under you.
 
 ```python no-run
 from tugatagger import TugaTagger
 
 local = TugaTagger(engine="onnx", model="path/to/model_dir")
-hub = TugaTagger(engine="onnx", model="<org>/<repo>", revision="<commit sha>")
+default_repo = TugaTagger(engine="onnx", model="linearsvc-morph-v1-clean", revision="<commit sha>")
+other_repo = TugaTagger(engine="onnx", model="<owner>/<repo>/<folder>", revision="<commit sha>")
 print(local.tag("O gato preto pulou o muro."))
 ```
 
@@ -37,7 +44,7 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 ## How `auto` uses ONNX
 
-`auto` loads the `model` argument. Without it, `auto` tries the models in `tugatagger.DEFAULT_MODELS` in order. Each item is a pair of a Hugging Face repo id and a pinned revision. The order is:
+`auto` loads the `model` argument. Without it, `auto` tries the models in `tugatagger.DEFAULT_MODELS` in order. Each item is a pair of a folder name of `TigreGotico/tugatagger-models` and a pinned commit of its `main` branch. The order is:
 
 1. A `morph-v1` model. It loads only when `tugamorph` is installed.
 2. A `window-v1` model. It needs no `tugamorph`.
@@ -48,20 +55,27 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 ### The published models
 
-The repo is `TigreGotico/tugatagger-models`. Each model is a branch, and `DEFAULT_MODELS` pins the commit, not the branch:
+The repo is `TigreGotico/tugatagger-models`. Each model is one folder on the `main` branch, and `DEFAULT_MODELS` pins a commit of `main`:
 
-| Branch | Commit | Size | Features |
-| :--- | :--- | :--- | :--- |
-| `linearsvc-morph-v1-clean` | `031fc40fca9ec54e4e24391e0ec03345f62253a7` | 18 MB | `morph-v1`, needs `tugamorph` |
-| `linearsvc-morph-v1-clean-2e16-int16` | `6fa2ad602467b3e9817757f8bc3e2ba2494391e1` | 2.2 MB | `morph-v1`, int16 weights, needs `tugamorph` |
+| Folder | Architecture | Features | Size |
+| :--- | :--- | :--- | ---: |
+| `linearsvc-morph-v1-clean` | LinearSVC | `morph-v1`, needs `tugamorph` | 18 MB |
+| `linearsvc-morph-v1-clean-2e16-int16` | LinearSVC, int16 weights | `morph-v1`, needs `tugamorph` | 2.2 MB |
+| `linearsvc-window-v1-clean-2e16-int16` | LinearSVC, int16 weights | `window-v1` | 2.2 MB |
+| `linearsvc-window-v1-full-int16` | LinearSVC, int16 weights | `window-v1` | 8.9 MB |
+| `linearsvc-lex-v1-full-int16` | LinearSVC, int16 weights | `lex-v1` | 8.9 MB |
+| `bilstm-morph-v1-clean` | BiLSTM | `chars-morph-v1` | 146 MB |
+| `bilstm-morph-v1-ud` | BiLSTM | `chars-morph-v1` | 146 MB |
+| `bilstm-morph-v1-ud-wd` | BiLSTM | `chars-morph-v1` | 146 MB |
+| `bertimbau-base-bosque` | BERTimbau base | `wordpiece-v1`, needs the `bert` extra | 434 MB |
+| `bertimbau-base-ud` | BERTimbau base | `wordpiece-v1`, needs the `bert` extra | 434 MB |
 
-`auto` loads the first one. To load the small one, give `model` and `revision`:
+`auto` loads the first one. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
 
 ```python no-run
 from tugatagger import TugaTagger
 
-tagger = TugaTagger("auto", model="TigreGotico/tugatagger-models",
-                    revision="6fa2ad602467b3e9817757f8bc3e2ba2494391e1")
+tagger = TugaTagger("auto", model="linearsvc-morph-v1-clean-2e16-int16")
 ```
 
 The first load downloads the model to the Hugging Face cache. When the download fails, for example offline, `auto` logs one warning and falls back to Brill or `rules`.
