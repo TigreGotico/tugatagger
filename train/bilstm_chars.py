@@ -10,6 +10,8 @@ lower-case word embedding. A 2-layer sentence encoder (LSTM or GRU) gives the UP
 Torch is for training only: the inference engine never imports it.
 """
 import argparse
+import gzip
+import hashlib
 import json
 import random
 import sys
@@ -81,6 +83,38 @@ class CharBiLSTMTagger(nn.Module):
 def char_vocab(train):
     counts = Counter(c for exs in train.values() for words, _ in exs for w in words for c in w[:CHARS_V1_WIDTH])
     return "".join(sorted(c for c, n in counts.items() if n >= MIN_CHAR_COUNT))
+
+
+def init_word_embedding(embedding, path: Path, params, limit):
+    """Set the rows of `embedding` from a fastText text file; a row is the mean of the vectors that hash to it.
+
+    Reads the first `limit` words (the file is sorted by frequency). Returns (words read, rows set, sha256 of the file).
+    """
+    opener = gzip.open if path.suffix == ".gz" else open
+    words, vectors = [], []
+    with opener(path, "rt", encoding="utf-8") as f:
+        _, dim = map(int, f.readline().split())
+        if dim != embedding.embedding_dim:
+            raise SystemExit(f"{path} has {dim} dims but the word embedding has {embedding.embedding_dim}: set --word-dim {dim}")
+        for line in f:
+            if len(words) == limit:
+                break
+            word, *values = line.rstrip().split(" ")
+            if len(values) == dim:
+                words.append(word)
+                vectors.append(np.array(values, np.float32))
+    ids = get_spec("chars-v1")(words, **params)["words"]
+    sums = np.zeros(embedding.weight.shape, np.float32)
+    np.add.at(sums, ids, np.stack(vectors))
+    rows, counts = np.unique(ids, return_counts=True)
+    with torch.no_grad():
+        embedding.weight[torch.from_numpy(rows)] = torch.from_numpy((sums[rows] / counts[:, None]).astype(np.float32))
+    sha = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            sha.update(block)
+    print(f"word vectors: read {len(words)} words from {path.name}, set {len(rows)} of {embedding.num_embeddings} embedding rows")
+    return len(words), len(rows), sha.hexdigest()
 
 
 def encode(examples, labels, spec, params, weight=1.0):
@@ -155,6 +189,10 @@ def main():
     parser.add_argument("--char-encoder", choices=("rnn", "cnn"), default="rnn", help="word-from-chars encoder")
     parser.add_argument("--morph", action=argparse.BooleanOptionalAction, default=True,
                         help="add the morph-v1 ids as a bag of embeddings (default; needs tugamorph)")
+    parser.add_argument("--word-vectors", type=Path, help="fastText or word2vec text file (.vec or .vec.gz) that starts the word embedding")
+    parser.add_argument("--vectors-limit", type=int, default=200000, help="words to read from --word-vectors, most frequent first")
+    parser.add_argument("--word-vectors-licence", help="licence of --word-vectors, recorded in data_terms")
+    parser.add_argument("--word-dim", type=int, help="dim of the word embeddings (default 128); set it to the vector dim")
     parser.add_argument("--patience", type=int, default=3)
     parser.add_argument("--gpu-memory-gb", type=float, help="hard cap on the GPU memory of this process, for a shared GPU")
     parser.add_argument("--max-len", type=int, default=128, help="cut longer training sentences into pieces of this many tokens")
@@ -191,7 +229,13 @@ def main():
     print(f"{len(train)} train sentences, {len(labels)} labels, {len(chars)} chars")
 
     arch = {"cell": args.cell, "bidirectional": not args.unidirectional, "char_encoder": args.char_encoder, "morph": args.morph}
-    model = CharBiLSTMTagger(len(chars) + 2, len(labels), **arch).to(device)
+    if args.word_dim:
+        arch["word_emb"] = args.word_dim
+    model = CharBiLSTMTagger(len(chars) + 2, len(labels), **arch)
+    vectors = None
+    if args.word_vectors:
+        vectors = init_word_embedding(model.word_emb, args.word_vectors, params, args.vectors_limit)
+    model = model.to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=args.lr)
     best, bad, state, history = -1.0, 0, None, []
     train_start = time.time()
@@ -243,11 +287,14 @@ def main():
                        "tokens": sum(tokens.values()), "epochs_run": len(history), "dev_history": history,
                        "model": f"torch {torch.__version__}, hashed word embedding, 2-layer sentence encoder of 256 units",
                        "architecture": arch,
+                       **({"word_vectors": {"file": args.word_vectors.name, "sha256": vectors[2], "limit": args.vectors_limit,
+                                            "words_read": vectors[0], "rows_set": vectors[1]}} if vectors else {}),
                        "train_seconds": train_seconds},
         "metrics": {"upos_dev_macro": macro(dev_s), "upos_dev": dev_s,
                     "upos_test": {name: {"accuracy": score, "in_domain": in_domain(name, sources)}
                                   for name, score in test_s.items()}},
-        "data_terms": {name: DATASETS[name].license for name in sources},
+        "data_terms": {name: DATASETS[name].license for name in sources} | (
+            {"word_vectors": args.word_vectors_licence or "not stated"} if vectors else {}),
         "non_commercial_note": (f"Trained on data with non-commercial or unverified commercial terms: {', '.join(nc)}. "
                                 "Check those terms before any commercial use." if nc else None),
     }
