@@ -172,6 +172,18 @@ python -m train.nupyml_taggers --model crf --features morph-v1 --grid --out out/
 
 Options: `--dim`, `--grid`, `--quantize none|int16` (not for `hmm`), `--repeat` and the data options of the other scripts. A token with no UPOS is no training row. The weights of `--balance` are sentence weights. The HMM reads slot 0 as the word id, so its graph first selects the word slot and the prefix, suffix and shape slots (and the analysis slots of `w0` in `morph-v1` and `lex-v1`) from the spec rows. `tagger.json` is written before the parity check. The script stops when the ONNX labels, with Viterbi for a chain, differ from `predict` of nupyml on more than 0.1 % of the tokens of up to 200 test sentences of each dataset.
 
+## Quantize a model to int8
+
+`quantize_int8.py` makes an int8 copy of a model directory with onnxruntime dynamic quantization. It needs no other package.
+
+```bash
+python -m train.quantize_int8 MODEL_DIR OUT_DIR
+```
+
+The weights of MatMul, Gemm and LSTM nodes become per-channel int8 with `reduce_range`, a 7-bit weight range. Without it, the U8S8 kernels of an x86 CPU with no VNNI saturate, and a BERTimbau model tags every token as PUNCT. onnxruntime has no dynamic quantizer for GRU, so a GRU node stays float. A Gather node (an embedding table or a hashed weight table) is the second candidate: the script quantizes the model with and without Gather and keeps the variant with the higher tag agreement. It keeps the Gather variant when that model is at most 0.8 times the size of the other and agrees on at least 99.5 % of the tags. A Gather table is stored per tensor as uint8. `--gather yes|no` fixes the choice.
+
+The script copies `tagger.json`, `tokenizer.json` and `tokenizer_config.json`. In `tagger.json` it sets `quantize` to `int8`, lists the quantized op types in `quantize_ops`, sets `reduce_range` to true and names the float folder in `quantized_from`. The keys `decode`, `transitions`, `start` and `end` stay as they are. Then it tags the first 300 sentences of each cached UD test split with both models, and prints the tag agreement for each dataset and overall, the sizes and the words per second. For single-thread speeds, set `OMP_NUM_THREADS=1 TUGATAGGER_ONNX_THREADS=1`. `--sentences` sets the count.
+
 ## Benchmark a model
 
 ```bash
