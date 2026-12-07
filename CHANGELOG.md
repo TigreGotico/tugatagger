@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.0a1](https://github.com/TigreGotico/tugatagger/tree/3.5.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.4.2a1...3.5.0a1)
+
+**Merged pull requests:**
+
+- feat: auto loads the published morph-v1 ONNX model [\#116](https://github.com/TigreGotico/tugatagger/pull/116) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.4.2a1](https://github.com/TigreGotico/tugatagger/tree/3.4.2a1) (2026-12-06)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.4.1a1...3.4.2a1)
