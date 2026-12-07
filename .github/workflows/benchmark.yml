@@ -37,7 +37,7 @@ jobs:
       - name: Remove the committed results of these datasets
         # Every later step then sees only the rows of this run.
         run: for name in $DATASETS; do rm -f "benchmarks/results/$name.json"; done
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - uses: astral-sh/setup-uv@v5
