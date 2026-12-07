@@ -70,9 +70,11 @@ def test_gather_off_keeps_the_table_float(tmp_path):
     quantize_int8.run(source, out, gather="no")
     config = json.loads((out / "tagger.json").read_text())
     assert config["quantize_ops"] == ["MatMul"]
-    types = {i.name: i.data_type for i in onnx.load(str(out / "model.onnx")).graph.initializer}
-    assert types["E"] == TensorProto.FLOAT
-    assert types["H_quantized"] == TensorProto.INT8
+    initializers = {i.name: i for i in onnx.load(str(out / "model.onnx")).graph.initializer}
+    assert initializers["E"].data_type == TensorProto.FLOAT
+    assert initializers["H_quantized"].data_type == TensorProto.INT8
+    # reduce_range keeps int8 weights in -64..64; without it they reach -127..127 and saturate on CPUs without VNNI
+    assert abs(numpy_helper.to_array(initializers["H_quantized"]).astype(int)).max() <= 64
     assert OnnxTagger.load(str(out)).tag(SENTENCES[0])
 
 
