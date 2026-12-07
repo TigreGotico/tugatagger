@@ -11,7 +11,7 @@ def test_default_models_pin_a_folder_and_a_full_commit_sha_of_the_models_repo():
     assert DEFAULT_REPO == "TigreGotico/tugatagger-models"
     assert [folder for folder, _ in PUBLISHED_DEFAULT_MODELS] == [
         "bertimbau-base-ud-bosque-int8", "linearsvc-morph-v1-clean", "linearsvc-window-v1-clean-2e16-int16"]
-    assert {revision for _, revision in PUBLISHED_DEFAULT_MODELS} == {"32667de1625c622ab2c232e6aa1a5fef51463a96"}
+    assert {revision for _, revision in PUBLISHED_DEFAULT_MODELS} == {"0f311a979872e01dc2256b3c29adec212789ccc3"}
     for folder, revision in PUBLISHED_DEFAULT_MODELS:
         assert re.fullmatch(r"[a-z0-9][a-z0-9.-]*", folder)
         assert re.fullmatch(r"[0-9a-f]{40}", revision)

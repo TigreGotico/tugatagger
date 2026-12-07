@@ -21,7 +21,7 @@ LOG = logging.getLogger("tugatagger")
 
 # The models that `auto` tries in order, as (folder of TigreGotico/tugatagger-models, pinned commit of its main
 # branch): a BERTimbau int8 model (171 MB), a morph-v1 model (needs tugamorph), then a window-v1 model.
-_MODELS_COMMIT = "32667de1625c622ab2c232e6aa1a5fef51463a96"
+_MODELS_COMMIT = "0f311a979872e01dc2256b3c29adec212789ccc3"
 DEFAULT_MODELS: List[Tuple[str, str]] = [
     ("bertimbau-base-ud-bosque-int8", _MODELS_COMMIT),
     ("linearsvc-morph-v1-clean", _MODELS_COMMIT),
