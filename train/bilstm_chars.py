@@ -2,13 +2,16 @@
 
     python -m train.bilstm_chars --out out/bilstm-chars [--device cuda] [--epochs 30]
         [--cell lstm|gru] [--unidirectional] [--char-encoder rnn|cnn] [--time-budget 3600]
-        [--word-dropout P] [--crf] [--sources ...] [--exclude ...] [--variant full] [--balance sqrt] [--max-sentences N]
+        [--word-dropout P] [--crf] [--encoder rnn|transformer --model-dim 128 --layers 2 --heads 4] [--sources ...] [--exclude ...] [--variant full] [--balance sqrt] [--max-sentences N]
 
 Each word goes through a char embedding and a char encoder (a BiLSTM or CNN, masked max pool), and joins a hashed
 lower-case word embedding. A 2-layer sentence encoder (LSTM or GRU) gives the UPOS logits. Training stops after
 `--patience` epochs with no gain in macro dev UPOS, or at the time budget, and keeps the best epoch.
 `--word-dropout P` hides the word and morph ids of a token with probability P in training. `--crf` adds a
 linear-chain CRF on the logits: the loss is the CRF NLL, and `tagger.json` carries the Viterbi path scores.
+`--encoder transformer` swaps the sentence encoder for a small self-attention encoder trained from scratch: a linear
+projection to `--model-dim`, sinusoidal positions computed in the graph (so any sentence length works), and `--layers`
+post-norm self-attention blocks of `--heads` heads (feed-forward width 2 * model-dim).
 Torch is for training only: the inference engine never imports it.
 """
 import argparse
@@ -52,10 +55,38 @@ def drop_ids(ids, p):
     return ids.masked_fill(hide.reshape(*hide.shape, *[1] * (ids.dim() - 2)), DROPPED)
 
 
+class AttentionBlock(nn.Module):
+    """Post-norm self-attention block (as nn.TransformerEncoderLayer). The shapes come from the input tensor, so the
+    traced ONNX graph keeps batch and length dynamic; nn.MultiheadAttention freezes them at the dummy length."""
+
+    def __init__(self, dim, heads, dropout):
+        super().__init__()
+        self.heads = heads
+        self.qkv = nn.Linear(dim, 3 * dim)
+        self.proj = nn.Linear(dim, dim)
+        self.ff = nn.Sequential(nn.Linear(dim, 2 * dim), nn.ReLU(), nn.Dropout(dropout), nn.Linear(2 * dim, dim))
+        self.norm1, self.norm2 = nn.LayerNorm(dim), nn.LayerNorm(dim)
+        self.drop = nn.Dropout(dropout)
+
+    def forward(self, x, pad=None):
+        """`x` [B, T, dim]; `pad` [B, T] is True on padding."""
+        b, t, dim = x.shape
+        q, k, v = self.qkv(x).reshape(b, t, 3, self.heads, dim // self.heads).permute(2, 0, 3, 1, 4).unbind(0)
+        scores = q @ k.transpose(-2, -1) / (dim // self.heads) ** 0.5
+        if pad is not None:
+            scores = scores.masked_fill(pad[:, None, None, :], -1e9)
+        att = (self.drop(torch.softmax(scores, dim=-1)) @ v).transpose(1, 2).reshape(b, t, dim)
+        x = self.norm1(x + self.drop(self.proj(att)))
+        return self.norm2(x + self.drop(self.ff(x)))
+
+
 class CharBiLSTMTagger(nn.Module):
     def __init__(self, n_chars, n_labels, dim=DIM, cell="lstm", bidirectional=True, char_encoder="rnn",
-                 morph=False, crf=False, char_emb=48, char_hidden=64, word_emb=128, hidden=256, layers=2, dropout=0.3):
+                 morph=False, crf=False, char_emb=48, char_hidden=64, word_emb=128, hidden=256, layers=2, dropout=0.3,
+                 encoder="rnn", model_dim=128, heads=4):
         super().__init__()
+        self.transformer = encoder == "transformer"
+
         self.morph_emb = nn.Embedding(dim, word_emb) if morph else None
         rnn = {"lstm": nn.LSTM, "gru": nn.GRU}[cell]
         ways = 2 if bidirectional else 1
@@ -66,9 +97,15 @@ class CharBiLSTMTagger(nn.Module):
             self.char_cnn = nn.Conv1d(char_emb, ways * char_hidden, 3, padding=1)
         self.word_emb = nn.Embedding(dim, word_emb)
         self.drop = nn.Dropout(dropout)
-        self.sentence = rnn(ways * char_hidden + word_emb * (2 if morph else 1), hidden, num_layers=layers, batch_first=True,
-                            bidirectional=bidirectional, dropout=dropout)
-        self.out = nn.Linear(ways * hidden, n_labels)
+        in_dim = ways * char_hidden + word_emb * (2 if morph else 1)
+        if self.transformer:
+            self.model_dim = model_dim
+            self.project = nn.Linear(in_dim, model_dim)
+            self.sentence = nn.ModuleList(AttentionBlock(model_dim, heads, dropout) for _ in range(layers))
+            self.out = nn.Linear(model_dim, n_labels)
+        else:
+            self.sentence = rnn(in_dim, hidden, num_layers=layers, batch_first=True, bidirectional=bidirectional, dropout=dropout)
+            self.out = nn.Linear(ways * hidden, n_labels)
         self.word_dropout = 0.0
         self.crf = crf
         if crf:
@@ -95,12 +132,23 @@ class CharBiLSTMTagger(nn.Module):
         if self.morph_emb is not None:
             parts.append(self.morph_emb(morph).mean(dim=2))
         x = self.drop(torch.cat(parts, dim=-1))
-        if lengths is None:
+        if self.transformer:
+            x = self.project(x) + self.positions(t, x.device)
+            mask = None if lengths is None else ~length_mask(lengths, t).to(x.device)
+            for block in self.sentence:
+                x = block(x, mask)
+        elif lengths is None:
             x, _ = self.sentence(x)
         else:
             packed = pack_padded_sequence(x, lengths.cpu(), batch_first=True, enforce_sorted=False)
             x, _ = pad_packed_sequence(self.sentence(packed)[0], batch_first=True, total_length=t)
         return self.out(self.drop(x))
+
+    def positions(self, t, device):
+        """Sinusoidal position vectors [t, model_dim], computed from the length so the ONNX graph takes any n."""
+        pos = torch.arange(t, device=device, dtype=torch.float32)[:, None]
+        freq = torch.exp(torch.arange(0, self.model_dim, 2, device=device, dtype=torch.float32) * (-np.log(10000.0) / self.model_dim))
+        return torch.cat([torch.sin(pos * freq), torch.cos(pos * freq)], dim=-1)
 
     def decode(self, mask, **inputs):
         """Viterbi paths [B, T] of a CRF model; `mask` [B, T] marks the real tokens."""
@@ -246,6 +294,10 @@ def main():
     parser.add_argument("--word-dropout", type=float, default=0.0, metavar="P",
                         help="in training, hide the word and morph ids of a token with probability P")
     parser.add_argument("--crf", action="store_true", help="linear-chain CRF on the logits, decoded with Viterbi")
+    parser.add_argument("--encoder", choices=("rnn", "transformer"), default="rnn", help="sentence encoder")
+    parser.add_argument("--model-dim", type=int, default=128, help="width of the transformer encoder")
+    parser.add_argument("--layers", type=int, default=2, help="transformer layers")
+    parser.add_argument("--heads", type=int, default=4, help="attention heads of the transformer encoder")
     parser.add_argument("--patience", type=int, default=3)
     parser.add_argument("--gpu-memory-gb", type=float, help="hard cap on the GPU memory of this process, for a shared GPU")
     parser.add_argument("--max-len", type=int, default=128, help="cut longer training sentences into pieces of this many tokens")
@@ -286,7 +338,15 @@ def main():
         arch["crf"] = True
     if args.word_dim:
         arch["word_emb"] = args.word_dim
+    if args.encoder == "transformer":
+        if args.model_dim % 2 or args.model_dim % args.heads:
+            raise SystemExit("--model-dim must be even and a multiple of --heads")
+        arch |= {"encoder": "transformer", "model_dim": args.model_dim, "layers": args.layers, "heads": args.heads}
     model = CharBiLSTMTagger(len(chars) + 2, len(labels), **arch)
+    if args.encoder == "transformer":
+        hashed = model.word_emb.weight.numel() + (model.morph_emb.weight.numel() if model.morph_emb is not None else 0)
+        arch["params"] = sum(p.numel() for p in model.parameters()) - hashed
+        print(f"transformer encoder: {arch['params']} parameters outside the hashed embeddings")
     model.word_dropout = args.word_dropout
     vectors = None
     if args.word_vectors:
@@ -346,7 +406,9 @@ def main():
                        "variant": args.variant, "balance": args.balance, "weights": {k: round(v, 4) for k, v in wmap.items()},
                        "word_dropout": args.word_dropout, "max_sentences": args.max_sentences, "skipped": data.skipped, "datasets": data.rows,
                        "tokens": sum(tokens.values()), "epochs_run": len(history), "dev_history": history,
-                       "model": f"torch {torch.__version__}, hashed word embedding, 2-layer sentence encoder of 256 units",
+                       "model": f"torch {torch.__version__}, hashed word embedding, " + (
+                           f"{args.layers}-layer transformer encoder of {args.model_dim} units" if args.encoder == "transformer"
+                           else "2-layer sentence encoder of 256 units"),
                        "architecture": arch,
                        **({"word_vectors": {"file": args.word_vectors.name, "sha256": vectors[2], "limit": args.vectors_limit,
                                             "words_read": vectors[0], "rows_set": vectors[1]}} if vectors else {}),
@@ -375,7 +437,7 @@ def main():
     for name, percent in agreement.items():
         assert percent >= MIN_AGREEMENT, (name, percent)
     print(f"ONNX == torch on up to 200 test sentences of {len(test)} datasets (at least {MIN_AGREEMENT} % of labels)")
-    print(f"wrote {args.out}")
+    print(f"wrote {args.out} (model.onnx {(args.out / 'model.onnx').stat().st_size / 2**20:.1f} MiB)")
 
 
 if __name__ == "__main__":

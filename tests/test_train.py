@@ -437,3 +437,24 @@ def test_bilstm_crf_writes_the_viterbi_scores_the_engine_reads(tmp_path, monkeyp
     assert config["metrics"]["onnx_torch_agreement"] == {"bosque": 100.0}
     from tugatagger.onnx_engine import OnnxTagger
     assert OnnxTagger.load(str(tmp_path)).path_scores is not None
+
+
+def test_bilstm_transformer_encoder_exports_and_tags_long_sentences(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    from train import bilstm_chars as module
+    pooled = {"bosque": {"train": EXAMPLES, "dev": [(["A", "gata", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])],
+                         "test": [(["O", "gato", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])]}}
+    monkeypatch.setattr(module, "build", lambda sources, seed, cap: guard(pooled, ["bosque"]))
+    monkeypatch.setattr("sys.argv", ["x", "--out", str(tmp_path), "--threads", "1", "--no-morph", "--epochs", "1",
+                                     "--encoder", "transformer", "--model-dim", "32", "--heads", "2", "--layers", "1",
+                                     "--word-dim", "16", "--max-len", "4"])
+    module.main()
+    config = json.loads((tmp_path / "tagger.json").read_text())
+    arch = config["trained_on"]["architecture"]
+    assert (arch["encoder"], arch["model_dim"], arch["layers"], arch["heads"]) == ("transformer", 32, 1, 2)
+    assert arch["params"] > 0
+    assert config["metrics"]["onnx_torch_agreement"] == {"bosque": 100.0}
+    from tugatagger.onnx_engine import OnnxTagger
+    tagger = OnnxTagger.load(str(tmp_path))
+    tagged = tagger.tag(" ".join(["O gato come a gata ."] * 5))
+    assert len(tagged) == 30 and {tag for _, tag in tagged} <= set(config["labels"])
