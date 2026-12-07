@@ -154,6 +154,24 @@ python -m train.crf --features morph-v1 --dim 262144 --device cuda --out out/crf
 
 Options: `--device cuda|cpu`, `--dim`, `--quantize none|int16` (the emission graph of `export_linear`), `--optimizer adam|adagrad`, `--lr`, `--epochs`, `--patience`, `--batch`, `--time-budget`, `--no-transitions` (zero transitions: a plain linear model, for a comparison) and the data options of the other scripts. `model.onnx` holds the emission graph, and `tagger.json` has `decode`, `transitions`, `start` and `end`, see [docs/onnx.md](../docs/onnx.md). The script stops when the ONNX emissions with Viterbi give a different path from torch on a test sentence.
 
+## Train a nupyml tagger
+
+`nupyml_taggers.py` trains a sequence tagger of [nupyml](https://github.com/TigreGotico/nupyml) (the `train-nupyml` extra) on the hashed ids of `--features` (`window-v1`, `morph-v1` or `lex-v1`) and exports it with `nupyml.export.to_onnx`. Choose the model with `--model`:
+
+| `--model` | Model | `decode` in `tagger.json` | Grid (macro dev UPOS) |
+| :--- | :--- | :--- | :--- |
+| `hashed-linear` | Logistic regression of each token | none (argmax) | `l2` 0.1, 0.3, 1, 3 |
+| `crf` | Linear-chain CRF, AdaGrad | `viterbi` | `l2` 1e-6 to 1e-3 |
+| `perceptron` | Averaged structured perceptron | `viterbi` | 5, 10 or 20 epochs |
+| `memm` | Locally normalised chain | `viterbi-local` | `l2` 0.3, 1, 3 |
+| `hmm` | Bigram HMM | `viterbi` | `alpha` 0.01, 0.1, 1 |
+
+```bash
+python -m train.nupyml_taggers --model crf --features morph-v1 --grid --out out/nupyml-crf-morph-v1
+```
+
+Options: `--dim`, `--grid`, `--quantize none|int16` (not for `hmm`), `--repeat` and the data options of the other scripts. A token with no UPOS is no training row. The weights of `--balance` are sentence weights. The HMM reads slot 0 as the word id, so its graph first selects the word slot and the prefix, suffix and shape slots (and the analysis slots of `w0` in `morph-v1` and `lex-v1`) from the spec rows. `tagger.json` is written before the parity check. The script stops when the ONNX labels, with Viterbi for a chain, differ from `predict` of nupyml on more than 0.1 % of the tokens of up to 200 test sentences of each dataset.
+
 ## Benchmark a model
 
 ```bash
@@ -165,7 +183,7 @@ Each dataset with a train part in the model is in-domain: its benchmark JSON has
 
 ## Train on GitHub
 
-The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. The suffix `-morph` after those trains the morph-v1 features, for example `train-run/mlp-13-grid-full-morph`. The dispatch input `features` does the same. The dispatch inputs `dim` (a power of two, empty for the default) and `quantize` (`none` or `int16`) set the options of the same names. A bad `dim` or `quantize` fails the run. The workflow uploads the model directory as soon as the training ends, before the benchmark, and uploads the result files in a second artifact even when the benchmark fails, so a failed benchmark never loses a trained model. With no `-morph`, the run uses window-v1. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
+The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. The dispatch input `arch` also takes `nupyml-<model>`, for example `nupyml-crf`. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. The suffix `-morph` after those trains the morph-v1 features, for example `train-run/mlp-13-grid-full-morph`. The dispatch input `features` does the same. The dispatch inputs `dim` (a power of two, empty for the default) and `quantize` (`none` or `int16`) set the options of the same names. A bad `dim` or `quantize` fails the run. The workflow uploads the model directory as soon as the training ends, before the benchmark, and uploads the result files in a second artifact even when the benchmark fails, so a failed benchmark never loses a trained model. With no `-morph`, the run uses window-v1. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
 
 ## Data terms
 

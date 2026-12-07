@@ -458,3 +458,7 @@ def test_bilstm_transformer_encoder_exports_and_tags_long_sentences(tmp_path, mo
     tagger = OnnxTagger.load(str(tmp_path))
     tagged = tagger.tag(" ".join(["O gato come a gata ."] * 5))
     assert len(tagged) == 30 and {tag for _, tag in tagged} <= set(config["labels"])
+
+
+def test_nupyml_arch_names_are_train_run_branches():
+    assert choose("train-run/nupyml-crf-5-grid").stdout.split()[:3] == ["ARCH=nupyml-crf", "SEED=5", "GRID=--grid"]
