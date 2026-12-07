@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.14.0a1](https://github.com/TigreGotico/tugatagger/tree/3.14.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.13.0a2...3.14.0a1)
+
+**Merged pull requests:**
+
+- feat: run BERTimbau models with the onnx extra only \(drop the bert extra\) [\#148](https://github.com/TigreGotico/tugatagger/pull/148) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.13.0a2](https://github.com/TigreGotico/tugatagger/tree/3.13.0a2) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.13.0a1...3.13.0a2)
