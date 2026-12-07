@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.1a2](https://github.com/TigreGotico/tugatagger/tree/3.5.1a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.5.1a1...3.5.1a2)
+
+**Merged pull requests:**
+
+- ci: benchmark workflow for a published model, TUGATAGGER\_ONNX\_THREADS [\#121](https://github.com/TigreGotico/tugatagger/pull/121) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.5.1a1](https://github.com/TigreGotico/tugatagger/tree/3.5.1a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.5.0a1...3.5.1a1)
