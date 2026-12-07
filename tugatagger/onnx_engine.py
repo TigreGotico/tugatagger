@@ -58,7 +58,11 @@ class OnnxTagger:
         self.path_scores = None
         if config.get("decode") == "viterbi":
             self.path_scores = tuple(np.asarray(config[k], np.float32) for k in ("transitions", "start", "end"))
-        self.session = ort.InferenceSession(model_path, providers=["CPUExecutionProvider"])
+        options = ort.SessionOptions()
+        threads = os.environ.get("TUGATAGGER_ONNX_THREADS")
+        if threads:
+            options.intra_op_num_threads = options.inter_op_num_threads = int(threads)
+        self.session = ort.InferenceSession(model_path, options, providers=["CPUExecutionProvider"])
 
     @classmethod
     def load(cls, path_or_repo: str, revision: Optional[str] = None) -> "OnnxTagger":
