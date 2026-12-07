@@ -115,12 +115,12 @@ def test_missing_tokenizers_names_the_extra(tmp_path, monkeypatch):
         load_tokenizer(str(tmp_path / "tokenizer.json"))
 
 
-def fake_run(monkeypatch, tmp_path, export_fn):
+def fake_run(monkeypatch, tmp_path, export_fn, extra=(), exs=None):
     """Run `train.bert.main` on tiny data and a tiny random model, with `export_fn` as the export step."""
     from train.data import Data
     tok = PreTrainedTokenizerFast(tokenizer_object=tiny_tokenizer(), unk_token="[UNK]", cls_token="[CLS]",
                                   sep_token="[SEP]", pad_token="[PAD]", mask_token="[MASK]")
-    exs = [(["o", "gatos", "preto", "."], ["DET", "NOUN", "ADJ", "PUNCT"]), (["come", "peixe"], ["VERB", "NOUN"])]
+    exs = exs or [(["o", "gatos", "preto", "."], ["DET", "NOUN", "ADJ", "PUNCT"]), (["come", "peixe"], ["VERB", "NOUN"])]
     name = next(iter(bert.DATASETS))
     data = Data(sources=[name], train={name: exs}, dev={name: exs}, test={name: exs})
     monkeypatch.setattr(bert, "build", lambda *a: data)
@@ -129,7 +129,7 @@ def fake_run(monkeypatch, tmp_path, export_fn):
     monkeypatch.setattr(bert.AutoModelForTokenClassification, "from_pretrained",
                         lambda *a, **k: BertForTokenClassification(tiny_model().config))
     monkeypatch.setattr(bert, "export", export_fn)
-    monkeypatch.setattr("sys.argv", ["bert", "--out", str(tmp_path), "--device", "cpu", "--epochs", "1"])
+    monkeypatch.setattr("sys.argv", ["bert", "--out", str(tmp_path), "--device", "cpu", "--epochs", "1", *extra])
     bert.main()
 
 
@@ -188,3 +188,54 @@ def test_op_domain_check_rejects_custom_ops(tmp_path):
     with pytest.raises(AssertionError, match="kernels.custom"):
         bert.assert_standard_ops(tmp_path / "m.onnx")
     export(tiny_model(), tmp_path)
+
+
+def second_stage(monkeypatch, tmp_path, exs=None):
+    """Run a second stage from the first stage's state in `tmp_path`."""
+    out = tmp_path / "stage2"
+    state = tmp_path / "torch_state.pt"
+    fake_run(monkeypatch, out, export, ["--init", str(state), "--lr", "0"], exs)
+    return out
+
+
+def test_init_starts_from_the_saved_weights(tmp_path, monkeypatch):
+    fake_run(monkeypatch, tmp_path, export)
+    first = torch.load(tmp_path / "torch_state.pt")
+    ids = torch.tensor([[2, 6, 7, 3]])
+    model, labels, _ = bert.load_init(tmp_path / "torch_state.pt", torch.device("cpu"))
+    reference = bert.fresh_cpu_model(bert.AutoConfig.for_model(**first["config"]), first["state_dict"])
+    with torch.no_grad():
+        assert torch.equal(model.eval()(input_ids=ids).logits, reference(input_ids=ids).logits)
+    assert labels == first["labels"]
+    # the stub base is random: equal weights after lr 0 prove the run started from the saved ones
+    out = second_stage(monkeypatch, tmp_path)
+    second = torch.load(out / "torch_state.pt")
+    assert second["labels"] == first["labels"]
+    for k, v in first["state_dict"].items():
+        assert torch.equal(second["state_dict"][k], v), k
+
+
+def test_init_keeps_all_saved_labels_when_data_has_fewer(tmp_path, monkeypatch):
+    fake_run(monkeypatch, tmp_path, export)
+    out = second_stage(monkeypatch, tmp_path, [(["come", "peixe"], ["VERB", "NOUN"])])
+    meta = json.loads((out / "run.json").read_text())
+    assert meta["labels"] == ["ADJ", "DET", "NOUN", "PUNCT", "VERB"]
+    assert torch.load(out / "torch_state.pt")["state_dict"]["classifier.weight"].shape[0] == 5
+
+
+def test_init_refuses_an_unseen_label(tmp_path, monkeypatch):
+    fake_run(monkeypatch, tmp_path, export)
+    with pytest.raises(SystemExit, match="ADV"):
+        second_stage(monkeypatch, tmp_path, [(["o", "gato"], ["DET", "ADV"])])
+
+
+def test_init_is_recorded_in_tagger_json(tmp_path, monkeypatch):
+    import hashlib
+    fake_run(monkeypatch, tmp_path, export)
+    out = second_stage(monkeypatch, tmp_path)
+    init = json.loads((out / "run.json").read_text())["trained_on"]["init"]
+    first = json.loads((tmp_path / "run.json").read_text())["trained_on"]
+    assert init["sha256"] == hashlib.sha256((tmp_path / "torch_state.pt").read_bytes()).hexdigest()
+    assert init["treebanks"] == first["treebanks"] and init["variant"] == first["variant"]
+    assert init["balance"] == first["balance"] and init["architecture"]["base"] == first["architecture"]["base"]
+    assert "init" not in first
