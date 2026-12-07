@@ -33,7 +33,6 @@ from train.data import add_args as data_args, build, chosen, in_domain, restrict
 BASE = "neuralmind/bert-base-portuguese-cased"
 BASE_LICENCE = "MIT (neuralmind/bert-base-portuguese-cased)"
 OPSET = 17
-MAX_POSITIONS = 512
 MIN_AGREEMENT = 99.9
 IGNORE = -100
 WARMUP = 0.1
@@ -112,7 +111,7 @@ def onnx_paths(session, model, items, pad_id):
 
 def export(model, path: Path):
     """ONNX with `input_ids` and `attention_mask` int64 [batch, n] and `logits` [batch, n, labels]."""
-    model = Logits(model.cpu().eval())
+    model = Logits(model.cpu().eval()).eval()
     dummy = torch.tensor([[2, 8, 9, 3]]), torch.ones(1, 4, dtype=torch.int64)
     axes = {name: {0: "batch", 1: "n"} for name in ("input_ids", "attention_mask", "logits")}
     torch.onnx.export(model, dummy, str(path / "model.onnx"), input_names=["input_ids", "attention_mask"],
@@ -209,7 +208,7 @@ def main():
     nc = restricted(sources)
     config = {
         "labels": labels,
-        "features": {"name": "wordpiece-v1", "params": {"tokenizer": "tokenizer.json", "max_positions": MAX_POSITIONS},
+        "features": {"name": "wordpiece-v1", "params": {"tokenizer": "tokenizer.json", "max_positions": args.max_len},
                      "tokenizers": version("tokenizers")},
         "trained_on": {"ud_release": UD_RELEASE, "treebanks": sources, "seed": args.seed,
                        "split": "train part of each dataset (train/data.py)", "selection": "macro dev UPOS over the datasets",

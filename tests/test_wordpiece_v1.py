@@ -72,7 +72,9 @@ def test_training_labels_only_first_piece():
 
 def test_onnx_logits_equal_torch_and_engine_tags(tmp_path):
     tok, model = tiny_tokenizer(), tiny_model()
+    model.train()
     save(tmp_path, model, tok)
+    assert not model.training, "export must leave the model in eval mode, else dropout changes the expected logits"
     tagger = OnnxTagger.load(str(tmp_path))
     words = ["o", "gatos", "preto", "come", "peixe", "."]
     (chunk,) = wordpiece_v1(words, tok, 64)
