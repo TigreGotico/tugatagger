@@ -11,8 +11,8 @@ def draw(fig, theme, data, colour):
     ax.set_yticks(ys, [f"{t} ({data['tokens'][t]:,})" for t in tags])
     ax.invert_yaxis()
     ax.set_xlabel("Recall on the gold tag (%), four fair sets pooled")
-    ax.legend(ncols=len(data["models"]), loc="lower left", bbox_to_anchor=(0, 1.0))
+    ax.legend(ncols=4, loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=8)
 
 
 if __name__ == "__main__":
-    figure("models-per-tag", draw, height=6.0)
+    figure("models-per-tag", draw, width=9.0, height=6.5)

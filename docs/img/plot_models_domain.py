@@ -10,7 +10,7 @@ def draw(fig, theme, data, colour):
         ax.text(data["out_of_domain"][model] + 0.3, y - 0.2, f"{data['out_of_domain'][model]:.1f}", va="center", fontsize=8, color=theme["text"])
         inside = data["in_domain"][model]
         if inside is None:
-            ax.text(0.5, y + 0.2, "no training data", va="center", fontsize=8, color=theme["muted"])
+            ax.text(60.5, y + 0.2, "no training data", va="center", fontsize=8, color=theme["muted"])
             continue
         ax.barh(y + 0.2, inside, height=0.38, color=colour[model], alpha=0.4)
         ax.text(inside + 0.3, y + 0.2, f"{inside:.1f}", va="center", fontsize=8, color=theme["text"])
@@ -19,10 +19,11 @@ def draw(fig, theme, data, colour):
     ax.set_xlim(60, 100)
     ax.set_xlabel("Macro UPOS accuracy (%), axis starts at 60")
     ax.grid(axis="y", visible=False)
-    ax.barh([], [], color=theme["muted"], label="four fair sets (never seen)")
-    ax.barh([], [], color=theme["muted"], alpha=0.4, label="datasets the model trained on (public test parts)")
-    ax.legend(loc="lower left", bbox_to_anchor=(0, 1.0), ncols=2)
+    from matplotlib.patches import Patch
 
+    ax.legend(handles=[Patch(color=theme["muted"], label="four fair sets (never seen)"),
+                       Patch(color=theme["muted"], alpha=0.4, label="datasets it trained on (public test parts)")],
+              loc="lower left", bbox_to_anchor=(0, 1.0), fontsize=8, ncols=2)
 
 if __name__ == "__main__":
-    figure("models-domain", draw, height=4.6)
+    figure("models-domain", draw, width=9.0, height=5.0)

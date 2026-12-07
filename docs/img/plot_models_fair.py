@@ -14,8 +14,8 @@ def draw(fig, theme, data, colour):
     ax.set_ylim(60, 100)
     ax.set_ylabel("UPOS accuracy (%), axis starts at 60")
     ax.grid(axis="x", visible=False)
-    ax.legend(ncols=4, loc="lower left", bbox_to_anchor=(0, 1.0), title="Model (macro of the four sets)",
-              title_fontproperties={"weight": "normal"}, alignment="left")
+    ax.legend(ncols=3, loc="lower left", bbox_to_anchor=(0, 1.0), title="Model (macro of the four sets)",
+              title_fontproperties={"weight": "normal"}, alignment="left", fontsize=8)
 
 
 if __name__ == "__main__":

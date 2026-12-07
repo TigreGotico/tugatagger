@@ -1,0 +1,189 @@
+{
+ "models": {
+  "onnx:bertimbau-base-bosque": {
+   "family": "bertimbau",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 310,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 434289650
+  },
+  "onnx:bertimbau-base-ud-equal": {
+   "family": "bertimbau",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 319,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 434290260
+  },
+  "onnx:bertimbau-base-ud-bosque": {
+   "family": "bertimbau",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 369,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 434290037
+  },
+  "onnx:bertimbau-base-pt-pt": {
+   "family": "bertimbau",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 299,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 867748055
+  },
+  "onnx:bertimbau-base-pt-br": {
+   "family": "bertimbau",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 365,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 867748847
+  },
+  "onnx:bertimbau-base-full": {
+   "family": "bertimbau",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 416,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 867750109
+  },
+  "onnx:bilstm-morph-v1-clean": {
+   "family": "bilstm",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 9176,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 146109956
+  },
+  "onnx:bilstm-morph-v1-ud": {
+   "family": "bilstm",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 10262,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 146104169
+  },
+  "onnx:bilstm-morph-v1-ud-wd": {
+   "family": "bilstm",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 6652,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 146104206
+  },
+  "onnx:linearsvc-morph-v1-clean": {
+   "family": "linearsvc",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 55185,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 17834763
+  },
+  "onnx:linearsvc-morph-v1-clean-2e16-int16": {
+   "family": "linearsvc",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 64344,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 2237348
+  },
+  "onnx:linearsvc-window-v1-clean-2e16-int16": {
+   "family": "linearsvc",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 115260,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 2237323
+  },
+  "onnx:linearsvc-lex-v1-full-int16": {
+   "family": "linearsvc",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 84721,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 8922381
+  },
+  "onnx:linearsvc-window-v1-full-int16": {
+   "family": "linearsvc",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 56723,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 8922330
+  },
+  "onnx:nupyml-perceptron-morph-v1-clean": {
+   "family": "nupyml",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 45390,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 17844737
+  },
+  "onnx:nupyml-memm-morph-v1-clean": {
+   "family": "nupyml",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 30540,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 17844809
+  },
+  "onnx:nupyml-hashed-linear-morph-v1-clean": {
+   "family": "nupyml",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 43607,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 17835605
+  },
+  "onnx:nupyml-hmm-morph-v1-clean": {
+   "family": "nupyml",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 64577,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 35934023
+  },
+  "rules+tugamorph+lexicon": {
+   "family": "rules",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 4658,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 1318298
+  },
+  "brill": {
+   "family": "brill",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 55819,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 332838
+  },
+  "onnx:bertimbau-base-ud": {
+   "family": "bertimbau",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 618,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 434290257
+  },
+  "spacy": {
+   "family": "spacy",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 6739,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 631011257
+  },
+  "stanza": {
+   "family": "stanza",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 170,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 202191328
+  }
+ },
+ "method": "Tokens per second on the raw text of the first 400 UD Bosque test sentences, one sentence per call, one CPU core, fastest of 3 passes after one warm-up pass."
+}

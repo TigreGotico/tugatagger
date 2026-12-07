@@ -41,12 +41,74 @@
    "surface_unaligned_tokens": 4481
   },
   "brill": {
-   "accuracy": 87.01,
-   "unaligned_tokens": 176,
+   "accuracy": 87.12,
+   "unaligned_tokens": 89,
    "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1237
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 4546
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 746
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 861
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 725
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4146
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 6400
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 311
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 635
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 196
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3292
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 264
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 52
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2396
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 0
+    }
+   },
    "surface_tokens": 27453,
-   "surface_accuracy": 79.87,
-   "surface_unaligned_tokens": 186
+   "surface_accuracy": 86.26,
+   "surface_unaligned_tokens": 137
   },
   "rules": {
    "accuracy": 80.23,
@@ -57,8 +119,8 @@
    "surface_unaligned_tokens": 186
   },
   "rules+tugamorph+lexicon": {
-   "accuracy": 79.49,
-   "unaligned_tokens": 176,
+   "accuracy": 79.74,
+   "unaligned_tokens": 89,
    "feats": {
     "full": {
      "tokens": 19506,
@@ -72,8 +134,8 @@
     },
     "alltags": {
      "tokens": 29623,
-     "correct": 10826,
-     "accuracy": 36.55
+     "correct": 10835,
+     "accuracy": 36.58
     },
     "features": {
      "Mood": {
@@ -98,13 +160,13 @@
      },
      "Number": {
       "tokens": 17450,
-      "correct": 3226,
-      "accuracy": 18.49
+      "correct": 3228,
+      "accuracy": 18.5
      },
      "Gender": {
       "tokens": 15613,
-      "correct": 1849,
-      "accuracy": 11.84
+      "correct": 1850,
+      "accuracy": 11.85
      }
     },
     "verb_features": {
@@ -147,8 +209,8 @@
      },
      "Gender=Masc": {
       "gold": 8217,
-      "predicted": 1376,
-      "correct": 1367
+      "predicted": 1378,
+      "correct": 1368
      },
      "Mood=Cnd": {
       "gold": 7,
@@ -177,8 +239,8 @@
      },
      "Number=Sing": {
       "gold": 12780,
-      "predicted": 1846,
-      "correct": 1789
+      "predicted": 1848,
+      "correct": 1791
      },
      "Person=1": {
       "gold": 59,
@@ -232,14 +294,76 @@
      },
      "VerbForm=Part": {
       "gold": 1157,
-      "predicted": 1859,
+      "predicted": 1861,
       "correct": 1053
      }
     }
    },
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 603
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 4645
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 624
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 859
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 717
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4069
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 6058
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 693
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 470
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 413
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3353
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 223
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 0
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 894
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 0
+    }
+   },
    "surface_tokens": 27453,
-   "surface_accuracy": 79.54,
-   "surface_unaligned_tokens": 186
+   "surface_accuracy": 79.7,
+   "surface_unaligned_tokens": 137
   },
   "onnx:logreg": {
    "accuracy": 93.1,
@@ -468,6 +592,68 @@
    "accuracy": 94.5,
    "unaligned_tokens": 129,
    "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1650
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 4850
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 769
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 888
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 726
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4424
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 6872
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 635
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 486
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 551
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3334
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 277
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 52
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2477
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 2
+    }
+   },
    "surface_tokens": 27453,
    "surface_accuracy": 95.01,
    "surface_unaligned_tokens": 193,
@@ -489,6 +675,1557 @@
     "bosque"
    ],
    "in_domain": false
+  },
+  "onnx:bertimbau-base-bosque": {
+   "accuracy": 96.61,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1721
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 4866
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 761
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 881
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 728
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4429
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7096
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 697
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 715
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 472
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3336
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 295
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 51
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2552
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 18
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 96.15,
+   "surface_unaligned_tokens": 137,
+   "model": "bertimbau-base-bosque",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "onnx:bertimbau-base-ud-equal": {
+   "accuracy": 98.66,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1745
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5104
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 806
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 895
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 740
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4439
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7160
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 700
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 726
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 591
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3344
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 329
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 53
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2593
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 1
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 98.43,
+   "surface_unaligned_tokens": 137,
+   "model": "bertimbau-base-ud-equal",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista"
+   ],
+   "in_domain": true
+  },
+  "onnx:bertimbau-base-ud-bosque": {
+   "accuracy": 98.59,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1749
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5070
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 809
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 895
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 736
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4445
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7161
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 701
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 724
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 583
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3345
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 340
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 53
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2592
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 2
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 98.35,
+   "surface_unaligned_tokens": 137,
+   "model": "bertimbau-base-ud-bosque",
+   "trained_on": [
+    "bosque"
+   ],
+   "in_domain": false
+  },
+  "onnx:bertimbau-base-pt-pt": {
+   "accuracy": 96.48,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1714
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 4876
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 758
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 881
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 730
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4406
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7101
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 699
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 677
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 470
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3342
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 300
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 53
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2563
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 11
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 96.08,
+   "surface_unaligned_tokens": 137,
+   "model": "bertimbau-base-pt-pt",
+   "trained_on": [
+    "bosque",
+    "cintil",
+    "cordial-sin"
+   ],
+   "in_domain": false
+  },
+  "onnx:bertimbau-base-pt-br": {
+   "accuracy": 98.61,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1753
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5102
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 802
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 894
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 739
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4444
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7142
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 698
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 726
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 591
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3342
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 332
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 52
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2591
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 2
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 98.22,
+   "surface_unaligned_tokens": 137,
+   "model": "bertimbau-base-pt-br",
+   "trained_on": [
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho"
+   ],
+   "in_domain": true
+  },
+  "onnx:bertimbau-base-full": {
+   "accuracy": 98.62,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1757
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5105
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 809
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 894
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 737
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4441
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7150
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 698
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 722
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 580
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3343
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 331
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 52
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2586
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 8
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 98.33,
+   "surface_unaligned_tokens": 137,
+   "model": "bertimbau-base-full",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "cintil",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho",
+    "cordial-sin"
+   ],
+   "in_domain": true
+  },
+  "onnx:bilstm-morph-v1-clean": {
+   "accuracy": 97.56,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1714
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5090
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 775
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 875
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 730
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4426
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7092
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 692
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 711
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 567
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3346
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 302
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 28
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2549
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 3
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 97.12,
+   "surface_unaligned_tokens": 137,
+   "model": "bilstm-morph-v1-clean",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
+  },
+  "onnx:bilstm-morph-v1-ud": {
+   "accuracy": 97.96,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1723
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5095
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 794
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 893
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 735
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4432
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7117
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 698
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 704
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 570
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3348
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 305
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 53
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2543
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 9
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 97.54,
+   "surface_unaligned_tokens": 137,
+   "model": "bilstm-morph-v1-ud",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista"
+   ],
+   "in_domain": true
+  },
+  "onnx:bilstm-morph-v1-ud-wd": {
+   "accuracy": 97.95,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1716
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5086
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 794
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 893
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 731
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4433
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7134
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 701
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 703
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 585
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3346
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 308
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 53
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2530
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 3
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 97.54,
+   "surface_unaligned_tokens": 137,
+   "model": "bilstm-morph-v1-ud-wd",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista"
+   ],
+   "in_domain": true
+  },
+  "onnx:linearsvc-morph-v1-clean": {
+   "accuracy": 96.81,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1719
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5069
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 774
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 888
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 729
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4422
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7094
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 688
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 609
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 531
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3347
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 265
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 49
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2494
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 1
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 96.51,
+   "surface_unaligned_tokens": 137,
+   "model": "linearsvc-morph-v1-clean",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
+  },
+  "onnx:linearsvc-morph-v1-clean-2e16-int16": {
+   "accuracy": 96.48,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1689
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5071
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 775
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 887
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 728
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4421
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7063
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 689
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 607
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 484
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3347
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 263
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 49
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2505
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 1
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 96.15,
+   "surface_unaligned_tokens": 137,
+   "model": "linearsvc-morph-v1-clean-2e16-int16",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
+  },
+  "onnx:linearsvc-window-v1-clean-2e16-int16": {
+   "accuracy": 96.44,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1694
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5063
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 770
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 889
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 728
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4420
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7071
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 687
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 596
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 486
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3347
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 262
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 48
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2507
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 1
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 96.11,
+   "surface_unaligned_tokens": 137,
+   "model": "linearsvc-window-v1-clean-2e16-int16",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
+  },
+  "onnx:linearsvc-lex-v1-full-int16": {
+   "accuracy": 96.85,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1722
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5062
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 787
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 892
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 726
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4423
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7085
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 688
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 562
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 557
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3345
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 266
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 53
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2522
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 1
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 96.68,
+   "surface_unaligned_tokens": 137,
+   "model": "linearsvc-lex-v1-full-int16",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "cintil",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho",
+    "cordial-sin"
+   ],
+   "in_domain": true
+  },
+  "onnx:linearsvc-window-v1-full-int16": {
+   "accuracy": 96.69,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1713
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5054
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 781
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 891
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 726
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4420
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7087
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 687
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 566
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 551
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3347
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 262
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 51
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2506
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 0
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 96.48,
+   "surface_unaligned_tokens": 137,
+   "model": "linearsvc-window-v1-full-int16",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "cintil",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho",
+    "cordial-sin"
+   ],
+   "in_domain": true
+  },
+  "onnx:nupyml-perceptron-morph-v1-clean": {
+   "accuracy": 97.07,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1715
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5074
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 783
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 883
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 727
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4431
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7102
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 693
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 634
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 555
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3347
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 272
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 48
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2487
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 4
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 96.81,
+   "surface_unaligned_tokens": 137,
+   "model": "nupyml-perceptron-morph-v1-clean",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
+  },
+  "onnx:nupyml-memm-morph-v1-clean": {
+   "accuracy": 96.1,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1642
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5057
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 769
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 882
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 727
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4415
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7091
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 686
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 556
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 546
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3352
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 260
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 48
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2435
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 3
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 95.92,
+   "surface_unaligned_tokens": 137,
+   "model": "nupyml-memm-morph-v1-clean",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
+  },
+  "onnx:nupyml-hashed-linear-morph-v1-clean": {
+   "accuracy": 95.94,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1625
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5051
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 769
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 879
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 727
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4410
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7061
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 691
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 583
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 549
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3352
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 258
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 40
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2421
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 4
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 95.61,
+   "surface_unaligned_tokens": 137,
+   "model": "nupyml-hashed-linear-morph-v1-clean",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
+  },
+  "onnx:nupyml-hmm-morph-v1-clean": {
+   "accuracy": 93.53,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1639
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5025
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 785
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 875
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 729
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4399
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 6946
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 636
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 495
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 343
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3342
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 181
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 55
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2254
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 2
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 93.36,
+   "surface_unaligned_tokens": 137,
+   "model": "nupyml-hmm-morph-v1-clean",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista",
+    "macmorpho",
+    "tycho"
+   ],
+   "in_domain": true
+  },
+  "onnx:bertimbau-base-ud": {
+   "accuracy": 98.68,
+   "unaligned_tokens": 89,
+   "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 1793,
+     "correct": 1745
+    },
+    "ADP": {
+     "tokens": 5127,
+     "correct": 5104
+    },
+    "ADV": {
+     "tokens": 832,
+     "correct": 805
+    },
+    "AUX": {
+     "tokens": 895,
+     "correct": 895
+    },
+    "CCONJ": {
+     "tokens": 749,
+     "correct": 740
+    },
+    "DET": {
+     "tokens": 4457,
+     "correct": 4441
+    },
+    "NOUN": {
+     "tokens": 7237,
+     "correct": 7157
+    },
+    "NUM": {
+     "tokens": 725,
+     "correct": 700
+    },
+    "PRON": {
+     "tokens": 740,
+     "correct": 727
+    },
+    "PROPN": {
+     "tokens": 675,
+     "correct": 593
+    },
+    "PUNCT": {
+     "tokens": 3354,
+     "correct": 3342
+    },
+    "SCONJ": {
+     "tokens": 341,
+     "correct": 330
+    },
+    "SYM": {
+     "tokens": 55,
+     "correct": 52
+    },
+    "VERB": {
+     "tokens": 2617,
+     "correct": 2593
+    },
+    "X": {
+     "tokens": 26,
+     "correct": 7
+    }
+   },
+   "surface_tokens": 27453,
+   "surface_accuracy": 98.42,
+   "surface_unaligned_tokens": 137,
+   "model": "bertimbau-base-ud",
+   "trained_on": [
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista"
+   ],
+   "in_domain": true
   }
  },
  "feats_gold": {

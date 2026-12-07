@@ -41,26 +41,65 @@ def test_figure_data_matches_result_files():
         assert stored == make(results), name
 
 
-def test_models_table_holds_the_values_of_the_result_files():
-    results = {r["dataset"]: r for r in report.scored(report.read_results())}
+def by_label(results):
+    return {m["label"]: m for m in report.models(results)}
+
+
+def test_best_of_family_is_the_ranked_model_with_the_highest_fair_macro():
+    results = report.read_results()
+    ms = report.models(results)
+    best = {m["family"]: m for m in report.best_of_family(results)}
+    for family, winner in best.items():
+        ranked = [m for m in ms if m["family"] == family and m["ranked"]]
+        assert winner["fair"] == max(m["fair"] for m in ranked)
+    assert list(best) == [f for f in report.FAMILY_ORDER if f in best]
+
+
+def test_best_table_holds_the_values_of_the_result_files():
+    results = report.read_results()
+    table = {r["dataset"]: r for r in report.scored(results)}
     speed = report.read_models()
-    lines = report.models_table(list(results.values())).splitlines()[2:]
-    assert len(lines) == len(report.models(list(results.values())))
+    lines = report.best_table(results).splitlines()[2:]
+    assert len(lines) == len(report.best_of_family(results))
     for line in lines:
         cells = [c.strip() for c in line.strip("|").split("|")]
         label = next(m for m in speed if report.short(m) == cells[0])
-        engine = lambda name: results[name]["engines"][label]  # noqa: E731
-        shown = [float(re.match(r"[\d.]+", c).group()) for c in cells[2:10]]
+        engine = lambda name: table[name]["engines"][label]  # noqa: E731
+        shown = [float(re.match(r"[\d.]+", c).group()) for c in cells[2:2 + 5]]
         assert shown[:4] == [engine(n)["accuracy"] for n in report.FAIR]
         assert shown[4] == round(sum(engine(n)["accuracy"] for n in report.FAIR) / 4, 2)
-        assert shown[5] == engine("bosque")["accuracy"]
-        assert shown[6:] == [engine("pud")["surface_accuracy"], engine("bosque")["surface_accuracy"]]
-        assert cells[10] == f"{speed[label]['tokens_per_second']:,}"
+        assert cells[-2] == f"{speed[label]['tokens_per_second']:,}"
 
 
-def test_fair_datasets_are_out_of_domain_for_every_model():
+def test_all_gold_table_has_one_row_per_model_and_one_cell_per_dataset():
+    results = report.read_results()
+    table = {r["dataset"]: r for r in report.scored(results)}
+    speed = report.read_models()
+    lines = report.all_gold_table(results).splitlines()
+    names = [c.strip() for c in lines[0].strip("|").split("|")][3:-3]
+    assert names == [r["dataset"] for r in report.scored(results)]
+    assert len(lines) - 2 == len(report.models(results))
+    for line in lines[2:]:
+        cells = [c.strip() for c in line.strip("|").split("|")]
+        label = next(m for m in speed if report.short(m) == cells[0])
+        shown = [float(c.rstrip("*")) for c in cells[3:-3]]
+        assert shown == [table[n]["engines"][label]["accuracy"] for n in names]
+
+
+def test_every_model_has_every_dataset_and_a_raw_score_on_the_ud_sets():
+    results = report.read_results()
+    for m in report.models(results):
+        assert set(m["gold"]) == {r["dataset"] for r in report.scored(results)}, m["label"]
+        assert {"bosque", "gsd", "pud"} <= set(m["raw"]), m["label"]
+
+
+def test_a_model_that_trained_on_a_fair_set_is_not_ranked():
     for m in report.models(report.read_results()):
-        assert not any(m["in_domain"][n] for n in report.FAIR), m["label"]
+        assert m["ranked"] == (not any(m["in_domain"][n] for n in report.FAIR)), m["label"]
+    ranked = by_label(report.read_results())
+    assert not ranked["onnx:bertimbau-base-full"]["ranked"]
+    assert not ranked["onnx:linearsvc-window-v1-full-int16"]["ranked"]
+    assert ranked["onnx:linearsvc-morph-v1-clean"]["ranked"]
 
 
 def test_models_json_rows_have_a_known_family():
