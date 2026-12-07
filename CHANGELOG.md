@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.11.1a1](https://github.com/TigreGotico/tugatagger/tree/3.11.1a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.11.0a1...3.11.1a1)
+
+**Merged pull requests:**
+
+- fix: load the WordPiece tokenizer on tokenizers 1.0 [\#140](https://github.com/TigreGotico/tugatagger/pull/140) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.11.0a1](https://github.com/TigreGotico/tugatagger/tree/3.11.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.10.0a2...3.11.0a1)
