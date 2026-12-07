@@ -121,10 +121,12 @@ def feats_stats(stats, gold_upos, gold_feats, pred):
 
 
 def score(tagger, sentences, variety_of):
-    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded, excluded by tag, open by tag, FEATS counts]}.
+    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded, excluded by tag, open by tag, FEATS counts, UPOS counts]}.
 
     A gold token with no UPOS (a tag the tagset documentation does not cover) is excluded.
     "open by tag" counts the scored tokens whose gold UPOS is a list of accepted values.
+    "UPOS counts" holds "n:<UPOS>" (scored tokens) and "c:<UPOS>" (correct). A token with a list of accepted values
+    counts under the predicted UPOS when it is accepted, else under the first listed value.
     """
     totals = {}
     for sent in sentences:
@@ -136,7 +138,7 @@ def score(tagger, sentences, variety_of):
         excluded = Counter(n for n, gold in zip(native, sent.tokens) if gold[1] is None)
         lenient = Counter(n for n, gold in zip(native, sent.tokens) if isinstance(gold[1], list))
         for key in keys:
-            row = totals.setdefault(key, [0, 0, 0, 0, 0, Counter(), Counter(), Counter()])
+            row = totals.setdefault(key, [0, 0, 0, 0, 0, Counter(), Counter(), Counter(), Counter()])
             row[5].update(excluded)
             row[6].update(lenient)
             row[0] += 1
@@ -146,6 +148,10 @@ def score(tagger, sentences, variety_of):
             row[4] += len(forms) - len(scored)
             for pred, gold in scored:
                 feats_stats(row[7], gold[1], gold[2], pred)
+                hit = accepts(gold[1], pred and pred[0])
+                upos = pred[0] if hit else gold[1][0] if isinstance(gold[1], list) else gold[1]
+                row[8][f"n:{upos}"] += 1
+                row[8][f"c:{upos}"] += hit
     return totals
 
 
@@ -203,6 +209,12 @@ def feats_result(stats):
                    for v in values}}
 
 
+def per_tag(counts):
+    """{UPOS: {"tokens", "correct"}} from the "n:" and "c:" counts of `score`."""
+    counts = Counter(counts)
+    return {k[2:]: {"tokens": n, "correct": counts[f"c:{k[2:]}"]} for k, n in sorted(counts.items()) if k[:2] == "n:"}
+
+
 def feats_gold(stats):
     """What the gold gives: tokens with any FEATS, and how many verbs and auxiliaries carry FEATS."""
     stats = Counter(stats)
@@ -230,10 +242,18 @@ def write_unavailable(name):
     print(f"{name}: data not available")
 
 
+def trained_treebanks(trained_on):
+    """The treebanks of every training stage of a model: its `treebanks` and those of each `init` stage."""
+    names = list(trained_on["treebanks"])
+    if "init" in trained_on:
+        names += trained_treebanks(trained_on["init"])
+    return list(dict.fromkeys(names))
+
+
 def model_info(model):
-    """The model directory and its training treebanks, from tagger.json."""
+    """The model directory and every treebank it trained on, from tagger.json."""
     config = json.loads((Path(model) / "tagger.json").read_text(encoding="utf-8"))
-    return {"model": Path(model).name, "trained_on": config["trained_on"]["treebanks"]}
+    return {"model": Path(model).name, "trained_on": trained_treebanks(config["trained_on"])}
 
 
 def onnx_label(model):
@@ -268,7 +288,8 @@ def write(name, scores, model=None, surface=None):
     result["engines"].update({
         engine: {"accuracy": round(100 * s["all"][2] / s["all"][1], 2),
                  "unaligned_tokens": s["all"][3],
-                 "feats": feats_result(s["all"][7])}
+                 "feats": feats_result(s["all"][7]),
+                 "per_tag": per_tag(s["all"][8])}
         for engine, s in scores.items()})
     for engine, (tokens, correct, unaligned) in (surface or {}).items():
         result["engines"][engine].update(surface_tokens=tokens, surface_accuracy=round(100 * correct / tokens, 2),
