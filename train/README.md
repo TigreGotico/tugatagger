@@ -131,6 +131,17 @@ Options: `--device cuda|cpu`, `--epochs`, `--patience`, `--batch` (sentences, de
 
 `--word-vectors PATH` starts the word embedding from a fastText or word2vec text file (`.vec`, or `.vec.gz`; the first line is "count dim"). The script reads the first `--vectors-limit` lines (default 200000; the files are sorted by frequency), hashes each word with the `chars-v1` word id, and sets each embedding row to the mean of the vectors of the words that hash to it. Rows with no word keep the random start. The script prints the number of words read and of rows set. The vector dim must equal the word embedding dim (128 by default): pass `--word-dim` with the dim of the file, for example `--word-dim 300` for the fastText `cc.pt.300.vec.gz` vectors. The vectors only start the table that the ONNX graph holds, so the ONNX contract does not change. `tagger.json` records the file name, its sha256, the limit and the rows set in `trained_on.word_vectors`, and `--word-vectors-licence` adds the licence of the vectors to `data_terms`. The fastText Common Crawl and Wikipedia vectors (https://fasttext.cc/docs/en/crawl-vectors.html) are under CC BY-SA 3.0, so pass `--word-vectors-licence "CC BY-SA 3.0"` for them and keep the attribution and share-alike terms in mind for the published model.
 
+## Fine-tune BERTimbau
+
+`bert.py` fine-tunes `neuralmind/bert-base-portuguese-cased` (BERTimbau) for UPOS on the same pooled data, variants and balance weights. BERTimbau is under the MIT licence, and `tagger.json` records it in `data_terms.base_model`. The data terms of the sources apply to the fine-tuned model as for every other model. Only the first WordPiece piece of a word has a label. The learning rate warms up over the first 10 % of the steps and then falls linearly to 0. A sentence of more than `--max-len` pieces is split into runs of whole words.
+
+```bash
+uv pip install --prerelease=allow -e ".[onnx,test,train,train-bert,bert]"
+python -m train.bert --out out/bertimbau --device cuda --fp16 --epochs 4 --patience 2 --time-budget 14400
+```
+
+Options: `--base` (the Hugging Face repo of the pretrained model), `--epochs` (default 4), `--patience`, `--lr` (default 5e-5), `--batch` (chunks, default 16), `--max-len` (pieces of a chunk, default 256), `--fp16`, `--threads`, `--time-budget` (seconds), `--max-sentences`, plus the data options of the other scripts. The script keeps the epoch with the best macro dev UPOS, exports `model.onnx` (opset 17), saves the tokenizer files in the model directory and writes `tagger.json` with the spec `wordpiece-v1`. It stops when the ONNX labels differ from the torch labels on more than 0.1 % of the words of up to 200 test sentences of each dataset. The engine needs the `bert` extra (`tokenizers`) to load the model.
+
 ## Train a CRF model
 
 `crf.py` trains a linear-chain CRF with torch (the `train-bilstm` extra). The emissions are the hashed linear model of the sklearn scripts, from `--features` (`window-v1`, `morph-v1` or `lex-v1`). A transition matrix and start and end vectors score the label path. The loss is the negative log-likelihood of the gold path, with the forward algorithm over batches of padded sentences. Each token has its sample weight from `--balance`. A token with no UPOS is summed out of the gold path. Dev scores use Viterbi decoding, and the epoch with the best macro dev UPOS is kept.
