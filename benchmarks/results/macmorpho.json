@@ -298,6 +298,68 @@
    "accuracy": 92.77,
    "unaligned_tokens": 104,
    "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 5721,
+     "correct": 5477
+    },
+    "ADP": {
+     "tokens": 18235,
+     "correct": 16427
+    },
+    "ADV": {
+     "tokens": 3099,
+     "correct": 2658
+    },
+    "AUX": {
+     "tokens": 3453,
+     "correct": 2812
+    },
+    "CCONJ": {
+     "tokens": 2859,
+     "correct": 2689
+    },
+    "DET": {
+     "tokens": 17333,
+     "correct": 17040
+    },
+    "INTJ": {
+     "tokens": 46,
+     "correct": 22
+    },
+    "NOUN": {
+     "tokens": 24895,
+     "correct": 21815
+    },
+    "NUM": {
+     "tokens": 1831,
+     "correct": 1795
+    },
+    "PRON": {
+     "tokens": 3670,
+     "correct": 3343
+    },
+    "PROPN": {
+     "tokens": 11258,
+     "correct": 9989
+    },
+    "PUNCT": {
+     "tokens": 17202,
+     "correct": 17190
+    },
+    "SCONJ": {
+     "tokens": 1472,
+     "correct": 1175
+    },
+    "SYM": {
+     "tokens": 284,
+     "correct": 284
+    },
+    "VERB": {
+     "tokens": 10299,
+     "correct": 10147
+    }
+   },
    "model": "pt",
    "trained_on": [
     "bosque"

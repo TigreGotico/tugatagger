@@ -679,6 +679,72 @@
    "accuracy": 85.48,
    "unaligned_tokens": 251,
    "feats": null,
+   "per_tag": {
+    "ADJ": {
+     "tokens": 400,
+     "correct": 328
+    },
+    "ADP": {
+     "tokens": 1049,
+     "correct": 959
+    },
+    "ADV": {
+     "tokens": 321,
+     "correct": 276
+    },
+    "AUX": {
+     "tokens": 184,
+     "correct": 165
+    },
+    "CCONJ": {
+     "tokens": 185,
+     "correct": 183
+    },
+    "DET": {
+     "tokens": 841,
+     "correct": 829
+    },
+    "INTJ": {
+     "tokens": 22,
+     "correct": 10
+    },
+    "NOUN": {
+     "tokens": 1462,
+     "correct": 1185
+    },
+    "NUM": {
+     "tokens": 630,
+     "correct": 579
+    },
+    "PRON": {
+     "tokens": 171,
+     "correct": 144
+    },
+    "PROPN": {
+     "tokens": 1488,
+     "correct": 1208
+    },
+    "PUNCT": {
+     "tokens": 1630,
+     "correct": 1630
+    },
+    "SCONJ": {
+     "tokens": 94,
+     "correct": 54
+    },
+    "SYM": {
+     "tokens": 543,
+     "correct": 258
+    },
+    "VERB": {
+     "tokens": 816,
+     "correct": 786
+    },
+    "X": {
+     "tokens": 225,
+     "correct": 6
+    }
+   },
    "surface_tokens": 9632,
    "surface_accuracy": 78.68,
    "surface_unaligned_tokens": 970,

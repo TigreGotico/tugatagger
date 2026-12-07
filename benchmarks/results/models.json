@@ -160,6 +160,14 @@
    "tokens": 7310,
    "size_bytes": 332838
   },
+  "stanza": {
+   "family": "stanza",
+   "speed_source": "measured by benchmarks/models.py",
+   "tokens_per_second": 170,
+   "sentences": 400,
+   "tokens": 7310,
+   "size_bytes": 202191328
+  },
   "onnx:bertimbau-base-ud": {
    "family": "bertimbau",
    "speed_source": "measured by benchmarks/models.py",
@@ -175,14 +183,6 @@
    "sentences": 400,
    "tokens": 7310,
    "size_bytes": 631011257
-  },
-  "stanza": {
-   "family": "stanza",
-   "speed_source": "measured by benchmarks/models.py",
-   "tokens_per_second": 170,
-   "sentences": 400,
-   "tokens": 7310,
-   "size_bytes": 202191328
   }
  },
  "method": "Tokens per second on the raw text of the first 400 UD Bosque test sentences, one sentence per call, one CPU core, fastest of 3 passes after one warm-up pass."
