@@ -17,6 +17,8 @@ uv pip install "tugatagger[onnx]"
 
 The `onnx` extra installs `onnxruntime`, `numpy` and `huggingface_hub`.
 
+Set the environment variable `TUGATAGGER_ONNX_THREADS` to a number to set the intra-op and inter-op thread counts of the ONNX session; without it, `onnxruntime` chooses.
+
 ## Load a model
 
 `model` is a local directory or a Hugging Face repo id. Give `revision` with a repo id, so that the files do not change under you.

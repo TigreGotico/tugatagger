@@ -189,3 +189,20 @@ def test_auto_with_onnx_model_never_loads_brill(model_dir, monkeypatch):
     tagger = TugaTagger("auto", model=str(model_dir))
     assert tagger._brill is None
     assert tagger.tag(SENTENCES[0]) == TugaTagger("onnx", model=str(model_dir)).tag(SENTENCES[0])
+
+
+def test_threads_env_reaches_session_options(model_dir, monkeypatch):
+    import onnxruntime as ort
+    seen = []
+    real = ort.InferenceSession
+
+    def spy(path, options, **kwargs):
+        seen.append((options.intra_op_num_threads, options.inter_op_num_threads))
+        return real(path, options, **kwargs)
+
+    monkeypatch.setattr(ort, "InferenceSession", spy)
+    monkeypatch.setenv("TUGATAGGER_ONNX_THREADS", "3")
+    OnnxTagger.load(str(model_dir))
+    monkeypatch.delenv("TUGATAGGER_ONNX_THREADS")
+    OnnxTagger.load(str(model_dir))
+    assert seen == [(3, 3), (0, 0)]
