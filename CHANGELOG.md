@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.11.0a1](https://github.com/TigreGotico/tugatagger/tree/3.11.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.10.0a2...3.11.0a1)
+
+**Merged pull requests:**
+
+- feat: select a published model by folder name, not by branch [\#138](https://github.com/TigreGotico/tugatagger/pull/138) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.10.0a2](https://github.com/TigreGotico/tugatagger/tree/3.10.0a2) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.10.0a1...3.10.0a2)
@@ -395,10 +403,6 @@
 ## [0.1.0a4](https://github.com/TigreGotico/tugatagger/tree/0.1.0a4) (2026-09-28)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.0a3...0.1.0a4)
-
-**Merged pull requests:**
-
-- ci: run the test suite in CI [\#8](https://github.com/TigreGotico/tugatagger/pull/8) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.1.0a3](https://github.com/TigreGotico/tugatagger/tree/0.1.0a3) (2026-09-26)
 
