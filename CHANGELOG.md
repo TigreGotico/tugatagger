@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.12.0a1](https://github.com/TigreGotico/tugatagger/tree/3.12.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.11.1a1...3.12.0a1)
+
+**Merged pull requests:**
+
+- feat: --init to fine-tune train.bert from a saved tugatagger BERT [\#142](https://github.com/TigreGotico/tugatagger/pull/142) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.11.1a1](https://github.com/TigreGotico/tugatagger/tree/3.11.1a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.11.0a1...3.11.1a1)
@@ -403,10 +411,6 @@
 ## [0.1.1a1](https://github.com/TigreGotico/tugatagger/tree/0.1.1a1) (2026-11-25)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.0a4...0.1.1a1)
-
-**Merged pull requests:**
-
-- fix: tag lexicon words from the tugalex homograph table [\#17](https://github.com/TigreGotico/tugatagger/pull/17) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.1.0a4](https://github.com/TigreGotico/tugatagger/tree/0.1.0a4) (2026-09-28)
 
