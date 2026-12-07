@@ -52,14 +52,22 @@ jobs:
           " "models/$SAFE_REVISION"
           ls -l "models/$SAFE_REVISION"
       - name: Benchmark the model
-        run: .venv/bin/python -m benchmarks.run --dataset $DATASETS --engine $ENGINES --model "models/$SAFE_REVISION"
+        # The committed rows of these datasets are removed first, so the results hold only this run.
+        run: |
+          for name in $DATASETS; do rm -f "benchmarks/results/$name.json"; done
+          .venv/bin/python -m benchmarks.run --dataset $DATASETS --engine $ENGINES --model "models/$SAFE_REVISION"
       - name: Print the scores
         if: always()
         run: .venv/bin/python .github/scripts/benchmark_summary.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Collect the results of this run
+        if: always()
+        run: |
+          mkdir -p scores
+          for name in $DATASETS; do cp "benchmarks/results/$name.json" scores/ 2>/dev/null || true; done
       - name: Upload the results
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: benchmark-${{ env.SAFE_REVISION }}-${{ github.run_id }}
-          path: benchmarks/results/*.json
+          path: scores/
           if-no-files-found: ignore
