@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.9.1a1](https://github.com/TigreGotico/tugatagger/tree/3.9.1a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.9.0a1...3.9.1a1)
+
+**Merged pull requests:**
+
+- fix\(bert\): save weights before export and export from a fresh CPU model [\#131](https://github.com/TigreGotico/tugatagger/pull/131) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.9.0a1](https://github.com/TigreGotico/tugatagger/tree/3.9.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.8.0a1...3.9.0a1)
@@ -399,10 +407,6 @@
 ## [0.0.2a1](https://github.com/TigreGotico/tugatagger/tree/0.0.2a1) (2026-05-29)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.0.1...0.0.2a1)
-
-**Merged pull requests:**
-
-- docs: add docs/ and examples/ [\#2](https://github.com/TigreGotico/tugatagger/pull/2) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.1](https://github.com/TigreGotico/tugatagger/tree/0.0.1) (2026-02-25)
 
