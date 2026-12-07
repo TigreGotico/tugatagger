@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.10.0a2](https://github.com/TigreGotico/tugatagger/tree/3.10.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.10.0a1...3.10.0a2)
+
+**Merged pull requests:**
+
+- ci: the benchmark installs the bert extra [\#134](https://github.com/TigreGotico/tugatagger/pull/134) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.10.0a1](https://github.com/TigreGotico/tugatagger/tree/3.10.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.9.1a1...3.10.0a1)
@@ -399,10 +407,6 @@
 ## [0.1.0a2](https://github.com/TigreGotico/tugatagger/tree/0.1.0a2) (2026-07-30)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.0a1...0.1.0a2)
-
-**Merged pull requests:**
-
-- docs: rewrite README in Simplified Technical English [\#6](https://github.com/TigreGotico/tugatagger/pull/6) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.1.0a1](https://github.com/TigreGotico/tugatagger/tree/0.1.0a1) (2026-06-12)
 
