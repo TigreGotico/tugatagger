@@ -54,6 +54,7 @@ def test_gather_model_quantizes_loads_and_tags(float_dir, tmp_path):
     config = json.loads((out / "tagger.json").read_text())
     assert (config["quantize"], config["quantize_ops"], config["quantized_from"]) == ("int8", ["Gather"], "float")
     assert result["kept"] == "gather"
+    assert config["reduce_range"] is True
     graph = onnx.load(str(out / "model.onnx")).graph
     # onnxruntime quantizes a Gather table per tensor, as uint8.
     assert {i.name: i.data_type for i in graph.initializer}["W_quantized"] == TensorProto.UINT8

@@ -2,7 +2,8 @@
 
     python -m train.quantize_int8 MODEL_DIR OUT_DIR
 
-The weights of MatMul, Gemm and LSTM nodes become per-channel int8. Gather nodes (embedding and hashed
+The weights of MatMul, Gemm and LSTM nodes become per-channel int8 with a reduced range (7 bits), which avoids the
+U8S8 saturation of x86 CPUs without VNNI. Gather nodes (embedding and hashed
 tables) are the second candidate. onnxruntime quantizes a Gather table per tensor, as uint8: the script quantizes with and without them and keeps the variant with
 the higher tag agreement, unless the Gather variant is much smaller and agrees on at least 99.5 % of the tags.
 """
@@ -32,7 +33,7 @@ def graph_ops(model_path: Path) -> Counter:
 
 def quantize(model_path: Path, out_path: Path, op_types: List[str]) -> None:
     quantize_dynamic(str(model_path), str(out_path), op_types_to_quantize=op_types, per_channel=True,
-                     weight_type=QuantType.QInt8)
+                     reduce_range=True, weight_type=QuantType.QInt8)
 
 
 def gold_sentences(count: int) -> Dict[str, List[List[str]]]:
@@ -116,6 +117,7 @@ def run(model_dir: Path, out_dir: Path, gather: str = "auto", sentences: int = 3
     config = json.loads((out_dir / "tagger.json").read_text(encoding="utf-8"))
     config["quantize"] = "int8"
     config["quantize_ops"] = best["op_types"]
+    config["reduce_range"] = True
     config["quantized_from"] = model_dir.name
     (out_dir / "tagger.json").write_text(json.dumps(config, ensure_ascii=False), encoding="utf-8")
     result = {"folder": model_dir.name, "kept": keep, "float_size": folder_size(model_dir),
