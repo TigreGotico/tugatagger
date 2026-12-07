@@ -278,44 +278,84 @@ def _files(ds: Dataset, *patterns: str) -> List[Path]:
 
 _TOK = re.compile(r"<tok\b([^>]*)>([^<]*)</tok>")
 _CTAG = re.compile(r'\bctag="([^"]*)"')
-_SENT_XML = re.compile(r'<s(?: id="([^"]*)")?>(.*?)</s>', re.S)
+_SENT_XML = re.compile(r'<s id="([^"]*)"[^>]*>(.*?)</s>', re.S)
+_UPOS = frozenset("ADJ ADP ADV AUX CCONJ DET INTJ NOUN NUM PART PRON PROPN PUNCT SCONJ SYM VERB X".split())
+
+
+_NO_WORD = re.compile(r"\W+$")
+
+
+def _cintil_word(form: str) -> str:
+    """Remove the CINTIL marks from a token.
+
+    A multiword token has "de_" + "o" and "encontrá#" + "-la". A punctuation token has `*` for a
+    missing space before it or after it (`,*`, a leading `*` or backslash and `*`).
+    """
+    if _NO_WORD.match(form):
+        return form.removeprefix("\\").removeprefix("*").removesuffix("*") or form
+    if len(form) > 1:
+        form = form.removesuffix("_").removesuffix("#")
+        if form[0] == "-" and form[1:2].isalpha():
+            form = form[1:]
+    return form
 
 
 def read_cintil_definitions(ds: Dataset) -> List[Sentence]:
-    """XCES variant: `<s id=..>` holds `<tok base= ctag= msd=>form</tok>`, and `markedTerm` elements wrap some of them."""
+    """LX-Definitions XML (LT4ELAna DTD): `<s id=..>` holds `<tok base= ctag= msd=>form</tok>`, and `markedTerm` elements wrap some of them."""
     sentences = []
     for path in _files(ds, "*.xml"):
-        for n, (sid, body) in enumerate(_SENT_XML.findall(path.read_text(encoding="utf-8"))):
-            pairs = [(html.unescape(form), _CTAG.search(attrs).group(1)) for attrs, form in _TOK.findall(body)]
-            sentences.append(_sentence(ds, f"{path.stem}-{sid or n}", pairs))
+        for sid, body in _SENT_XML.findall(path.read_text(encoding="utf-8")):
+            pairs = [(_cintil_word(html.unescape(form)), _CTAG.search(attrs).group(1)) for attrs, form in _TOK.findall(body)]
+            if pairs:
+                sentences.append(_sentence(ds, f"{path.stem}-{sid}", pairs))
     return sentences
 
 
-def read_cintil_corpus(ds: Dataset) -> List[Sentence]:
-    """XML files with one `<s>` per sentence and tab-separated columns token, lemma, POS#inflection, entity tag.
+_COL_SENT = re.compile(r'<s\b[^>]*?\bid="(\d+)"')
 
-    The '#' between POS and inflection and the tab separator are not in the saved format notes.
+
+def read_cintil_corpus(ds: Dataset) -> List[Sentence]:
+    """CINTIL `.col` files (Latin-1): `<s id=..>` ... `</s>` around lines of token, lemma, `POS#inflection`, entity tag.
+
+    The tag NONL marks a speaker label or a pause, and its tokens are dropped.
     """
-    sentences, pairs = [], []
-    for path in _files(ds, "*.xml", "*.txt"):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            if line.startswith("</s>"):
-                if pairs:
-                    sentences.append(_sentence(ds, f"{path.stem}-{len(sentences)}", pairs))
-                pairs = []
-            elif not line.startswith("<"):
+    sentences, pairs, sid = [], [], None
+    for path in _files(ds, "*.col"):
+        part = re.search("SPOKEN|WRITTEN", path.name).group().lower()
+        for line in path.read_text(encoding="latin-1").split("\n"):
+            line = line.rstrip("\r")
+            if "\t" in line:
                 cols = line.split("\t")
-                if len(cols) >= 3:
-                    pairs.append((cols[0], cols[2].split("#")[0]))
+                tag = cols[2].split("#")[0] if len(cols) > 2 else ""
+                if sid is None or tag == "NONL":
+                    continue
+                pairs.append((_cintil_word(cols[0]), tag))
+            elif m := _COL_SENT.search(line):
+                sid = m.group(1)
+            elif "</s>" in line:
+                if pairs:
+                    sentences.append(_sentence(ds, f"{part}-{sid}", pairs))
+                sid, pairs = None, []
     return sentences
 
 
 def read_cintil_upos(ds: Dataset) -> List[Sentence]:
-    """The notes name no file layout. The CINTIL-UD paper names the UD format, so the files are read as CoNLL-U."""
-    sentences = []
-    for path in _files(ds, "*.conllu"):
-        with open(path, encoding="utf-8") as handle:
-            sentences += parse_conllu(handle)
+    """`cintil-upos-contracted.tsv`: token TAB UPOS, a blank line ends a sentence.
+
+    A contraction is one token with the tags of its words ("ao	ADP+DET"). The gold keeps the tag of the
+    first word, as the surface score of the UD treebanks does. A tag that is not a UPOS has no UPOS.
+    """
+    sentences, tokens, tags = [], [], []
+    for path in _files(ds, "cintil-upos-contracted.tsv"):
+        for line in path.read_text(encoding="utf-8").split("\n") + [""]:
+            if line:
+                form, tag = line.split("\t")
+                upos = tag.split("+")[0]
+                tokens.append((_cintil_word(form), upos if upos in _UPOS else None, {}))
+                tags.append(tag)
+            elif tokens:
+                sentences.append(Sentence(f"cintil-upos-{len(sentences)}", tokens, tuple(tags)))
+                tokens, tags = [], []
     return sentences
 
 
@@ -432,36 +472,36 @@ DATASETS: Dict[str, Dataset] = {d.name: d for d in [
             tagset="cordial_sin", every=10,
             urls=("http://teitok.clul.ul.pt/synapse/PDF/annotation_corpus.zip",)),
     *[Dataset(name, "", "", license, "", variety, evidence, reader=reader, tagset=tagset, access=access, gap=gap,
-              documented=documented, split="all", unavailable=gap if reader is None else "")
-      for name, license, variety, evidence, reader, tagset, access, gap, documented in [
+              documented=documented, split="all" if every == 1 else f"one sentence in {every} (no split in the corpus)", every=every, unavailable=gap if reader is None else "")
+      for name, license, variety, evidence, reader, tagset, access, gap, documented, every in [
           ("cintil-definitions", "CC BY 3.0", "pt-PT", "PORTULAN CLARIN page: geographic coverage Portugal",
            read_cintil_definitions, "cintil",
-           "PORTULAN CLARIN, CC BY click-through licence, no account: https://portulanclarin.net/repository/download/2f2a00e4b92f11e1a404080027e73ea2eccd095ad8b0407989b2adb143ab6095/",
-           "The ctag set is the CINTIL set of the concordancer tables. No standalone tagset document is saved", True),
+           "PORTULAN CLARIN, CC BY click-through licence, no account: https://portulanclarin.net/repository/download/2f2a00e4b92f11e1a404080027e73ea2eccd095ad8b0407989b2adb143ab6095/ . The variable names the folder of LX-Definitions (the XML files sit below `resource/`)",
+           "The ctag set is the CINTIL set of the concordancer tables. No standalone tagset document is saved. Tag PP (492 tokens) and EADR (8) have no UPOS", True, 3),
           ("cintil-upos", "CC BY-NC-ND", "pt-PT", "PORTULAN CLARIN page: geographic coverage Portugal",
            read_cintil_upos, "",
-           "PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/",
-           "The page has no format document or sample. The reader assumes CoNLL-U", False),
+           "PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/ . The variable names the folder that holds `cintil-upos-contracted.tsv`",
+           "Contracted file only. A contraction has the tag of its first word. Tag INT (124 tokens) has no UPOS", True, 10),
           ("cintil-corpus", "ELRA end-user licence, academic non-commercial use", "pt-PT",
            "PORTULAN CLARIN page: geographic coverage Portugal",
            read_cintil_corpus, "cintil",
-           "PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/",
-           "The notes give four columns and no sample: the tab separator and the '#' between POS and inflection are assumed", False),
+           "PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/ . The variable names the folder that holds the two `.col` files (`archive/`)",
+           "Tags that the CINTIL table does not cover (FRAG, PL, EL, EMP, Simp, Pimp, NP, UNIT and others) have no UPOS. Tokens of tag NONL are dropped", True, 10),
           ("cetempublico", "Free to registered users, research use only (Leia-me)", "pt-PT",
            "Linguateca page: European Portuguese, Público", read_palavras, "acdc_palavras",
            "Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version",
-           "No raw vertical sample is saved: the column order word, lemma, pos follows the CWB attribute list of the AC/DC page", False),
+           "No raw vertical sample is saved: the column order word, lemma, pos follows the CWB attribute list of the AC/DC page", False, 1),
           ("cetenfolha", "Free text by FTP, licence text not found", "pt-BR",
            "Linguateca page: Folha de S. Paulo 1994", read_palavras, "acdc_palavras",
            "FTP at cetempublico.linguateca.pt with the credentials on the CETENFolha page of Linguateca. The plain text has no POS: the reader needs a PALAVRAS vertical version",
-           "No annotated vertical documentation for CETENFolha is saved: the layout of CETEMPúblico is assumed", False),
+           "No annotated vertical documentation for CETENFolha is saved: the layout of CETEMPúblico is assumed", False, 1),
           ("c-oral-rom", "Academic non-commercial use", "pt-PT",
            "PORTULAN CLARIN page: geographic coverage Portugal", None, "",
            "PORTULAN CLARIN, click-through licence, no account (C-ORAL-ROM_EXM): https://portulanclarin.net/repository/download/362a2020cf5711e1a404080027e73ea28eaaf998e9aa47739841451ea4e16f51/",
-           "No sample lines or file names, and no tagset document (Mendes, Amaro and Nascimento 2004 is not saved)", False),
+           "No sample lines or file names, and no tagset document (Mendes, Amaro and Nascimento 2004 is not saved)", False, 1),
           ("colonia", "Not verified", "historical, mixed",
            "Zampieri and Becker 2013: 52 Brazilian texts and 48 European texts", read_colonia, "colonia",
            "The host corporavm.uni-koeln.de did not answer. The AC/DC copy at https://www.linguateca.pt/acesso/corpus.php?corpus=COLONIA is PALAVRAS-tagged, not TreeTagger",
-           "No file samples or host: three columns token, tag, lemma follow the paper. One file layout is assumed", False),
+           "No file samples or host: three columns token, tag, lemma follow the paper. One file layout is assumed", False, 1),
       ]],
 ]}
