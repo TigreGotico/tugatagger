@@ -8,9 +8,8 @@ run tags the 400 sentences once to warm up, then three times, and keeps the fast
 token count is the number of gold surface tokens, so every engine divides the same number by its own time.
 
 Size is the bytes on disk of what the engine loads: the model directory for `onnx`, the
-installed files of the Python packages for `rules` and `brill`. spaCy and Stanza are not installed
-in the benchmark environment. Their rows hold the numbers recorded when they were benchmarked
-(RECORDED), with the source in `speed_source`.
+installed files of the Python packages for `rules` and `brill`, the model package for `spacy` and
+the downloaded `pt` resources for `stanza`.
 
 A run replaces the rows it measures and keeps the others.
 """
@@ -32,24 +31,25 @@ FAMILIES = {"rules": "rules", "rules+tugamorph+lexicon": "rules", "brill": "bril
 ONNX_FAMILIES = ("bertimbau", "bilstm", "nupyml", "linearsvc", "mlp", "logreg")
 PACKAGES = {"rules": ("tugatagger",), "rules+tugamorph+lexicon": ("tugatagger", "tugamorph", "tugalex")}
 
-# Recorded when the engine was benchmarked on the same 400 sentences, on a shared and busy machine, one sentence per call.
-RECORDED = {
-    "spacy": {"family": "spacy", "tokens_per_second": 1253, "speed_source": "PR #95, one sentence per call, shared machine",
-              "size_bytes": 630966547, "size_source": "the installed pt_core_news_lg 3.8.0 directory"},
-    "stanza": {"family": "stanza", "tokens_per_second": 124, "speed_source": "PR #95, one sentence per call, shared machine",
-               "size_bytes": None, "size_source": "not installed in the benchmark environment"},
-}
-
-
 def package_bytes(names):
     """Bytes of the installed files of the named distributions."""
     return sum(f.locate().stat().st_size for name in names for f in importlib.metadata.files(name) or ()
                if f.locate().is_file() and ".dist-info" not in f.parts[0] and "__pycache__" not in f.parts)
 
 
+def dir_bytes(path):
+    return sum(p.stat().st_size for p in Path(path).rglob("*") if p.is_file())
+
+
 def size_bytes(engine, model):
     if model:
         return sum(p.stat().st_size for p in Path(model).iterdir() if p.is_file())
+    if engine == "spacy":
+        import spacy
+
+        return dir_bytes(spacy.util.get_package_path("pt_core_news_lg"))
+    if engine == "stanza":
+        return dir_bytes(Path.home() / "stanza_resources" / "pt")
     if engine == "brill":
         from brill_postaggers import BrillPostagger
 
@@ -82,7 +82,7 @@ def worker(engine, model):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--engine", nargs="*", default=[], choices=[e for e in FAMILIES if e not in RECORDED])
+    parser.add_argument("--engine", nargs="*", default=[], choices=list(FAMILIES))
     parser.add_argument("--model", nargs="*", default=[], help="onnx model directories")
     parser.add_argument("--worker")
     parser.add_argument("--worker-model")
@@ -100,7 +100,6 @@ def main():
         family = FAMILIES[engine] if model is None else next(f for f in ONNX_FAMILIES if label.startswith(f"onnx:{f}"))
         result["models"][label] = {"family": family, "speed_source": "measured by benchmarks/models.py", **row}
         print(f"{label}: {row['tokens_per_second']} tokens/s, {row['size_bytes']} bytes")
-    result["models"].update(RECORDED)
     result["method"] = (f"Tokens per second on the raw text of the first {SENTENCES} UD Bosque test sentences, one sentence per call, "
                         f"one CPU core, fastest of {PASSES} passes after one warm-up pass.")
     RESULT.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
