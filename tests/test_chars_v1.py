@@ -94,3 +94,54 @@ def test_word_vectors_start_the_word_embedding(tmp_path, capsys):
     assert (read, rows) == (3, 2)
     assert sha == hashlib.sha256(vec.read_bytes()).hexdigest()
     assert "read 3 words from tiny.vec, set 2 of 1000 embedding rows" in capsys.readouterr().out
+
+
+def tiny_batch():
+    feats = get_spec("chars-v1")(["O", "gato", "preto", "."], DIM, CHARS)
+    return {n: torch.from_numpy(a)[None] for n, a in feats.items()}
+
+
+def test_word_dropout_hides_about_p_of_the_ids_in_train_mode_only():
+    from train.bilstm_chars import DROPPED, drop_ids
+    ids = torch.arange(1, 20001).reshape(1, 20000)
+    torch.manual_seed(0)
+    dropped = (drop_ids(ids, 0.25) == DROPPED).float().mean().item()
+    assert 0.24 < dropped < 0.26
+    morph = torch.arange(1, 6001).reshape(1, 200, 30)
+    out = drop_ids(morph, 0.5)
+    assert ((out == DROPPED).all(-1) | (out == morph).all(-1)).all()  # a token drops all its morph ids or none
+
+    model = CharBiLSTMTagger(len(CHARS) + 2, len(LABELS), dim=DIM, char_emb=8, char_hidden=8, word_emb=8, hidden=8, dropout=0.0)
+    model.word_dropout = 1.0
+    seen = []
+    model.word_emb.register_forward_hook(lambda m, args, out: seen.append(args[0]))
+    batch = tiny_batch()
+    model.train()(**batch)
+    assert seen[-1].eq(DROPPED).all()
+    model.eval()(**batch)
+    assert seen[-1].equal(batch["words"])
+
+
+def test_crf_viterbi_on_the_onnx_model_equals_torch_viterbi(tmp_path):
+    from train.bilstm_chars import onnx_paths, path_scores
+    import onnxruntime as ort
+    torch.manual_seed(0)
+    model = CharBiLSTMTagger(len(CHARS) + 2, len(LABELS), dim=DIM, char_emb=8, char_hidden=8, word_emb=8, hidden=8,
+                             crf=True).eval()
+    with torch.no_grad():  # strong transitions, so that the path differs from the argmax
+        model.trans.copy_(torch.randn(len(LABELS), len(LABELS)) * 5)
+        model.start.copy_(torch.randn(len(LABELS)))
+        model.end.copy_(torch.randn(len(LABELS)))
+    export(model, "chars-v1", {"dim": DIM, "chars": CHARS}, tmp_path)
+    session = ort.InferenceSession(str(tmp_path / "model.onnx"), providers=["CPUExecutionProvider"])
+    assert [i.name for i in session.get_inputs()] == ["chars", "words"]
+    assert set(path_scores(model)) == {"transitions", "start", "end"}
+    items = [(get_spec("chars-v1")(tokens, DIM, CHARS), np.zeros(len(tokens), np.int64), 1.0)  # sorted by length, as main does
+             for tokens in (["Ela", "corre"], ["Lisboa", "é", "bonita"], ["O", "gato", "preto", "."])]
+    onnx_pred, torch_pred = onnx_paths(session, model, items)
+    assert onnx_pred.tolist() == torch_pred.tolist() and len(onnx_pred) == 9
+    paths = [model.decode(torch.ones(1, len(y), dtype=torch.bool), **{n: torch.from_numpy(a)[None] for n, a in f.items()})[0]
+             for f, y, _ in items]
+    assert torch.cat(paths).tolist() == onnx_pred.tolist()
+    logits = np.concatenate([session.run(["logits"], {n: a[None] for n, a in f.items()})[0][0].argmax(-1) for f, _, _ in items])
+    assert logits.tolist() != onnx_pred.tolist()

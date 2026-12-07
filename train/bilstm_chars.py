@@ -2,11 +2,13 @@
 
     python -m train.bilstm_chars --out out/bilstm-chars [--device cuda] [--epochs 30]
         [--cell lstm|gru] [--unidirectional] [--char-encoder rnn|cnn] [--time-budget 3600]
-        [--sources ...] [--exclude ...] [--variant full] [--balance sqrt] [--max-sentences N]
+        [--word-dropout P] [--crf] [--sources ...] [--exclude ...] [--variant full] [--balance sqrt] [--max-sentences N]
 
 Each word goes through a char embedding and a char encoder (a BiLSTM or CNN, masked max pool), and joins a hashed
 lower-case word embedding. A 2-layer sentence encoder (LSTM or GRU) gives the UPOS logits. Training stops after
 `--patience` epochs with no gain in macro dev UPOS, or at the time budget, and keeps the best epoch.
+`--word-dropout P` hides the word and morph ids of a token with probability P in training. `--crf` adds a
+linear-chain CRF on the logits: the loss is the CRF NLL, and `tagger.json` carries the Viterbi path scores.
 Torch is for training only: the inference engine never imports it.
 """
 import argparse
@@ -27,8 +29,10 @@ from torch import nn
 from torch.nn.utils.rnn import pack_padded_sequence, pad_packed_sequence
 
 from benchmarks.datasets import DATASETS, UD_RELEASE
+from tugatagger.onnx_engine import viterbi
 from tugatagger.features import CHARS_V1_WIDTH, SPEC_PACKAGES, get_spec
 from train.common import accuracy, macro
+from train.crf import path_nll, viterbi_paths
 from train.data import add_args as data_args, build, chosen, in_domain, restricted, table, weights
 
 DIM = 2 ** 17
@@ -37,11 +41,20 @@ MIN_CHAR_COUNT = 3
 # torch and ORT LSTM kernels may flip a near-tied argmax.
 MIN_AGREEMENT = 99.9
 IGNORE = -100
+# Hashed ids fill [0, DIM), so no row is free: id 0 is the row of a dropped word. It is also the row of padding and
+# of the words that hash to 0; the export and the inference spec are unchanged.
+DROPPED = 0
+
+
+def drop_ids(ids, p):
+    """`ids` [B, T, ...] with each token's ids set to DROPPED with probability p (one draw per token)."""
+    hide = torch.rand(ids.shape[:2], device=ids.device) < p
+    return ids.masked_fill(hide.reshape(*hide.shape, *[1] * (ids.dim() - 2)), DROPPED)
 
 
 class CharBiLSTMTagger(nn.Module):
     def __init__(self, n_chars, n_labels, dim=DIM, cell="lstm", bidirectional=True, char_encoder="rnn",
-                 morph=False, char_emb=48, char_hidden=64, word_emb=128, hidden=256, layers=2, dropout=0.3):
+                 morph=False, crf=False, char_emb=48, char_hidden=64, word_emb=128, hidden=256, layers=2, dropout=0.3):
         super().__init__()
         self.morph_emb = nn.Embedding(dim, word_emb) if morph else None
         rnn = {"lstm": nn.LSTM, "gru": nn.GRU}[cell]
@@ -56,6 +69,12 @@ class CharBiLSTMTagger(nn.Module):
         self.sentence = rnn(ways * char_hidden + word_emb * (2 if morph else 1), hidden, num_layers=layers, batch_first=True,
                             bidirectional=bidirectional, dropout=dropout)
         self.out = nn.Linear(ways * hidden, n_labels)
+        self.word_dropout = 0.0
+        self.crf = crf
+        if crf:
+            self.trans = nn.Parameter(torch.zeros(n_labels, n_labels))
+            self.start = nn.Parameter(torch.zeros(n_labels))
+            self.end = nn.Parameter(torch.zeros(n_labels))
 
     def forward(self, chars, words, morph=None, lengths=None):
         """chars [B, T, 24], words [B, T], morph [B, T, 30] -> logits [B, T, n_labels]. `lengths` packs a padded batch."""
@@ -68,6 +87,10 @@ class CharBiLSTMTagger(nn.Module):
             states = torch.relu(self.char_cnn(emb.transpose(1, 2))).transpose(1, 2)
         states = states.masked_fill((flat == 0).unsqueeze(-1), -1e4)
         word_chars = states.max(dim=1).values.reshape(b, t, -1)
+        if self.training and self.word_dropout:
+            words = drop_ids(words, self.word_dropout)
+            if morph is not None:
+                morph = drop_ids(morph, self.word_dropout)
         parts = [word_chars, self.word_emb(words)]
         if self.morph_emb is not None:
             parts.append(self.morph_emb(morph).mean(dim=2))
@@ -78,6 +101,10 @@ class CharBiLSTMTagger(nn.Module):
             packed = pack_padded_sequence(x, lengths.cpu(), batch_first=True, enforce_sorted=False)
             x, _ = pad_packed_sequence(self.sentence(packed)[0], batch_first=True, total_length=t)
         return self.out(self.drop(x))
+
+    def decode(self, mask, **inputs):
+        """Viterbi paths [B, T] of a CRF model; `mask` [B, T] marks the real tokens."""
+        return viterbi_paths(self(**inputs), mask, self.trans, self.start, self.end)
 
 
 def char_vocab(train):
@@ -151,21 +178,44 @@ def batches(items, size, shuffle, rng):
         yield {n: torch.from_numpy(a) for n, a in feats.items()}, lengths, torch.from_numpy(gold), torch.from_numpy(weight)
 
 
+def length_mask(lengths, t):
+    return torch.arange(t) < lengths[:, None]
+
+
 @torch.no_grad()
 def predict(model, items, device, size=16):
     """(predicted ids, gold ids) over the tagged tokens of `items`."""
     model.eval()
     pred, gold = [], []
     for feats, lengths, y, _ in batches(items, size, False, None):
-        logits = model(**{n: a.to(device) for n, a in feats.items()}, lengths=lengths)
+        feats = {n: a.to(device) for n, a in feats.items()}
+        if model.crf:
+            path = model.decode(length_mask(lengths, y.shape[1]).to(device), **feats, lengths=lengths)
+        else:
+            path = model(**feats, lengths=lengths).argmax(-1)
         keep = y != IGNORE
-        pred.append(logits.argmax(-1).cpu()[keep])
+        pred.append(path.cpu()[keep])
         gold.append(y[keep])
     return torch.cat(pred).numpy(), torch.cat(gold).numpy()
 
 
 def dev_scores(model, dev, device):
     return {name: accuracy(*predict(model, items, device)) for name, items in dev.items()}
+
+
+def path_scores(model):
+    return {"transitions": model.trans.tolist(), "start": model.start.tolist(), "end": model.end.tolist()}
+
+
+def onnx_paths(session, model, items):
+    """(ONNX predictions, torch predictions) over the tagged tokens of `items`, one sentence per run."""
+    scores = [np.array(v) for v in path_scores(model).values()] if model.crf else None
+    onnx_pred = []
+    for f, y, _ in items:
+        logits = session.run(["logits"], {n: a[None] for n, a in f.items()})[0][0]
+        path = viterbi(logits, *scores) if model.crf else logits.argmax(-1)
+        onnx_pred.append(np.asarray(path)[y != IGNORE])
+    return np.concatenate(onnx_pred), predict(model, items, torch.device("cpu"))[0]
 
 
 def export(model, spec, params, path: Path):
@@ -193,6 +243,9 @@ def main():
     parser.add_argument("--vectors-limit", type=int, default=200000, help="words to read from --word-vectors, most frequent first")
     parser.add_argument("--word-vectors-licence", help="licence of --word-vectors, recorded in data_terms")
     parser.add_argument("--word-dim", type=int, help="dim of the word embeddings (default 128); set it to the vector dim")
+    parser.add_argument("--word-dropout", type=float, default=0.0, metavar="P",
+                        help="in training, hide the word and morph ids of a token with probability P")
+    parser.add_argument("--crf", action="store_true", help="linear-chain CRF on the logits, decoded with Viterbi")
     parser.add_argument("--patience", type=int, default=3)
     parser.add_argument("--gpu-memory-gb", type=float, help="hard cap on the GPU memory of this process, for a shared GPU")
     parser.add_argument("--max-len", type=int, default=128, help="cut longer training sentences into pieces of this many tokens")
@@ -229,9 +282,12 @@ def main():
     print(f"{len(train)} train sentences, {len(labels)} labels, {len(chars)} chars")
 
     arch = {"cell": args.cell, "bidirectional": not args.unidirectional, "char_encoder": args.char_encoder, "morph": args.morph}
+    if args.crf:
+        arch["crf"] = True
     if args.word_dim:
         arch["word_emb"] = args.word_dim
     model = CharBiLSTMTagger(len(chars) + 2, len(labels), **arch)
+    model.word_dropout = args.word_dropout
     vectors = None
     if args.word_vectors:
         vectors = init_word_embedding(model.word_emb, args.word_vectors, params, args.vectors_limit)
@@ -245,7 +301,11 @@ def main():
         for feats, lengths, y, w in batches(train, args.batch, True, rng):
             y, w = y.to(device), w.to(device)
             logits = model(**{n: a.to(device) for n, a in feats.items()}, lengths=lengths)
-            loss = (nn.functional.cross_entropy(logits.transpose(1, 2), y, ignore_index=IGNORE, reduction="none") * w).sum()
+            if args.crf:
+                mask = length_mask(lengths, y.shape[1]).to(device)
+                loss = (path_nll(logits, mask, y, model.trans, model.start, model.end) * w[:, 0]).sum()
+            else:
+                loss = (nn.functional.cross_entropy(logits.transpose(1, 2), y, ignore_index=IGNORE, reduction="none") * w).sum()
             loss = loss / (y != IGNORE).sum().clamp(min=1)
             optimizer.zero_grad()
             loss.backward()
@@ -278,12 +338,13 @@ def main():
     nc = restricted(sources)
     config = {
         "labels": labels,
+        **({"decode": "viterbi", **path_scores(model)} if args.crf else {}),
         "features": {"name": spec, "params": params,
                      **{package: version(package) for package in SPEC_PACKAGES.get(spec, ())}},
         "trained_on": {"ud_release": UD_RELEASE, "treebanks": sources, "seed": args.seed,
                        "split": "train part of each dataset (train/data.py)", "selection": "macro dev UPOS over the datasets",
                        "variant": args.variant, "balance": args.balance, "weights": {k: round(v, 4) for k, v in wmap.items()},
-                       "max_sentences": args.max_sentences, "skipped": data.skipped, "datasets": data.rows,
+                       "word_dropout": args.word_dropout, "max_sentences": args.max_sentences, "skipped": data.skipped, "datasets": data.rows,
                        "tokens": sum(tokens.values()), "epochs_run": len(history), "dev_history": history,
                        "model": f"torch {torch.__version__}, hashed word embedding, 2-layer sentence encoder of 256 units",
                        "architecture": arch,
@@ -307,10 +368,7 @@ def main():
     agreement = {}
     for name, items in test.items():
         checked = sorted(items[:200], key=lambda item: len(item[1]))
-        torch_pred = predict(model.cpu(), checked, torch.device("cpu"))[0]
-        onnx_pred = np.concatenate([
-            session.run(["logits"], {n: a[None] for n, a in f.items()})[0][0].argmax(-1)[y != IGNORE]
-            for f, y, _ in checked])
+        onnx_pred, torch_pred = onnx_paths(session, model.cpu(), checked)
         agreement[name] = accuracy(onnx_pred, torch_pred)
     config["metrics"]["onnx_torch_agreement"] = agreement
     tagger_json.write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

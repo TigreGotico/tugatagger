@@ -418,3 +418,22 @@ def test_torch_script_keeps_tagger_json_when_parity_fails(tmp_path, monkeypatch,
     config = json.loads((tmp_path / "tagger.json").read_text())
     assert config["labels"] == sorted({t for _, tags in EXAMPLES for t in tags})
     assert config["metrics"]["onnx_torch_agreement"] == {"bosque": 0.0}
+
+
+def test_bilstm_crf_writes_the_viterbi_scores_the_engine_reads(tmp_path, monkeypatch):
+    pytest.importorskip("torch")
+    from train import bilstm_chars as module
+    pooled = {"bosque": {"train": EXAMPLES, "dev": [(["A", "gata", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])],
+                         "test": [(["O", "gato", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])]}}
+    monkeypatch.setattr(module, "build", lambda sources, seed, cap: guard(pooled, ["bosque"]))
+    monkeypatch.setattr("sys.argv", ["x", "--out", str(tmp_path), "--threads", "1", "--no-morph", "--epochs", "1",
+                                     "--crf", "--word-dropout", "0.3"])
+    module.main()
+    config = json.loads((tmp_path / "tagger.json").read_text())
+    n = len(config["labels"])
+    assert config["decode"] == "viterbi"
+    assert (len(config["transitions"]), len(config["transitions"][0]), len(config["start"]), len(config["end"])) == (n, n, n, n)
+    assert config["trained_on"]["word_dropout"] == 0.3
+    assert config["metrics"]["onnx_torch_agreement"] == {"bosque": 100.0}
+    from tugatagger.onnx_engine import OnnxTagger
+    assert OnnxTagger.load(str(tmp_path)).path_scores is not None
