@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.12.1a1](https://github.com/TigreGotico/tugatagger/tree/3.12.1a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.12.0a1...3.12.1a1)
+
+**Merged pull requests:**
+
+- fix: align tokenizer tokens with UD gold tokens [\#144](https://github.com/TigreGotico/tugatagger/pull/144) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.12.0a1](https://github.com/TigreGotico/tugatagger/tree/3.12.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.11.1a1...3.12.0a1)
@@ -403,10 +411,6 @@
 ## [0.1.1a2](https://github.com/TigreGotico/tugatagger/tree/0.1.1a2) (2026-11-29)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.1a1...0.1.1a2)
-
-**Merged pull requests:**
-
-- docs: add docs/index.md [\#19](https://github.com/TigreGotico/tugatagger/pull/19) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.1.1a1](https://github.com/TigreGotico/tugatagger/tree/0.1.1a1) (2026-11-25)
 
