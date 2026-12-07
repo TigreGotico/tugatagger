@@ -13,6 +13,7 @@ The `onnx` engine tags with a trained model in the ONNX format. One model file a
 
 ```bash
 uv pip install "tugatagger[onnx]"
+uv pip install "tugatagger[onnx,bert]"   # adds tokenizers, for the best model of `auto`
 ```
 
 The `onnx` extra installs `onnxruntime`, `numpy` and `huggingface_hub`.
@@ -46,12 +47,15 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 `auto` loads the `model` argument. Without it, `auto` tries the models in `tugatagger.DEFAULT_MODELS` in order. Each item is a pair of a folder name of `TigreGotico/tugatagger-models` and a pinned commit of its `main` branch. The order is:
 
-1. A `morph-v1` model. It loads only when `tugamorph` is installed.
-2. A `window-v1` model. It needs no `tugamorph`.
-3. The Brill tagger, when no model loads and the `brill` extra is installed.
-4. The `rules` engine, when nothing above loads.
+1. `bertimbau-base-ud-bosque`, a BERTimbau model of 434 MB. It needs the `bert` extra.
+2. `linearsvc-morph-v1-clean`, a `morph-v1` model of 18 MB. It needs `tugamorph`.
+3. `linearsvc-window-v1-clean-2e16-int16`, a `window-v1` model of 2.2 MB. It needs no extra package.
+4. The Brill tagger, when no model loads and the `brill` extra is installed.
+5. The `rules` engine, when nothing above loads.
 
-`auto` uses the first model that loads. `DEFAULT_MODELS` holds one model, a `morph-v1` model, so `auto` uses it when `onnxruntime`, `huggingface_hub` and `tugamorph` are installed. Without them, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning. A `window-v1` model for installs without `tugamorph` is not yet in the list.
+`auto` uses the first model that loads. For the best model, install `tugatagger[onnx,bert]`. The first load downloads 434 MB. Without `tokenizers`, `auto` skips the BERTimbau model before it downloads the large file, and uses the `morph-v1` model when `tugamorph` is installed, else the `window-v1` model. Without `onnxruntime` and `huggingface_hub`, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning.
+
+In the TugaTagger benchmark (the `benchmark.yml` workflow), `bertimbau-base-ud-bosque` scores a higher UPOS accuracy than Stanza on all 14 datasets on gold tokens, and on all 10 datasets that have a raw-text score. The comparison is not like for like. The BERTimbau model trained on the train part of seven UD treebanks (Bosque, GSD, PetroGold, Porttinari, DANTEStocks, PortJur and Alienista), and the default Stanza model trained on Bosque only.
 
 ### The published models
 
@@ -67,10 +71,11 @@ The repo is `TigreGotico/tugatagger-models`. Each model is one folder on the `ma
 | `bilstm-morph-v1-clean` | BiLSTM | `chars-morph-v1` | 146 MB |
 | `bilstm-morph-v1-ud` | BiLSTM | `chars-morph-v1` | 146 MB |
 | `bilstm-morph-v1-ud-wd` | BiLSTM | `chars-morph-v1` | 146 MB |
+| `bertimbau-base-ud-bosque` | BERTimbau base | `wordpiece-v1`, needs the `bert` extra | 434 MB |
 | `bertimbau-base-bosque` | BERTimbau base | `wordpiece-v1`, needs the `bert` extra | 434 MB |
 | `bertimbau-base-ud` | BERTimbau base | `wordpiece-v1`, needs the `bert` extra | 434 MB |
 
-`auto` loads the first one. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
+`auto` loads the first model of `DEFAULT_MODELS` that loads, see the order above. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
 
 ```python no-run
 from tugatagger import TugaTagger
@@ -82,7 +87,7 @@ The first load downloads the model to the Hugging Face cache. When the download 
 
 Data terms: the training data includes Mac-Morpho and Tycho Brahe. Tycho Brahe allows academic and pedagogic use only, with no commercial use and no redistribution, and the commercial terms of Mac-Morpho are not verified, so check them before a commercial use. The `data_terms` key of each `tagger.json` lists the terms, and its `non_commercial_note` key names these datasets.
 
-A missing optional package is not an error for a default model. When `onnxruntime` or `tugamorph` is not installed, `auto` logs a debug message and tries the next item. Any other failure logs one warning for that model, and `auto` tries the next item. These causes give a warning:
+A missing optional package is not an error for a default model. When `onnxruntime`, `tokenizers` (for a BERTimbau model) or `tugamorph` is not installed, `auto` logs a debug message and tries the next item. Any other failure logs one warning for that model, and `auto` tries the next item. These causes give a warning:
 
 - A model file is missing or corrupt, `tagger.json` is not valid, or the Hugging Face download fails, for example offline.
 - `tagger.json` names a feature spec that the package does not know, or parameters that the spec does not accept.

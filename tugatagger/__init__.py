@@ -19,10 +19,13 @@ __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
 LOG = logging.getLogger("tugatagger")
 
-# The models that `auto` tries in order, as (folder of TigreGotico/tugatagger-models, pinned commit of its
-# main branch): a morph-v1 model (needs tugamorph). A window-v1 model for installs without tugamorph follows.
+# The models that `auto` tries in order, as (folder of TigreGotico/tugatagger-models, pinned commit of its main
+# branch): a BERTimbau model (needs the `bert` extra), a morph-v1 model (needs tugamorph), then a window-v1 model.
+_MODELS_COMMIT = "95e495dece2f6bb750a219be6bfec9029b94b912"
 DEFAULT_MODELS: List[Tuple[str, str]] = [
-    ("linearsvc-morph-v1-clean", "c2ac3d3f39666911014c4e9fbe5ff50217ad51d5"),
+    ("bertimbau-base-ud-bosque", _MODELS_COMMIT),
+    ("linearsvc-morph-v1-clean", _MODELS_COMMIT),
+    ("linearsvc-window-v1-clean-2e16-int16", _MODELS_COMMIT),
 ]
 
 
@@ -31,7 +34,7 @@ class TugaTagger:
     A unified interface for Portuguese Part-of-Speech (POS) tagging.
 
     Supports multiple backends: spaCy, Stanza, Brill-style, and lexicon taggers.
-    The 'auto' mode uses the first ONNX model that loads (morph-v1, then window-v1), else the
+    The 'auto' mode uses the first ONNX model that loads (BERTimbau, morph-v1, then window-v1), else the
     Brill tagger when the `brill` extra is installed, else the rules engine.
     """
 
@@ -87,7 +90,7 @@ class TugaTagger:
     def load_onnx_or_rules(self, models: List[Tuple[str, Optional[str]]], explicit: bool = False):
         """Load the first of `models` that loads; with none, leave `auto` on its Brill and rules fallback.
 
-        A missing optional package (`onnxruntime`, or `tugamorph` for a morph-v1 model) is a debug
+        A missing optional package (`onnxruntime`, `tokenizers` for a BERTimbau model, or `tugamorph` for a morph-v1 model) is a debug
         message for a default model. Any other failure, and every failure of an `explicit` model,
         logs one warning for that model.
         """

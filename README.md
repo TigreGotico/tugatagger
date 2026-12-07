@@ -13,7 +13,8 @@ TugaTagger is a wrapper for Portuguese part-of-speech (POS) tagging. It gives on
 
 ```bash
 uv pip install tugatagger
-uv pip install "tugatagger[onnx,tugamorph]"
+uv pip install "tugatagger[onnx,bert]"        # the best model: 434 MB on first use
+uv pip install "tugatagger[onnx,tugamorph]"   # a small model: 18 MB
 ```
 
 The core install has no NLP dependencies. Install an extra for each backend that you want. See [Quickstart](docs/quickstart.md) for the extras and their engines.
@@ -37,7 +38,7 @@ rapidamente -> ADV
 
 The output above is from an install with the `brill` extra or with tugamorph. A bare install uses the `rules` engine without tugamorph and gives `correu -> NOUN`.
 
-The default engine is `auto`. It uses the published ONNX model of `TigreGotico/tugatagger-models` when it loads (it needs tugamorph and the `onnx` extra, and it downloads the model on first use), else the Brill tagger when the `brill` extra is installed, else the `rules` engine. See [Advanced](docs/advanced.md) for the other engines.
+The default engine is `auto`. It uses the published ONNX model of `TigreGotico/tugatagger-models` when it loads (the best model needs the `onnx` and `bert` extras and downloads 434 MB on first use; without `bert`, a small model needs tugamorph, or no extra package), else the Brill tagger when the `brill` extra is installed, else the `rules` engine. See [Advanced](docs/advanced.md) for the other engines.
 
 ## Documentation
 
