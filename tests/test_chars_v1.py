@@ -1,4 +1,5 @@
 """The `chars-v1` feature spec and the engine path for sequence models."""
+import hashlib
 import json
 import zlib
 
@@ -71,3 +72,25 @@ def test_split_long_cuts_training_sentences():
     pieces = split_long(items, 128)
     assert [len(y) for _, y, _ in pieces] == [128, 128, 44, 5]
     assert pieces[2][0]["words"][0] == 256 and pieces[2][2] == 0.5
+
+
+def test_word_vectors_start_the_word_embedding(tmp_path, capsys):
+    from train.bilstm_chars import init_word_embedding
+    gato, upper, preto, cut = [1, 2, 3, 4, 5, 6, 7, 8], [3, 2, 1, 0, 1, 2, 3, 4], [0, 0, 0, 0, 1, 1, 1, 1], [9] * 8
+    vec = tmp_path / "tiny.vec"
+    vec.write_text("4 8\n" + "".join(f"{w} {' '.join(map(str, v))}\n" for w, v in
+                                     (("gato", gato), ("Gato", upper), ("preto", preto), ("cortado", cut))))
+    torch.manual_seed(0)
+    model = CharBiLSTMTagger(len(CHARS) + 2, len(LABELS), dim=DIM, char_emb=8, char_hidden=8, word_emb=8, hidden=8)
+    before = model.word_emb.weight.detach().clone()
+    read, rows, sha = init_word_embedding(model.word_emb, vec, {"dim": DIM, "chars": CHARS}, limit=3)
+    ids = {w: zlib.crc32(w.encode()) % DIM for w in ("gato", "preto", "cortado")}
+    weight = model.word_emb.weight.detach().numpy()
+    # "gato" and "Gato" share an id: the row is their mean
+    assert np.allclose(weight[ids["gato"]], (np.array(gato) + np.array(upper)) / 2)
+    assert np.allclose(weight[ids["preto"]], preto)
+    # the fourth word is past the limit
+    assert np.array_equal(weight[ids["cortado"]], before[ids["cortado"]].numpy())
+    assert (read, rows) == (3, 2)
+    assert sha == hashlib.sha256(vec.read_bytes()).hexdigest()
+    assert "read 3 words from tiny.vec, set 2 of 1000 embedding rows" in capsys.readouterr().out
