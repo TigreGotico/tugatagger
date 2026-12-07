@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.15.0a1](https://github.com/TigreGotico/tugatagger/tree/3.15.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.14.0a1...3.15.0a1)
+
+**Merged pull requests:**
+
+- feat: int8 quantization script and int8 copies of the published models [\#151](https://github.com/TigreGotico/tugatagger/pull/151) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.14.0a1](https://github.com/TigreGotico/tugatagger/tree/3.14.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.13.0a2...3.14.0a1)
@@ -396,17 +404,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.2.1a1...0.3.0a1)
 
-**Merged pull requests:**
-
-- feat: benchmark every engine on the open UD Portuguese treebanks [\#29](https://github.com/TigreGotico/tugatagger/pull/29) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.2.1a1](https://github.com/TigreGotico/tugatagger/tree/0.2.1a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.2.0a1...0.2.1a1)
-
-**Merged pull requests:**
-
-- fix: rules engine context defects and tugamorph config [\#28](https://github.com/TigreGotico/tugatagger/pull/28) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.2.0a1](https://github.com/TigreGotico/tugatagger/tree/0.2.0a1) (2026-12-03)
 
