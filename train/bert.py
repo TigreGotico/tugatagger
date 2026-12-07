@@ -3,20 +3,24 @@
     python -m train.bert --out out/bertimbau [--device cuda] [--epochs 4] [--lr 5e-5] [--batch 16] [--fp16]
         [--base neuralmind/bert-base-portuguese-cased] [--max-len 256] [--time-budget 3600]
         [--sources ...] [--exclude ...] [--variant full] [--balance sqrt] [--max-sentences N]
+        [--init out/pooled/torch_state.pt] [--warmup 0.1]
 
 The base model is `neuralmind/bert-base-portuguese-cased` (BERTimbau, MIT licence). Only the first WordPiece
-piece of a word has a label. The learning rate warms up over the first 10 % of the steps and then falls
+piece of a word has a label. The learning rate warms up over the first `--warmup` (default 10 %) of the steps and then falls
 linearly to 0. Training stops after `--patience` epochs with no gain in macro dev UPOS, or at the time budget,
 and keeps the best epoch. The model directory has `model.onnx`, `tagger.json` and the tokenizer files; the
 engine reads `tokenizer.json` with the `tokenizers` package (extra `bert`). Torch and transformers are for
 training only.
 
 The selected weights are saved to `torch_state.pt`, with `run.json` (the content of `tagger.json`), before the
-export starts. `--export-only out/bertimbau/torch_state.pt` redoes the export from them. Hub kernels (the
+export starts. `--export-only out/bertimbau/torch_state.pt` redoes the export from them. `--init` starts from a saved `torch_state.pt` instead of the pretrained base,
+for a second fine-tuning stage on other data: the label list of the saved model stays (the data may have fewer
+labels, never more), and `trained_on.init` in `tagger.json` names the first stage. Hub kernels (the
 `kernels` package) are off for the training model, and the export always traces a fresh CPU model built from the
 config, so the graph has only standard ONNX ops.
 """
 import argparse
+import hashlib
 import json
 import random
 import sys
@@ -42,6 +46,7 @@ OPSET = 17
 MIN_AGREEMENT = 99.9
 IGNORE = -100
 WARMUP = 0.1
+INIT_KEYS = ("treebanks", "variant", "balance", "architecture", "init")
 
 
 class Logits(nn.Module):
@@ -130,6 +135,19 @@ def save_state(model, labels, path: Path, meta):
     print(f"saved {path / 'torch_state.pt'}")
 
 
+def load_init(path: Path, device):
+    """(model, saved labels, summary of the first stage) from a `torch_state.pt` and the `run.json` beside it."""
+    run = path.parent / "run.json"
+    if not run.exists():
+        sys.exit(f"--init needs {run} beside {path.name}: it names the base model of the first stage")
+    saved = torch.load(path, map_location="cpu")
+    model = fresh_cpu_model(AutoConfig.for_model(**saved["config"]), saved["state_dict"]).to(device)
+    trained_on = json.loads(run.read_text(encoding="utf-8"))["trained_on"]
+    summary = {k: trained_on[k] for k in INIT_KEYS if k in trained_on}
+    summary["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return model, saved["labels"], summary
+
+
 def assert_standard_ops(path: Path):
     domains = {node.domain for node in onnx.load(str(path)).graph.node}
     assert domains <= {"", "ai.onnx"}, f"non-standard ONNX op domains: {sorted(domains)}"
@@ -176,6 +194,8 @@ def main():
     parser.add_argument("--epochs", type=int, default=4)
     parser.add_argument("--patience", type=int, default=2)
     parser.add_argument("--lr", type=float, default=5e-5)
+    parser.add_argument("--warmup", type=float, default=WARMUP, help="share of the steps in which the learning rate rises")
+    parser.add_argument("--init", type=Path, metavar="TORCH_STATE", help="start from a saved torch_state.pt instead of the pretrained base")
     parser.add_argument("--batch", type=int, default=16, help="chunks per batch")
     parser.add_argument("--max-len", type=int, default=256, help="most pieces of a chunk, [CLS] and [SEP] included; a longer sentence is split")
     parser.add_argument("--fp16", action="store_true", help="mixed precision on cuda")
@@ -202,6 +222,16 @@ def main():
     tokens = {name: sum(t is not None for _, tags in data.train[name] for t in tags) for name in sources}
     wmap = weights(tokens, args.balance)
     labels = sorted({t for name in sources for _, tags in data.train[name] for t in tags if t is not None})
+    init = None
+    if args.init:
+        model, saved_labels, init = load_init(args.init, device)
+        first_base = init["architecture"]["base"]
+        if first_base != args.base:
+            sys.exit(f"--init {args.init} was trained from {first_base}, not {args.base}: pass --base {first_base}")
+        unseen = sorted(set(labels) - set(saved_labels))
+        if unseen:
+            sys.exit(f"--init {args.init} has no output for the labels {unseen}; its labels are {saved_labels}")
+        labels = saved_labels
     tokenizer = AutoTokenizer.from_pretrained(args.base)
     backend = tokenizer.backend_tokenizer
     pad_id = tokenizer.pad_token_id
@@ -210,11 +240,12 @@ def main():
     test = {name: encode(exs, labels, backend, args.max_len) for name, exs in data.test.items() if exs}
     print(f"{len(train)} train chunks, {len(labels)} labels")
 
-    model = AutoModelForTokenClassification.from_pretrained(
-        args.base, num_labels=len(labels), attn_implementation="eager", use_kernels=False).to(device)
+    if not args.init:
+        model = AutoModelForTokenClassification.from_pretrained(
+            args.base, num_labels=len(labels), attn_implementation="eager", use_kernels=False).to(device)
     optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
     steps = args.epochs * -(-len(train) // args.batch)
-    scheduler = get_linear_schedule_with_warmup(optimizer, int(WARMUP * steps), steps)
+    scheduler = get_linear_schedule_with_warmup(optimizer, int(args.warmup * steps), steps)
     scaler = torch.amp.GradScaler(enabled=args.fp16 and device.type == "cuda")
     best, bad, state, history = -1.0, 0, None, []
     train_start = time.time()
@@ -271,7 +302,7 @@ def main():
                        "model": f"{args.base} fine-tuned, torch {torch.__version__}, transformers {version('transformers')}",
                        "architecture": {"base": args.base, "lr": args.lr, "batch": args.batch, "max_len": args.max_len,
                                         "fp16": args.fp16},
-                       "train_seconds": train_seconds},
+                       "train_seconds": train_seconds} | ({"init": init} if init else {}),
         "metrics": {"upos_dev_macro": macro(dev_s), "upos_dev": dev_s,
                     "upos_test": {name: {"accuracy": score, "in_domain": in_domain(name, sources)}
                                   for name, score in test_s.items()}},
