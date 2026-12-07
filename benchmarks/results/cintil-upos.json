@@ -1,11 +1,11 @@
 {
  "dataset": "cintil-upos",
  "status": "data not available",
- "corpus_status": "reader unverified",
- "reason": "Set TUGATAGGER_BENCH_CINTIL_UPOS_DIR to the directory of the corpus. Access: PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/",
- "access": "PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/",
+ "corpus_status": "reader ready, data not available",
+ "reason": "Set TUGATAGGER_BENCH_CINTIL_UPOS_DIR to the directory of the corpus. Access: PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/ . The variable names the folder that holds `cintil-upos-contracted.tsv`",
+ "access": "PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/ . The variable names the folder that holds `cintil-upos-contracted.tsv`",
  "env_var": "TUGATAGGER_BENCH_CINTIL_UPOS_DIR",
- "format_gap": "The page has no format document or sample. The reader assumes CoNLL-U",
+ "format_gap": "Contracted file only. A contraction has the tag of its first word. Tag INT (124 tokens) and 12 mesoclisis forms have no UPOS",
  "license": "CC BY-NC-ND",
  "variety": "pt-PT",
  "variety_evidence": "PORTULAN CLARIN page: geographic coverage Portugal"
