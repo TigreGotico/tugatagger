@@ -113,7 +113,7 @@
   "stanza": {
    "accuracy": 92.31,
    "ranked": true,
-   "tokens_per_second": 170
+   "tokens_per_second": 125
   }
  },
  "family": {

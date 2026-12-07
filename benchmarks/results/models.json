@@ -6,7 +6,8 @@
    "tokens_per_second": 310,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 434289650
+   "size_bytes": 434289650,
+   "source_run": 47882763266
   },
   "onnx:bertimbau-base-ud-equal": {
    "family": "bertimbau",
@@ -14,7 +15,8 @@
    "tokens_per_second": 319,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 434290260
+   "size_bytes": 434290260,
+   "source_run": 47882791193
   },
   "onnx:bertimbau-base-ud-bosque": {
    "family": "bertimbau",
@@ -22,7 +24,8 @@
    "tokens_per_second": 369,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 434290037
+   "size_bytes": 434290037,
+   "source_run": 47882798551
   },
   "onnx:bertimbau-base-pt-pt": {
    "family": "bertimbau",
@@ -30,7 +33,8 @@
    "tokens_per_second": 299,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 867748055
+   "size_bytes": 867748055,
+   "source_run": 47882804928
   },
   "onnx:bertimbau-base-pt-br": {
    "family": "bertimbau",
@@ -38,7 +42,8 @@
    "tokens_per_second": 365,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 867748847
+   "size_bytes": 867748847,
+   "source_run": 47882812141
   },
   "onnx:bertimbau-base-full": {
    "family": "bertimbau",
@@ -46,7 +51,8 @@
    "tokens_per_second": 416,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 867750109
+   "size_bytes": 867750109,
+   "source_run": 47882818239
   },
   "onnx:bilstm-morph-v1-clean": {
    "family": "bilstm",
@@ -54,7 +60,8 @@
    "tokens_per_second": 9176,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 146109956
+   "size_bytes": 146109956,
+   "source_run": 47882825447
   },
   "onnx:bilstm-morph-v1-ud": {
    "family": "bilstm",
@@ -62,7 +69,8 @@
    "tokens_per_second": 10262,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 146104169
+   "size_bytes": 146104169,
+   "source_run": 47882830972
   },
   "onnx:bilstm-morph-v1-ud-wd": {
    "family": "bilstm",
@@ -70,7 +78,8 @@
    "tokens_per_second": 6652,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 146104206
+   "size_bytes": 146104206,
+   "source_run": 47882837679
   },
   "onnx:linearsvc-morph-v1-clean": {
    "family": "linearsvc",
@@ -78,7 +87,8 @@
    "tokens_per_second": 55185,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 17834763
+   "size_bytes": 17834763,
+   "source_run": 47882845962
   },
   "onnx:linearsvc-morph-v1-clean-2e16-int16": {
    "family": "linearsvc",
@@ -86,7 +96,8 @@
    "tokens_per_second": 64344,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 2237348
+   "size_bytes": 2237348,
+   "source_run": 47882870179
   },
   "onnx:linearsvc-window-v1-clean-2e16-int16": {
    "family": "linearsvc",
@@ -94,7 +105,8 @@
    "tokens_per_second": 115260,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 2237323
+   "size_bytes": 2237323,
+   "source_run": 47882876365
   },
   "onnx:linearsvc-lex-v1-full-int16": {
    "family": "linearsvc",
@@ -102,7 +114,8 @@
    "tokens_per_second": 84721,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 8922381
+   "size_bytes": 8922381,
+   "source_run": 47882882763
   },
   "onnx:linearsvc-window-v1-full-int16": {
    "family": "linearsvc",
@@ -110,7 +123,8 @@
    "tokens_per_second": 56723,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 8922330
+   "size_bytes": 8922330,
+   "source_run": 47882890287
   },
   "onnx:nupyml-perceptron-morph-v1-clean": {
    "family": "nupyml",
@@ -118,7 +132,8 @@
    "tokens_per_second": 45390,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 17844737
+   "size_bytes": 17844737,
+   "source_run": 47882897535
   },
   "onnx:nupyml-memm-morph-v1-clean": {
    "family": "nupyml",
@@ -126,7 +141,8 @@
    "tokens_per_second": 30540,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 17844809
+   "size_bytes": 17844809,
+   "source_run": 47882906343
   },
   "onnx:nupyml-hashed-linear-morph-v1-clean": {
    "family": "nupyml",
@@ -134,7 +150,8 @@
    "tokens_per_second": 43607,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 17835605
+   "size_bytes": 17835605,
+   "source_run": 47882918441
   },
   "onnx:nupyml-hmm-morph-v1-clean": {
    "family": "nupyml",
@@ -142,7 +159,8 @@
    "tokens_per_second": 64577,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 35934023
+   "size_bytes": 35934023,
+   "source_run": 47882927576
   },
   "rules+tugamorph+lexicon": {
    "family": "rules",
@@ -150,7 +168,8 @@
    "tokens_per_second": 4658,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 1318298
+   "size_bytes": 1318298,
+   "source_run": 47882953684
   },
   "brill": {
    "family": "brill",
@@ -158,15 +177,18 @@
    "tokens_per_second": 55819,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 332838
+   "size_bytes": 332838,
+   "source_run": 47882953684
   },
   "stanza": {
    "family": "stanza",
    "speed_source": "measured by benchmarks/models.py",
-   "tokens_per_second": 170,
+   "tokens_per_second": 125,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 202191328
+   "size_bytes": 202191328,
+   "source_run": 47883296600,
+   "size_source_run": 47897817459
   },
   "onnx:bertimbau-base-ud": {
    "family": "bertimbau",
@@ -174,7 +196,8 @@
    "tokens_per_second": 618,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 434290257
+   "size_bytes": 434290257,
+   "source_run": 47887653956
   },
   "spacy": {
    "family": "spacy",
@@ -182,7 +205,8 @@
    "tokens_per_second": 6739,
    "sentences": 400,
    "tokens": 7310,
-   "size_bytes": 631011257
+   "size_bytes": 631011257,
+   "source_run": 47888348664
   }
  },
  "method": "Tokens per second on the raw text of the first 400 UD Bosque test sentences, one sentence per call, one CPU core, fastest of 3 passes after one warm-up pass."

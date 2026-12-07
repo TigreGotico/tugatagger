@@ -33,7 +33,9 @@ The table shows the best ranked model of each family. A model is ranked when it 
 | bilstm-morph-v1-clean | BiLSTM | 92.66 | 96.89 | 94.34 | 89.50 | 93.35 | 95.40* | 94.76* | 91.59 | 9,176 | 146.1 MB |
 | bertimbau-base-ud-equal | BERTimbau | 93.21 | 98.23 | 94.52 | 89.49 | 93.86 | 97.34* | 97.01* | 92.28 | 319 | 434.3 MB |
 | spacy | spaCy | 91.42 | 92.02 | 93.40 | 86.75 | 90.90 | 97.69* | 97.94* | 90.45 | 6,739 | 631.0 MB |
-| stanza | Stanza | 92.04 | 95.15 | 94.18 | 87.85 | 92.31 | 97.80* | 97.55* | 91.01 | 170 | 202.2 MB |
+| stanza | Stanza | 92.04 | 95.15 | 94.18 | 87.85 | 92.31 | 97.80* | 97.55* | 91.01 | 125 | 202.2 MB |
+
+The size of `stanza` comes from run 47897817459 and its speed from run 47883296600.
 
 ![Accuracy of the best model of each family on the four fair datasets, in the order of the macro score: bertimbau-base-ud-equal 93.9%, bilstm-morph-v1-clean 93.3%, nupyml-perceptron-morph-v1-clean 93.1%, linearsvc-morph-v1-clean 93.0%, stanza 92.3%, spacy 90.9%, brill 85.4%, rules 82.8%](img/models-fair.png)
 
@@ -71,7 +73,7 @@ The next table lists every model. A model that trained on one of the fair datase
 | bertimbau-base-ud-bosque | BERTimbau | yes | 97.96* | 95.11* | 92.84 | 94.45 | 98.59* | 97.46* | 97.81* | 98.88* | 97.20 | 97.97* | 96.56* | 93.33 | 91.86 | 88.69 | 93.30 | 369 | 434.3 MB |
 | bertimbau-base-ud-equal | BERTimbau | yes | 97.34* | 96.22* | 93.21 | 94.52 | 98.66* | 98.41* | 97.81* | 99.15* | 98.23 | 98.68* | 96.61* | 93.77 | 92.68 | 89.49 | 93.86 | 319 | 434.3 MB |
 | spacy | spaCy | yes | 97.69* | 93.15 | 91.42 | 93.40 | 94.50 | 95.11 | 81.22 | 93.64 | 92.02 | 93.34 | 95.90* | 91.83 | 87.71 | 86.75 | 90.90 | 6,739 | 631.0 MB |
-| stanza | Stanza | yes | 97.80* | 93.95 | 92.04 | 94.18 | 96.19 | 96.03 | 85.48 | 94.99 | 95.15 | 95.47 | 96.31* | 92.77 | 90.52 | 87.85 | 92.31 | 170 | 202.2 MB |
+| stanza | Stanza | yes | 97.80* | 93.95 | 92.04 | 94.18 | 96.19 | 96.03 | 85.48 | 94.99 | 95.15 | 95.47 | 96.31* | 92.77 | 90.52 | 87.85 | 92.31 | 125 | 202.2 MB |
 
 ![Macro UPOS accuracy of 23 models: the best ranked model is bertimbau-base-ud-equal at 93.9% on the fair sets and the lowest is rules at 82.8%](img/models-all.png)
 
@@ -81,7 +83,7 @@ The next table lists every model. A model that trained on one of the fair datase
 
 The speed of every row changes with the machine, so use it to rank the rows and not as an absolute value. All rows were measured on the same type of runner, with `OMP_NUM_THREADS=1`, `TUGATAGGER_ONNX_THREADS=1` and `taskset -c 0`.
 
-![Accuracy against speed: linearsvc-window-v1-clean-2e16-int16 is the fastest at 115,260 tokens per second, stanza is the slowest at 170, and the best ranked model bertimbau-base-ud-equal runs at 319](img/models-speed.png)
+![Accuracy against speed: linearsvc-window-v1-clean-2e16-int16 is the fastest at 115,260 tokens per second, stanza is the slowest at 125, and the best ranked model bertimbau-base-ud-equal runs at 319](img/models-speed.png)
 
 `img/plot_models_speed.py` makes this figure from `benchmarks/results/models.json`. The data is in `img/models-speed.json`.
 

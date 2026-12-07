@@ -254,6 +254,13 @@ def star(m, name, value):
     return f"{value:.2f}" + ("*" if m["in_domain"][name] else "")
 
 
+def source_note(results):
+    """A sentence for each model whose size comes from another CI run than its speed."""
+    rows = read_models()
+    return " ".join(f"The size of `{short(label)}` comes from run {row['size_source_run']} and its speed from run {row['source_run']}."
+                    for label, row in rows.items() if row.get("size_source_run") not in (None, row["source_run"]))
+
+
 def best_table(results):
     ms = best_of_family(results)
     raw = RAW_SHOWN
@@ -520,7 +527,7 @@ def render(results):
         never_emitted=never_emitted(results), feats_engines=", ".join(f"`{e}`" for e in feats_engines(results)),
         feats_alt=", ".join(f"{r['dataset']} {r['engines'][feats_engines(results)[-1]]['feats']['core']['accuracy']:.1f}%"
                             for r in feats_results(results) if r["engines"][feats_engines(results)[-1]]["feats"]),
-        best_table=best_table(results), all_gold_table=all_gold_table(results), all_raw_table=all_raw_table(results),
+        best_table=best_table(results), source_note=source_note(results), all_gold_table=all_gold_table(results), all_raw_table=all_raw_table(results),
         all_variety_table=all_variety_table(results), models_alt=models_alt(results), **{f'alt_{k}': v for k, v in alts(results).items()},
         tugatagger=first["versions"]["tugatagger"])
 
@@ -552,6 +559,8 @@ The ONNX scores come from the benchmark workflow `.github/workflows/benchmark.ym
 The table shows the best ranked model of each family. A model is ranked when it trained on none of four datasets: `pud`, `pprincipe`, `cintil` and `cordial-sin`. These are the fair datasets. The macro column is the unweighted mean of the four scores, and the best model of a family is the one with the highest macro. A star marks an in-domain score, where the model trained on the train part of the dataset. The raw-text columns score the engine on the `# text` line of the sentence, with its own tokenizer, and exist for the UD treebanks and CINTIL only, and the table shows two of them. The Tokens/s column is the speed on the raw text of the first 400 Bosque test sentences, one sentence per call, on one CPU core. The Size column is the bytes on disk of what the engine loads.
 
 {best_table}
+
+{source_note}
 
 ![Accuracy of the best model of each family on the four fair datasets, in the order of the macro score: {models_alt}](img/models-fair.png)
 
