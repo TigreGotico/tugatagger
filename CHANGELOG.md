@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.8.0a1](https://github.com/TigreGotico/tugatagger/tree/3.8.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.7.0a1...3.8.0a1)
+
+**Merged pull requests:**
+
+- feat: add --encoder transformer to the BiLSTM trainer [\#127](https://github.com/TigreGotico/tugatagger/pull/127) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.7.0a1](https://github.com/TigreGotico/tugatagger/tree/3.7.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.6.0a1...3.7.0a1)
