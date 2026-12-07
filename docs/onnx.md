@@ -55,7 +55,7 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 `auto` uses the first model that loads. For the best model, install `tugatagger[onnx,bert]`. The first load downloads 434 MB. Without `tokenizers`, `auto` skips the BERTimbau model before it downloads the large file, and uses the `morph-v1` model when `tugamorph` is installed, else the `window-v1` model. Without `onnxruntime` and `huggingface_hub`, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning.
 
-In the TugaTagger benchmark (the `benchmark.yml` workflow), `bertimbau-base-ud-bosque` scores a higher UPOS accuracy than Stanza on all 14 datasets, on gold tokens and on raw text. The comparison is not like for like. The BERTimbau model trained on the train part of most of the UD treebanks, and the default Stanza model trained on Bosque only.
+In the TugaTagger benchmark (the `benchmark.yml` workflow), `bertimbau-base-ud-bosque` scores a higher UPOS accuracy than Stanza on all 14 datasets on gold tokens, and on all 10 datasets that have a raw-text score. The comparison is not like for like. The BERTimbau model trained on the train part of seven UD treebanks (Bosque, GSD, PetroGold, Porttinari, DANTEStocks, PortJur and Alienista), and the default Stanza model trained on Bosque only.
 
 ### The published models
 
