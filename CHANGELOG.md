@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.5.1a1](https://github.com/TigreGotico/tugatagger/tree/3.5.1a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.5.0a1...3.5.1a1)
+
+**Merged pull requests:**
+
+- fix: write tagger.json before the ONNX parity check; --threads and line-buffered output [\#118](https://github.com/TigreGotico/tugatagger/pull/118) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.5.0a1](https://github.com/TigreGotico/tugatagger/tree/3.5.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.4.2a1...3.5.0a1)
