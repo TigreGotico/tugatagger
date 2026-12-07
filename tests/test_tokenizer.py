@@ -172,3 +172,29 @@ GUARD = [
 @pytest.mark.parametrize("text, tokens", GUARD, ids=[t for t, _ in GUARD])
 def test_ordinary_sentences_keep_their_tokens(text, tokens):
     assert [m.group() for m in tokenize(text)] == tokens
+
+
+# UPOS of the new token classes in the `rules` engine. The expected tag is the majority
+# gold tag of the token class in the UD Portuguese r2.19 files (test splits of the ten
+# treebanks): e/ou CCONJ 10 of 10, #tag PROPN 200 and X 119, @user PROPN 158 of 158,
+# $TICKER PROPN 34 and X 16, 16h-style hours NOUN 75 and NUM 13, ordinals NUM 46 and
+# ADJ 41, R$ and US$ SYM 156 of 156, c/ and p/ ADP 22 of 22, emoticons SYM 9 of 9,
+# (...) PUNCT 8 of 8, km/h NOUN 1 of 1.
+@pytest.mark.parametrize("sentence, word, upos", [
+    ("Ele quer ela e/ou ele.", "e/ou", "CCONJ"),
+    ("Ele corre a 100 km/h hoje.", "km/h", "NOUN"),
+    ("Veja #Portugal hoje.", "#Portugal", "PROPN"),
+    ("Fale com @ana hoje.", "@ana", "PROPN"),
+    ("Veja $PETR4 hoje.", "$PETR4", "PROPN"),
+    ("Chegou às 16h30 ontem.", "16h30", "NOUN"),
+    ("Chegou às 16h ontem.", "16h", "NOUN"),
+    ("Ficou em 1º lugar.", "1º", "NUM"),
+    ("Custou R$ 5 hoje.", "R$", "SYM"),
+    ("Custou US$ 5 hoje.", "US$", "SYM"),
+    ("Veio c/ o pai.", "c/", "ADP"),
+    ("Veio p/ o jogo.", "p/", "ADP"),
+    ("Foi bom =) hoje", "=)", "SYM"),
+    ("Foi o fim (...) mesmo", "(...)", "PUNCT"),
+])
+def test_rules_tag_the_new_token_classes(sentence, word, upos):
+    assert dict(TugaTagger("rules").tag(sentence))[word] == upos
