@@ -52,36 +52,49 @@ class CRFTagger(nn.Module):
         return out
 
     def log_partition(self, e, mask):
-        """Log of the summed score of every label path, [B]."""
-        alpha = self.start + e[:, 0]
-        for t in range(1, e.shape[1]):
-            step = torch.logsumexp(alpha.unsqueeze(2) + self.trans, dim=1) + e[:, t]
-            alpha = torch.where(mask[:, t, None], step, alpha)
-        return torch.logsumexp(alpha + self.end, dim=1)
+        return log_partition(e, mask, self.trans, self.start, self.end)
 
     def nll(self, ids, mask, gold):
         """Negative log-likelihood of the gold path per sentence, [B]. A token with gold IGNORE takes any label."""
-        e = self.emissions(ids, mask)
-        allowed = (gold.unsqueeze(-1) == torch.arange(e.shape[-1], device=e.device)) | (gold == IGNORE).unsqueeze(-1)
-        return self.log_partition(e, mask) - self.log_partition(e.masked_fill(~allowed, NEG), mask)
+        return path_nll(self.emissions(ids, mask), mask, gold, self.trans, self.start, self.end)
 
     @torch.no_grad()
     def decode(self, ids, mask):
         """Best label path of each sentence: [B, T] ids; padded tokens repeat the last label."""
-        e = self.emissions(ids, mask)
-        delta = self.start + e[:, 0]
-        identity = torch.arange(e.shape[-1], device=e.device).expand(e.shape[0], -1)
-        back = [identity]
-        for t in range(1, e.shape[1]):
-            best, arg = (delta.unsqueeze(2) + self.trans).max(dim=1)
-            delta = torch.where(mask[:, t, None], best + e[:, t], delta)
-            back.append(torch.where(mask[:, t, None], arg, identity))
-        label = (delta + self.end).argmax(dim=1)
-        path = [label]
-        for t in range(e.shape[1] - 1, 0, -1):
-            label = back[t].gather(1, label[:, None])[:, 0]
-            path.append(label)
-        return torch.stack(path[::-1], dim=1)
+        return viterbi_paths(self.emissions(ids, mask), mask, self.trans, self.start, self.end)
+
+
+def log_partition(e, mask, trans, start, end):
+    """Log of the summed score of every label path, [B]. `e` is [B, T, labels]."""
+    alpha = start + e[:, 0]
+    for t in range(1, e.shape[1]):
+        step = torch.logsumexp(alpha.unsqueeze(2) + trans, dim=1) + e[:, t]
+        alpha = torch.where(mask[:, t, None], step, alpha)
+    return torch.logsumexp(alpha + end, dim=1)
+
+
+def path_nll(e, mask, gold, trans, start, end):
+    """Negative log-likelihood of the gold path per sentence, [B]. A token with gold IGNORE takes any label."""
+    allowed = (gold.unsqueeze(-1) == torch.arange(e.shape[-1], device=e.device)) | (gold == IGNORE).unsqueeze(-1)
+    return log_partition(e, mask, trans, start, end) - log_partition(e.masked_fill(~allowed, NEG), mask, trans, start, end)
+
+
+@torch.no_grad()
+def viterbi_paths(e, mask, trans, start, end):
+    """Best label path of each sentence: [B, T] ids; padded tokens repeat the last label."""
+    delta = start + e[:, 0]
+    identity = torch.arange(e.shape[-1], device=e.device).expand(e.shape[0], -1)
+    back = [identity]
+    for t in range(1, e.shape[1]):
+        best, arg = (delta.unsqueeze(2) + trans).max(dim=1)
+        delta = torch.where(mask[:, t, None], best + e[:, t], delta)
+        back.append(torch.where(mask[:, t, None], arg, identity))
+    label = (delta + end).argmax(dim=1)
+    path = [label]
+    for t in range(e.shape[1] - 1, 0, -1):
+        label = back[t].gather(1, label[:, None])[:, 0]
+        path.append(label)
+    return torch.stack(path[::-1], dim=1)
 
 
 def encode(examples, labels, spec, dim, weight=1.0):

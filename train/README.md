@@ -107,6 +107,10 @@ The weight table of `model.onnx` has one row per hash bucket, so its size is pro
 
 `bilstm_chars.py` trains a neural tagger with torch. It reads the same pooled data, variants and balance weights as the sklearn scripts. Each word goes through a char embedding and a char encoder (`--char-encoder rnn` is a BiLSTM or BiGRU, `cnn` is a width-3 convolution), each with a masked max pool. The word vector joins a hashed lower-case word embedding (2^17 buckets) and, with `--morph` (the default), the mean of the embeddings of the 30 `morph-v1` ids of the word. A 2-layer sentence encoder with 256 units gives the UPOS logits. `--cell lstm|gru` sets the recurrent cell of both encoders, and `--unidirectional` makes them forward-only.
 
+`--word-dropout P` (default 0) hides the word id and the morph ids of each token with probability P, in training only. A hidden token takes id 0, so the model learns to tag it from its characters. Hashed ids fill the whole table, so id 0 is not free: its row is shared with padding and with the words that hash to 0. The exported model and the inference spec do not change.
+
+`--crf` adds a linear-chain CRF on the logits. The loss is the CRF negative log-likelihood, with the sentence weights of `--balance`. Dev and test scores use Viterbi decoding. `model.onnx` still gives the per-token `logits`, and `tagger.json` holds `decode: "viterbi"`, `transitions`, `start` and `end`, as `crf.py` writes them. The `onnx` engine decodes the path with them. The parity check compares the ONNX logits with Viterbi against the torch Viterbi path.
+
 Install torch for training only. The package never imports it:
 
 ```bash
