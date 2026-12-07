@@ -75,7 +75,7 @@ The repo is `TigreGotico/tugatagger-models`. Each model is one folder on the `ma
 | `bertimbau-base-bosque` | BERTimbau base | `wordpiece-v1` | 434 MB |
 | `bertimbau-base-ud` | BERTimbau base | `wordpiece-v1` | 434 MB |
 
-`auto` loads the first model of `DEFAULT_MODELS` that loads, see the order above. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The fp32 BERTimbau models (434 MB) load only by name: `auto` never downloads them. The int8 model runs about 3 times faster on one thread (934 words/s against about 302 for fp32). The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
+`auto` loads the first model of `DEFAULT_MODELS` that loads, see the order above. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The fp32 BERTimbau models (434 MB) load only by name: `auto` never downloads them. The int8 model runs about 3 times faster than fp32 on one thread. The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
 
 ```python no-run
 from tugatagger import TugaTagger
