@@ -53,7 +53,7 @@ jobs:
         run: |
           uv venv
           uv pip install --prerelease=allow -e ".[onnx,bert,test,train,brill,lexicon,tugamorph${EXTRAS:+,$EXTRAS}]"
-          case ",$EXTRAS," in *,spacy,*) uv pip install "numpy<2.4" https://github.com/explosion/spacy-models/releases/download/pt_core_news_lg-3.8.0/pt_core_news_lg-3.8.0-py3-none-any.whl ;; esac
+          case ",$EXTRAS," in *,spacy,*) uv pip install "spacy>=3.8,<4" https://github.com/explosion/spacy-models/releases/download/pt_core_news_lg-3.8.0/pt_core_news_lg-3.8.0-py3-none-any.whl ;; esac
       - name: Download the model
         run: |
           SAFE_MODEL=$(printf '%s' "$MODEL" | tr -c 'A-Za-z0-9._-' '_')
