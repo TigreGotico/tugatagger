@@ -8,7 +8,7 @@
  "variety_evidence": "Linguateca page: CP is Público (Portugal) and CF is Folha (Brazil). Sent_id prefix CP or CF gives the variety",
  "words": "the words of the corpus, tags converted from visl_floresta by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "2.1.0a2",
+  "tugatagger": "3.1.2a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -467,82 +467,6 @@
     "bosque"
    ],
    "in_domain": true
-  },
-  "onnx:linearsvc-morph": {
-   "accuracy": 95.79,
-   "unaligned_tokens": 2660,
-   "feats": null,
-   "per_tag": {
-    "ADJ": {
-     "tokens": 11062,
-     "correct": 10589
-    },
-    "ADP": {
-     "tokens": 32089,
-     "correct": 31306
-    },
-    "ADV": {
-     "tokens": 8340,
-     "correct": 7097
-    },
-    "AUX": {
-     "tokens": 5267,
-     "correct": 5267
-    },
-    "CCONJ": {
-     "tokens": 5178,
-     "correct": 5128
-    },
-    "DET": {
-     "tokens": 34157,
-     "correct": 33463
-    },
-    "INTJ": {
-     "tokens": 34,
-     "correct": 16
-    },
-    "NOUN": {
-     "tokens": 40424,
-     "correct": 37888
-    },
-    "NUM": {
-     "tokens": 3987,
-     "correct": 3454
-    },
-    "PRON": {
-     "tokens": 6328,
-     "correct": 6056
-    },
-    "PROPN": {
-     "tokens": 6649,
-     "correct": 6453
-    },
-    "PUNCT": {
-     "tokens": 30251,
-     "correct": 30025
-    },
-    "SCONJ": {
-     "tokens": 2127,
-     "correct": 1722
-    },
-    "VERB": {
-     "tokens": 20615,
-     "correct": 19343
-    }
-   },
-   "model": "linearsvc-morph",
-   "trained_on": [
-    "bosque",
-    "gsd",
-    "petrogold",
-    "porttinari",
-    "dantestocks",
-    "portjur",
-    "alienista",
-    "macmorpho",
-    "tycho"
-   ],
-   "in_domain": true
   }
  },
  "feats_gold": {
@@ -576,8 +500,7 @@
     "rules+tugamorph": 85.66,
     "rules+lexicon": 81.9,
     "spacy": 96.17,
-    "stanza": 96.64,
-    "onnx:linearsvc-morph": 96.09
+    "stanza": 96.64
    }
   },
   "pt-PT": {
@@ -596,8 +519,7 @@
     "rules+tugamorph": 84.9,
     "rules+lexicon": 80.83,
     "spacy": 95.73,
-    "stanza": 96.11,
-    "onnx:linearsvc-morph": 95.61
+    "stanza": 96.11
    }
   }
  }

@@ -29,7 +29,7 @@ RESULT = Path(__file__).parent / "results" / "models.json"
 SENTENCES = 400
 PASSES = 3
 FAMILIES = {"rules": "rules", "rules+tugamorph+lexicon": "rules", "brill": "brill", "spacy": "spacy", "stanza": "stanza"}
-ONNX_FAMILIES = ("linearsvc", "mlp", "logreg")
+ONNX_FAMILIES = ("bertimbau", "bilstm", "nupyml", "linearsvc", "mlp", "logreg")
 PACKAGES = {"rules": ("tugatagger",), "rules+tugamorph+lexicon": ("tugatagger", "tugamorph", "tugalex")}
 
 # Recorded when the engine was benchmarked on the same 400 sentences, on a shared and busy machine, one sentence per call.
@@ -97,7 +97,7 @@ def main():
         if proc.returncode:
             sys.exit(f"worker {label} failed with exit code {proc.returncode}:\n{proc.stderr}")
         row = json.loads(proc.stdout.splitlines()[-1])
-        family = FAMILIES[engine] if model is None else next(f for f in ONNX_FAMILIES if f in label)
+        family = FAMILIES[engine] if model is None else next(f for f in ONNX_FAMILIES if label.startswith(f"onnx:{f}"))
         result["models"][label] = {"family": family, "speed_source": "measured by benchmarks/models.py", **row}
         print(f"{label}: {row['tokens_per_second']} tokens/s, {row['size_bytes']} bytes")
     result["models"].update(RECORDED)

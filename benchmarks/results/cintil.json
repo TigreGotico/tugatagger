@@ -8,7 +8,7 @@
  "variety_evidence": "README names no variety. It credits PORTULAN CLARIN and Portuguese FCT projects and describes 'mostly newspaper text'",
  "words": "syntactic words (multiword tokens split)",
  "versions": {
-  "tugatagger": "2.1.0a2",
+  "tugatagger": "3.2.0a2",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -497,89 +497,6 @@
    "model": "pt",
    "trained_on": [
     "bosque"
-   ],
-   "in_domain": false
-  },
-  "onnx:linearsvc-morph": {
-   "accuracy": 94.61,
-   "unaligned_tokens": 100,
-   "feats": null,
-   "per_tag": {
-    "ADJ": {
-     "tokens": 4316,
-     "correct": 4009
-    },
-    "ADP": {
-     "tokens": 12994,
-     "correct": 12753
-    },
-    "ADV": {
-     "tokens": 3513,
-     "correct": 3127
-    },
-    "AUX": {
-     "tokens": 1993,
-     "correct": 1896
-    },
-    "CCONJ": {
-     "tokens": 1669,
-     "correct": 1669
-    },
-    "DET": {
-     "tokens": 13085,
-     "correct": 12602
-    },
-    "INTJ": {
-     "tokens": 79,
-     "correct": 3
-    },
-    "NOUN": {
-     "tokens": 14722,
-     "correct": 14221
-    },
-    "NUM": {
-     "tokens": 1405,
-     "correct": 1298
-    },
-    "PRON": {
-     "tokens": 2798,
-     "correct": 1897
-    },
-    "PROPN": {
-     "tokens": 6283,
-     "correct": 6109
-    },
-    "PUNCT": {
-     "tokens": 10363,
-     "correct": 10355
-    },
-    "SCONJ": {
-     "tokens": 1208,
-     "correct": 719
-    },
-    "SYM": {
-     "tokens": 22,
-     "correct": 0
-    },
-    "VERB": {
-     "tokens": 7848,
-     "correct": 7204
-    }
-   },
-   "surface_tokens": 76188,
-   "surface_accuracy": 94.15,
-   "surface_unaligned_tokens": 100,
-   "model": "linearsvc-morph",
-   "trained_on": [
-    "bosque",
-    "gsd",
-    "petrogold",
-    "porttinari",
-    "dantestocks",
-    "portjur",
-    "alienista",
-    "macmorpho",
-    "tycho"
    ],
    "in_domain": false
   }

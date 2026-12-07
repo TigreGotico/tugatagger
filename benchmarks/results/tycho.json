@@ -8,7 +8,7 @@
  "variety_evidence": "Tycho Brahe catalog: authors born in Brazil, Portugal and Africa, 1380 to 1978",
  "words": "the words of the corpus, tags converted from tycho by tugatagger.tagsets",
  "versions": {
-  "tugatagger": "2.1.0a2",
+  "tugatagger": "3.1.2a1",
   "tugalex": "3.10.2a3",
   "tugamorph": "1.1.0a1",
   "brill-postagger": "0.2.1a1"
@@ -628,86 +628,6 @@
     "bosque"
    ],
    "in_domain": false
-  },
-  "onnx:linearsvc-morph": {
-   "accuracy": 95.1,
-   "unaligned_tokens": 185,
-   "feats": null,
-   "per_tag": {
-    "ADJ": {
-     "tokens": 5338,
-     "correct": 4677
-    },
-    "ADP": {
-     "tokens": 9370,
-     "correct": 9139
-    },
-    "ADV": {
-     "tokens": 5425,
-     "correct": 5166
-    },
-    "AUX": {
-     "tokens": 2414,
-     "correct": 2333
-    },
-    "CCONJ": {
-     "tokens": 4590,
-     "correct": 4503
-    },
-    "DET": {
-     "tokens": 10105,
-     "correct": 9737
-    },
-    "INTJ": {
-     "tokens": 107,
-     "correct": 82
-    },
-    "NOUN": {
-     "tokens": 15273,
-     "correct": 14795
-    },
-    "NUM": {
-     "tokens": 838,
-     "correct": 807
-    },
-    "PRON": {
-     "tokens": 5648,
-     "correct": 5047
-    },
-    "PROPN": {
-     "tokens": 5664,
-     "correct": 5273
-    },
-    "PUNCT": {
-     "tokens": 13473,
-     "correct": 13465
-    },
-    "SCONJ": {
-     "tokens": 1893,
-     "correct": 1315
-    },
-    "VERB": {
-     "tokens": 12874,
-     "correct": 12285
-    },
-    "X": {
-     "tokens": 629,
-     "correct": 430
-    }
-   },
-   "model": "linearsvc-morph",
-   "trained_on": [
-    "bosque",
-    "gsd",
-    "petrogold",
-    "porttinari",
-    "dantestocks",
-    "portjur",
-    "alienista",
-    "macmorpho",
-    "tycho"
-   ],
-   "in_domain": true
   }
  },
  "feats_gold": {

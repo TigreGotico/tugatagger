@@ -17,6 +17,9 @@ on:
       engines:
         description: Engines to score, separated by spaces
         default: onnx
+      speed:
+        description: Also measure speed and size on one CPU core (true or false)
+        default: "true"
 
 permissions:
   contents: read
@@ -31,6 +34,7 @@ jobs:
       REPO: TigreGotico/tugatagger-models
       DATASETS: ${{ inputs.datasets }}
       ENGINES: ${{ inputs.engines }}
+      SPEED: ${{ inputs.speed }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -57,6 +61,14 @@ jobs:
           ls -l "models/$MODEL"
       - name: Benchmark the model
         run: .venv/bin/python -m benchmarks.run --dataset $DATASETS --engine $ENGINES --model "models/$MODEL"
+      - name: Measure speed and size
+        # One core, the same 400 sentences for every model: the numbers compare across runs on the same runner type.
+        if: always() && inputs.speed == 'true'
+        run: |
+          for engine in $ENGINES; do
+            if [ "$engine" = onnx ]; then ARGS="--model models/$MODEL"; else ARGS="--engine $engine"; fi
+            OMP_NUM_THREADS=1 TUGATAGGER_ONNX_THREADS=1 taskset -c 0 .venv/bin/python -m benchmarks.models $ARGS
+          done
       - name: Print the scores
         if: always()
         run: .venv/bin/python .github/scripts/benchmark_summary.py >> "$GITHUB_STEP_SUMMARY"
@@ -65,6 +77,7 @@ jobs:
         run: |
           mkdir -p scores
           for name in $DATASETS; do cp "benchmarks/results/$name.json" scores/ 2>/dev/null || true; done
+          cp benchmarks/results/models.json scores/models.json 2>/dev/null || true
       - name: Upload the results
         if: always()
         uses: actions/upload-artifact@v4
