@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.13.0a2](https://github.com/TigreGotico/tugatagger/tree/3.13.0a2) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.13.0a1...3.13.0a2)
+
+**Merged pull requests:**
+
+- docs: compare every published tugatagger model on 14 datasets, from CI runs [\#150](https://github.com/TigreGotico/tugatagger/pull/150) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.13.0a1](https://github.com/TigreGotico/tugatagger/tree/3.13.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.12.1a1...3.13.0a1)
@@ -396,17 +404,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.2a1...0.2.0a1)
 
-**Merged pull requests:**
-
-- feat: Span dataclass, analyze\(\) and a rule-based engine [\#24](https://github.com/TigreGotico/tugatagger/pull/24) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.1.2a1](https://github.com/TigreGotico/tugatagger/tree/0.1.2a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.1a3...0.1.2a1)
-
-**Merged pull requests:**
-
-- fix: closed-word duplicates, pyproject, UD gold tests [\#23](https://github.com/TigreGotico/tugatagger/pull/23) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.1.1a3](https://github.com/TigreGotico/tugatagger/tree/0.1.1a3) (2026-12-03)
 
