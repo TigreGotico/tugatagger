@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.10.0a1](https://github.com/TigreGotico/tugatagger/tree/3.10.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.9.1a1...3.10.0a1)
+
+**Merged pull requests:**
+
+- feat: train nupyml sequence taggers as ONNX models [\#133](https://github.com/TigreGotico/tugatagger/pull/133) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.9.1a1](https://github.com/TigreGotico/tugatagger/tree/3.9.1a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.9.0a1...3.9.1a1)
@@ -399,10 +407,6 @@
 ## [0.1.0a1](https://github.com/TigreGotico/tugatagger/tree/0.1.0a1) (2026-06-12)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.0.2a1...0.1.0a1)
-
-**Merged pull requests:**
-
-- feat: add Stanza neural POS-tagging backend [\#4](https://github.com/TigreGotico/tugatagger/pull/4) ([JarbasAl](https://github.com/JarbasAl))
 
 ## [0.0.2a1](https://github.com/TigreGotico/tugatagger/tree/0.0.2a1) (2026-05-29)
 
