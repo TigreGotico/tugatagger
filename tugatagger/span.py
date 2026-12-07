@@ -13,18 +13,35 @@ _CONTRACTIONS = json.loads(
 NUMBER = r"\d+(?:[.,:/-]\d+)*"
 # A final full stop, comma or bracket after an address belongs to the sentence.
 ADDRESS = r"(?:https?://|www\.)\S*[^\s.,;:!?)\]}'\"»]|[\w.+-]+@\w[\w-]*(?:\.[\w-]+)+"
+# Hashtags, mentions and cashtags ("$PETR4") of tweets are one token each.
+SOCIAL = r"[#@][^\W\d_]\w*|\$[^\W\d_]+\d{1,2}(?!\w)"
+# One token as in the UD treebanks: ":)", ":D", ",)", "=>", "(...)" and "[...]".
+EMOTICON = r"(?<!\S)(?:[:;=]-?[()DPp]|,\)|=>)(?!\w)|\(\.\.\.\)|\[\.\.\.\]"
+# A currency sign before an amount: "R$ 5", "US$ 5".
+CURRENCY = r"(?<!\w)(?:US|CR|Cr|R)\$"
+# Letters and digits in one word, but "v1.2.3" is a letter and a number: "PETR4", "16h", "22h27", "1º", "sub-18", "HIV-1".
+ALNUM = (r"\d+(?:[.,]\d+)*(?:[^\W\d_]|°)[^\W_]*(?:,\d+[^\W_]*)*"
+         r"|[^\W\d_]+(?:-[^\W\d_]+)*-?\d[^\W_]*(?:-[^\W_]+)*(?![.,]\d)")
 
 # The UD Portuguese treebanks keep the final full stop of an abbreviation, also at the end
 # of a sentence ("a francesa Aerospatiale S.A."). An enclitic pronoun that follows a space
 # ("dá -lo") is one token.
 _TOKEN = re.compile(
     ADDRESS
+    + "|" + SOCIAL
+    + "|" + EMOTICON
+    + "|" + CURRENCY
+    + "|" + ALNUM
     + "|" + NUMBER
     + r"|(?<![^\W_])(?:"
     + r"[^\W\d_]{1,3}(?:\.(?![A-ZÀ-ÖØ-Þ][^\W\d_])[^\W\d_]{1,3})+\.?"
     + "|" + "|".join(map(re.escape, sorted(_ABBREVIATIONS, key=len, reverse=True)))
-    + r"|[A-ZÀ-ÖØ-Þ]\.(?=\s+[^\W\d_])"
+    + r"|[A-ZÀ-ÖØ-Þ]\.(?=\s+(?:[^\W\d_]|--?\s))"
     + r")"
+    + r"|[^\W\d_]+(?:/[^\W\d_]+)+"
+    + r"|(?<!\w)[cp]/(?!\w)"
+    + r"|\A[a-z]\)"
+    + r"|[^\W\d_]+-(?=\s)"
     + r"|[^\W\d_]+(?:[-'’][^\W\d_]+)*"
     + r"|(?<=\s)-[^\W\d_]+"
     + r"|([^\w\s])\1+"

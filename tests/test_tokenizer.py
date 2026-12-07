@@ -117,3 +117,58 @@ def test_issue_55_dotted_forms_keep_their_tokens(text, tokens):
 ])
 def test_issue_55_tags(engine, sentence, word, upos):
     assert dict(TugaTagger(engine).tag(sentence))[word] == upos
+
+
+# Gold tokens of UD Portuguese r2.19 that the tokenizer split. Each text is a run of gold
+# tokens joined by spaces, as the benchmark scores them, or its raw `# text` form.
+ALIGNED = {
+    "dantestocks-cashtag": ("vai a $PETR4 hoje", ["vai", "a", "$PETR4", "hoje"]),
+    "dantestocks-ticker": ("Assista : IBOV , PETR4 , VALE5 e BTOW3 .",
+                           ["Assista", ":", "IBOV", ",", "PETR4", ",", "VALE5", "e", "BTOW3", "."]),
+    "dantestocks-hashtag": ("#PETR4 logo logo a #VALE5", ["#PETR4", "logo", "logo", "a", "#VALE5"]),
+    "dantestocks-mention": ("RT @juniormayhe : @Live_Trade e o PT",
+                            ["RT", "@juniormayhe", ":", "@Live_Trade", "e", "o", "PT"]),
+    "dantestocks-hour": ("até as 16h e 14h30", ["até", "as", "16h", "e", "14h30"]),
+    "dantestocks-emoticon": ("de os R$ 15,70 ... hehehe ,)",
+                             ["de", "os", "R$", "15,70", "...", "hehehe", ",)"]),
+    "dantestocks-emoticon-eq": ("bom =) e :D", ["bom", "=)", "e", ":D"]),
+    "dantestocks-com": ("c/ o PT e p/ a Vale", ["c/", "o", "PT", "e", "p/", "a", "Vale"]),
+    "bosque-dollar": ("pagou US$ 20 e CR$ 5", ["pagou", "US$", "20", "e", "CR$", "5"]),
+    "bosque-ordinal": ("o 1º lugar e a 3ª vez", ["o", "1º", "lugar", "e", "a", "3ª", "vez"]),
+    "bosque-time": ("em 1m19,32s", ["em", "1m19,32s"]),
+    "bosque-hyphen-digit": ("sub-18 e HIV-1 e F-14", ["sub-18", "e", "HIV-1", "e", "F-14"]),
+    "bosque-answer": ("R. -- Em estes casos", ["R.", "--", "Em", "estes", "casos"]),
+    "bosque-abbreviation": ("Miguel Reale Jr. prefere (tel. 011)", ["Miguel", "Reale", "Jr.", "prefere", "(", "tel.", "011", ")"]),
+    "cintil-ellipsis": ("o texto (...) segue", ["o", "texto", "(...)", "segue"]),
+    "petrogold-slash": ("e/ou água/óleo em mg/L", ["e/ou", "água/óleo", "em", "mg/L"]),
+    "portjur-list": ("a) o réu", ["a)", "o", "réu"]),
+    "floresta-suspended-hyphen": ("o ex- presidente", ["o", "ex-", "presidente"]),
+    "pud-chemical": ("a proteína p53 e o SO4", ["a", "proteína", "p53", "e", "o", "SO4"]),
+}
+
+
+@pytest.mark.parametrize("text, tokens", ALIGNED.values(), ids=ALIGNED.keys())
+def test_tokens_align_with_ud_gold_tokens(text, tokens):
+    assert [m.group() for m in tokenize(text)] == tokens
+
+
+# Ordinary text whose tokens must not change.
+GUARD = [
+    ("Ele disse-lhe que não podia fazê-lo.",
+     ["Ele", "disse-lhe", "que", "não", "podia", "fazê-lo", "."]),
+    ("O guarda-redes deu-o ao irmão.", ["O", "guarda-redes", "deu-o", "ao", "irmão", "."]),
+    ("Comprei 3 maçãs e 2,5 kg de arroz.", ["Comprei", "3", "maçãs", "e", "2,5", "kg", "de", "arroz", "."]),
+    ("Às 10:30 de 5/10/2020, custou R $ 4.365,88.",
+     ["Às", "10:30", "de", "5/10/2020", ",", "custou", "R", "$", "4.365,88", "."]),
+    ("Ele foi (ontem): disse \"sim\", não!", ["Ele", "foi", "(", "ontem", ")", ":", "disse", "\"", "sim", "\"", ",", "não", "!"]),
+    ("Era d'água e n'O Globo.", ["Era", "d'água", "e", "n'O", "Globo", "."]),
+    ("Chegou a 2020 e disse: \"olá\".", ["Chegou", "a", "2020", "e", "disse", ":", "\"", "olá", "\"", "."]),
+    ("A pré-história e o pós-guerra.", ["A", "pré-história", "e", "o", "pós-guerra", "."]),
+    ("Fim.Início e v1.2.3", ["Fim", ".", "Início", "e", "v", "1.2.3"]),
+    ("Escreva para a@b.pt - já.", ["Escreva", "para", "a@b.pt", "-", "já", "."]),
+]
+
+
+@pytest.mark.parametrize("text, tokens", GUARD, ids=[t for t, _ in GUARD])
+def test_ordinary_sentences_keep_their_tokens(text, tokens):
+    assert [m.group() for m in tokenize(text)] == tokens
