@@ -12,6 +12,7 @@ Torch is for training only: the inference engine never imports it.
 import argparse
 import json
 import random
+import sys
 import time
 from importlib.metadata import version
 from pathlib import Path
@@ -29,6 +30,8 @@ from train.common import accuracy, export_linear, macro
 from train.data import add_args as data_args, build, chosen, in_domain, restricted, table, weights
 
 IGNORE = -100
+# torch and ORT kernels may flip a near-tied argmax.
+MIN_AGREEMENT = 99.9
 NEG = -1e4
 
 
@@ -165,8 +168,11 @@ def main():
     parser.add_argument("--batch", type=int, default=32, help="sentences per batch")
     parser.add_argument("--no-transitions", action="store_true", help="keep transitions at zero: a plain linear model")
     parser.add_argument("--time-budget", type=float, help="stop after this many seconds of training")
+    parser.add_argument("--threads", type=int, default=1, help="intra-op threads of torch and of the ONNX parity session")
     data_args(parser)
     args = parser.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)
+    torch.set_num_threads(args.threads)
     if args.dim < 2 or args.dim & (args.dim - 1):
         parser.error(f"--dim {args.dim} is not a power of two")
     args.out = args.out or Path(f"out/crf-{args.features}")
@@ -220,19 +226,7 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     scale = export(model, labels, args.dim, args.out, args.quantize)
     model = model.cpu()
-    session = ort.InferenceSession(str(args.out / "model.onnx"), providers=["CPUExecutionProvider"])
     scores = path_scores(model)
-    checked = 0
-    for name, items in test.items():
-        for ids, y, _ in items[:200]:
-            logits = session.run(["logits"], {"features": ids})[0]
-            onnx_path = viterbi(logits, np.array(scores["transitions"]), np.array(scores["start"]), np.array(scores["end"]))
-            t = torch.from_numpy(ids)[None]
-            torch_path = model.decode(t, torch.ones(t.shape[:2], dtype=torch.bool))[0].tolist()
-            if args.quantize == "none":
-                assert onnx_path == torch_path, name
-            checked += 1
-    print(f"ONNX + Viterbi checked on {checked} test sentences" + (" (int16: not compared)" if args.quantize != "none" else ""))
 
     nc = restricted(sources)
     config = {
@@ -259,7 +253,31 @@ def main():
         "non_commercial_note": (f"Trained on data with non-commercial or unverified commercial terms: {', '.join(nc)}. "
                                 "Check those terms before any commercial use." if nc else None),
     }
-    (args.out / "tagger.json").write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    tagger_json = args.out / "tagger.json"
+    tagger_json.write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads, options.inter_op_num_threads = args.threads, 1
+    session = ort.InferenceSession(str(args.out / "model.onnx"), options, providers=["CPUExecutionProvider"])
+    checked, agreement = 0, {}
+    for name, items in test.items():
+        same = total = 0
+        for ids, y, _ in items[:200]:
+            logits = session.run(["logits"], {"features": ids})[0]
+            onnx_path = viterbi(logits, np.array(scores["transitions"]), np.array(scores["start"]), np.array(scores["end"]))
+            t = torch.from_numpy(ids)[None]
+            torch_path = model.decode(t, torch.ones(t.shape[:2], dtype=torch.bool))[0].tolist()
+            same += sum(a == b for a, b in zip(onnx_path, torch_path))
+            total += len(torch_path)
+            checked += 1
+        agreement[name] = round(100.0 * same / max(total, 1), 2)
+    if args.quantize == "none":
+        config["metrics"]["onnx_torch_agreement"] = agreement
+        tagger_json.write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+        for name, percent in agreement.items():
+            assert percent >= MIN_AGREEMENT, (name, percent)
+    print(f"ONNX + Viterbi checked on {checked} test sentences"
+          + (" (int16: not asserted)" if args.quantize != "none" else ""))
     print(f"wrote {args.out}")
 
 
