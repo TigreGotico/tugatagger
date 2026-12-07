@@ -1,0 +1,250 @@
+"""Fine-tune a BERT model for UPOS and export it to ONNX.
+
+    python -m train.bert --out out/bertimbau [--device cuda] [--epochs 4] [--lr 5e-5] [--batch 16] [--fp16]
+        [--base neuralmind/bert-base-portuguese-cased] [--max-len 256] [--time-budget 3600]
+        [--sources ...] [--exclude ...] [--variant full] [--balance sqrt] [--max-sentences N]
+
+The base model is `neuralmind/bert-base-portuguese-cased` (BERTimbau, MIT licence). Only the first WordPiece
+piece of a word has a label. The learning rate warms up over the first 10 % of the steps and then falls
+linearly to 0. Training stops after `--patience` epochs with no gain in macro dev UPOS, or at the time budget,
+and keeps the best epoch. The model directory has `model.onnx`, `tagger.json` and the tokenizer files; the
+engine reads `tokenizer.json` with the `tokenizers` package (extra `bert`). Torch and transformers are for
+training only.
+"""
+import argparse
+import json
+import random
+import sys
+import time
+from importlib.metadata import version
+from pathlib import Path
+
+import numpy as np
+import onnxruntime as ort
+import torch
+from torch import nn
+from transformers import AutoModelForTokenClassification, AutoTokenizer, get_linear_schedule_with_warmup
+
+from benchmarks.datasets import DATASETS, UD_RELEASE
+from tugatagger.features import wordpiece_v1
+from train.common import accuracy, macro
+from train.data import add_args as data_args, build, chosen, in_domain, restricted, table, weights
+
+BASE = "neuralmind/bert-base-portuguese-cased"
+BASE_LICENCE = "MIT (neuralmind/bert-base-portuguese-cased)"
+OPSET = 17
+MIN_AGREEMENT = 99.9
+IGNORE = -100
+WARMUP = 0.1
+
+
+class Logits(nn.Module):
+    """The model as an ONNX graph: (input_ids, attention_mask) -> logits."""
+
+    def __init__(self, model):
+        super().__init__()
+        self.model = model
+
+    def forward(self, input_ids, attention_mask):
+        return self.model(input_ids=input_ids, attention_mask=attention_mask).logits
+
+
+def encode(examples, labels, backend, max_len, weight=1.0):
+    """[(arrays, piece labels, weight)] per chunk of a sentence. Only the first piece of a word has a tag id."""
+    index = {label: i for i, label in enumerate(labels)}
+    items = []
+    for words, tags in examples:
+        done = 0
+        for chunk in wordpiece_v1(words, backend, max_len):
+            n = len(chunk["first"])
+            y = np.full(len(chunk["input_ids"]), IGNORE, np.int64)
+            y[chunk["first"]] = [index[t] if t is not None else IGNORE for t in tags[done:done + n]]
+            items.append((chunk, y, weight))
+            done += n
+    return items
+
+
+def batches(items, size, shuffle, rng, pad_id):
+    """Batches of chunks of similar length: (input_ids, attention_mask, gold ids, weights)."""
+    order = sorted(range(len(items)), key=lambda i: len(items[i][1]))
+    chunks = [order[i:i + size] for i in range(0, len(order), size)]
+    if shuffle:
+        rng.shuffle(chunks)
+    for chunk in chunks:
+        t = max(len(items[i][1]) for i in chunk)
+        ids = np.full((len(chunk), t), pad_id, np.int64)
+        mask = np.zeros((len(chunk), t), np.int64)
+        gold = np.full((len(chunk), t), IGNORE, np.int64)
+        weight = np.zeros((len(chunk), t), np.float32)
+        for k, i in enumerate(chunk):
+            f, y, w = items[i]
+            n = len(y)
+            ids[k, :n], mask[k, :n], gold[k, :n], weight[k, :n] = f["input_ids"], 1, y, w
+        yield tuple(torch.from_numpy(a) for a in (ids, mask, gold, weight))
+
+
+@torch.no_grad()
+def predict(model, items, device, pad_id, size=16):
+    """(predicted ids, gold ids) over the tagged words of `items`."""
+    model.eval()
+    pred, gold = [], []
+    for ids, mask, y, _ in batches(items, size, False, None, pad_id):
+        logits = model(input_ids=ids.to(device), attention_mask=mask.to(device)).logits
+        keep = y != IGNORE
+        pred.append(logits.argmax(-1).cpu()[keep])
+        gold.append(y[keep])
+    return torch.cat(pred).numpy(), torch.cat(gold).numpy()
+
+
+def dev_scores(model, dev, device, pad_id):
+    return {name: accuracy(*predict(model, items, device, pad_id)) for name, items in dev.items()}
+
+
+def onnx_paths(session, model, items, pad_id):
+    """(ONNX predictions, torch predictions) over the tagged words of `items`, one chunk per run."""
+    onnx_pred = []
+    for f, y, _ in items:
+        feed = {"input_ids": f["input_ids"][None], "attention_mask": f["attention_mask"][None]}
+        onnx_pred.append(session.run(["logits"], feed)[0][0].argmax(-1)[y != IGNORE])
+    return np.concatenate(onnx_pred), predict(model, items, torch.device("cpu"), pad_id)[0]
+
+
+def export(model, path: Path):
+    """ONNX with `input_ids` and `attention_mask` int64 [batch, n] and `logits` [batch, n, labels]."""
+    model = Logits(model.cpu().eval()).eval()
+    dummy = torch.tensor([[2, 8, 9, 3]]), torch.ones(1, 4, dtype=torch.int64)
+    axes = {name: {0: "batch", 1: "n"} for name in ("input_ids", "attention_mask", "logits")}
+    torch.onnx.export(model, dummy, str(path / "model.onnx"), input_names=["input_ids", "attention_mask"],
+                      output_names=["logits"], dynamic_axes=axes, opset_version=OPSET, dynamo=False)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("--out", type=Path, default=Path("out/bertimbau"))
+    parser.add_argument("--base", default=BASE, help="Hugging Face repo of the pretrained BERT model")
+    parser.add_argument("--device", choices=("cuda", "cpu"), default="cuda" if torch.cuda.is_available() else "cpu")
+    parser.add_argument("--epochs", type=int, default=4)
+    parser.add_argument("--patience", type=int, default=2)
+    parser.add_argument("--lr", type=float, default=5e-5)
+    parser.add_argument("--batch", type=int, default=16, help="chunks per batch")
+    parser.add_argument("--max-len", type=int, default=256, help="most pieces of a chunk, [CLS] and [SEP] included; a longer sentence is split")
+    parser.add_argument("--fp16", action="store_true", help="mixed precision on cuda")
+    parser.add_argument("--time-budget", type=float, help="stop after this many seconds of training")
+    parser.add_argument("--threads", type=int, default=1, help="intra-op threads of torch and of the ONNX parity session")
+    data_args(parser)
+    args = parser.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)
+    torch.set_num_threads(args.threads)
+    start = time.time()
+    random.seed(args.seed), np.random.seed(args.seed), torch.manual_seed(args.seed)
+    rng = random.Random(args.seed)
+    device = torch.device(args.device)
+
+    data = build(chosen(args), args.seed, args.max_sentences)
+    for name, why in data.skipped.items():
+        print(f"skipped {name}: {why}")
+    print(table(data))
+    sources = [name for name in data.sources if data.train[name]]
+    tokens = {name: sum(t is not None for _, tags in data.train[name] for t in tags) for name in sources}
+    wmap = weights(tokens, args.balance)
+    labels = sorted({t for name in sources for _, tags in data.train[name] for t in tags if t is not None})
+    tokenizer = AutoTokenizer.from_pretrained(args.base)
+    backend = tokenizer.backend_tokenizer
+    pad_id = tokenizer.pad_token_id
+    train = [s for name in sources for s in encode(data.train[name], labels, backend, args.max_len, wmap[name])]
+    dev = {name: encode(exs, labels, backend, args.max_len) for name, exs in data.dev.items() if exs}
+    test = {name: encode(exs, labels, backend, args.max_len) for name, exs in data.test.items() if exs}
+    print(f"{len(train)} train chunks, {len(labels)} labels")
+
+    model = AutoModelForTokenClassification.from_pretrained(
+        args.base, num_labels=len(labels), attn_implementation="eager").to(device)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=args.lr)
+    steps = args.epochs * -(-len(train) // args.batch)
+    scheduler = get_linear_schedule_with_warmup(optimizer, int(WARMUP * steps), steps)
+    scaler = torch.amp.GradScaler(enabled=args.fp16 and device.type == "cuda")
+    best, bad, state, history = -1.0, 0, None, []
+    train_start = time.time()
+    for epoch in range(args.epochs):
+        model.train()
+        total = 0.0
+        for ids, mask, y, w in batches(train, args.batch, True, rng, pad_id):
+            ids, mask, y, w = ids.to(device), mask.to(device), y.to(device), w.to(device)
+            with torch.autocast(device.type, dtype=torch.float16, enabled=scaler.is_enabled()):
+                logits = model(input_ids=ids, attention_mask=mask).logits
+            loss = (nn.functional.cross_entropy(logits.float().transpose(1, 2), y, ignore_index=IGNORE, reduction="none") * w).sum()
+            loss = loss / (y != IGNORE).sum().clamp(min=1)
+            optimizer.zero_grad()
+            scaler.scale(loss).backward()
+            scaler.unscale_(optimizer)
+            nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+            scaler.step(optimizer)
+            scaler.update()
+            scheduler.step()
+            total += loss.item()
+            if args.time_budget and time.time() - train_start > args.time_budget:
+                break
+        scores = dev_scores(model, dev, device, pad_id)
+        score = macro(scores)
+        history.append(score)
+        print(f"epoch {epoch + 1}: loss {total:.1f}, macro dev UPOS {score}, {time.time() - train_start:.0f} s")
+        if score > best:
+            best, bad, state = score, 0, {k: v.detach().cpu().clone() for k, v in model.state_dict().items()}
+        else:
+            bad += 1
+        if bad >= args.patience or (args.time_budget and time.time() - train_start > args.time_budget):
+            break
+    model.load_state_dict(state)
+    dev_s = dev_scores(model, dev, device, pad_id)
+    test_s = dev_scores(model, test, device, pad_id)
+    train_seconds = round(time.time() - start, 1)
+    print(f"selected: macro dev UPOS {macro(dev_s)}, {train_seconds} s")
+    for name, score in test_s.items():
+        print(f"test UPOS {name}: {score}{' (in-domain)' if in_domain(name, sources) else ''}")
+
+    args.out.mkdir(parents=True, exist_ok=True)
+    export(model, args.out)
+    tokenizer.save_pretrained(args.out)
+
+    nc = restricted(sources)
+    config = {
+        "labels": labels,
+        "features": {"name": "wordpiece-v1", "params": {"tokenizer": "tokenizer.json", "max_positions": args.max_len},
+                     "tokenizers": version("tokenizers")},
+        "trained_on": {"ud_release": UD_RELEASE, "treebanks": sources, "seed": args.seed,
+                       "split": "train part of each dataset (train/data.py)", "selection": "macro dev UPOS over the datasets",
+                       "variant": args.variant, "balance": args.balance, "weights": {k: round(v, 4) for k, v in wmap.items()},
+                       "max_sentences": args.max_sentences, "skipped": data.skipped, "datasets": data.rows,
+                       "tokens": sum(tokens.values()), "epochs_run": len(history), "dev_history": history,
+                       "model": f"{args.base} fine-tuned, torch {torch.__version__}, transformers {version('transformers')}",
+                       "architecture": {"base": args.base, "lr": args.lr, "batch": args.batch, "max_len": args.max_len,
+                                        "fp16": args.fp16},
+                       "train_seconds": train_seconds},
+        "metrics": {"upos_dev_macro": macro(dev_s), "upos_dev": dev_s,
+                    "upos_test": {name: {"accuracy": score, "in_domain": in_domain(name, sources)}
+                                  for name, score in test_s.items()}},
+        "data_terms": {name: DATASETS[name].license for name in sources} | {"base_model": BASE_LICENCE},
+        "non_commercial_note": (f"Trained on data with non-commercial or unverified commercial terms: {', '.join(nc)}. "
+                                "Check those terms before any commercial use." if nc else None),
+    }
+    tagger_json = args.out / "tagger.json"
+    tagger_json.write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads, options.inter_op_num_threads = args.threads, 1
+    session = ort.InferenceSession(str(args.out / "model.onnx"), options, providers=["CPUExecutionProvider"])
+    agreement = {}
+    for name, exs in data.test.items():
+        if exs:
+            checked = sorted(encode(exs[:200], labels, backend, args.max_len), key=lambda item: len(item[1]))
+            onnx_pred, torch_pred = onnx_paths(session, model.cpu(), checked, pad_id)
+            agreement[name] = accuracy(onnx_pred, torch_pred)
+    config["metrics"]["onnx_torch_agreement"] = agreement
+    tagger_json.write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    for name, percent in agreement.items():
+        assert percent >= MIN_AGREEMENT, (name, percent)
+    print(f"ONNX == torch on up to 200 test sentences of {len(agreement)} datasets (at least {MIN_AGREEMENT} % of labels)")
+    print(f"wrote {args.out}")
+
+
+if __name__ == "__main__":
+    main()

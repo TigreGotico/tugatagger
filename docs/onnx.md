@@ -173,6 +173,10 @@ Without one of them, a `lex-v1` model does not load. `tagger.json` holds the ver
 
 These specs are for recurrent models. They give named arrays, not one `features` array, and the model has one input for each name. `chars` is int64 `[n_tokens, 24]`: the id of each char of the word (2 plus its index in the `chars` vocabulary of the model, 1 for an unknown char, 0 for padding), cut to 24 chars. `words` is int64 `[n_tokens]`: the CRC-32 of the lower-case word, modulo `dim`. `chars-morph-v1` adds `morph`, int64 `[n_tokens, 30]`, the ids of `morph-v1`, and needs `tugamorph` as `morph-v1` does. The params are `dim` and `chars`. The model takes a leading batch axis on each input and gives `logits` `[batch, n_tokens, n_labels]`. The engine feeds a batch of one sentence.
 
+### `wordpiece-v1`
+
+This spec is for BERT models. The model directory holds the tokenizer as `tokenizer.json` (`params.tokenizer` names the file), and `params.max_positions` is the position limit of the model. The engine reads the file with the `tokenizers` package, which the `bert` extra installs (`uv pip install "tugatagger[bert]"`); without it, loading the model raises an error that names the extra. The model has two int64 inputs `input_ids` and `attention_mask`, each `[batch, n_pieces]`, and gives `logits` `[batch, n_pieces, n_labels]`. The engine cuts a sentence into chunks of whole words that fit in `max_positions` pieces with [CLS] and [SEP], runs one chunk at a time, and takes the logits of the first piece of each word. A word with no piece becomes [UNK]. Loading from a Hugging Face repo downloads `tokenizer.json` with the model.
+
 ### Hashing
 
 Each slot is the string `<name>=<value>`. Its id is the CRC-32 of the UTF-8 bytes, modulo `dim`. CRC-32 gives the same id in every process. The Python `hash()` function does not, because Python randomises it for each process.

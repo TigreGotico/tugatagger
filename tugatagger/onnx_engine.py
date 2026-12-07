@@ -12,10 +12,11 @@ from onnxruntime.capi.onnxruntime_pybind11_state import Fail, InvalidGraph, Inva
 # What InferenceSession raises for a corrupt, invalid or missing model file.
 LOAD_ERRORS = (Fail, InvalidGraph, InvalidProtobuf, NoSuchFile)
 
-from tugatagger.features import SPEC_PACKAGES, get_spec
+from tugatagger.features import SPEC_PACKAGES, get_spec, load_tokenizer
 from tugatagger.span import tag_surface, tokenize
 
 MODEL_FILES = ("model.onnx", "tagger.json")
+WORDPIECE = "wordpiece-v1"
 LOG = logging.getLogger("tugatagger")
 
 
@@ -44,6 +45,11 @@ class OnnxTagger:
         self.labels: List[str] = config["labels"]
         self.extract = get_spec(config["features"]["name"])
         self.feature_params: dict = config["features"]["params"]
+        self.wordpiece = config["features"]["name"] == WORDPIECE
+        if self.wordpiece:
+            params = dict(self.feature_params)
+            self.tokenizer = load_tokenizer(os.path.join(os.path.dirname(model_path), params.pop("tokenizer")))
+            self.feature_params = {"tokenizer": self.tokenizer, **params}
         # A probe run fails here, not at the first tag(), for a missing spec package or a bad param.
         try:
             self.extract(["probe"], **self.feature_params)
@@ -75,6 +81,10 @@ class OnnxTagger:
                      for name in MODEL_FILES}
         with open(paths["tagger.json"], encoding="utf-8") as f:
             config = json.load(f)
+        features = config["features"]
+        if features["name"] == WORDPIECE and not os.path.isdir(path_or_repo):
+            from huggingface_hub import hf_hub_download
+            hf_hub_download(repo_id=path_or_repo, filename=features["params"]["tokenizer"], revision=revision)
         return cls(paths["model.onnx"], config)
 
     def tag(self, sentence: str) -> List[Tuple[str, str]]:
@@ -90,6 +100,13 @@ class OnnxTagger:
 
     def _tag_words(self, words: List[str]) -> List[str]:
         ids = self.extract(words, **self.feature_params)
+        if self.wordpiece:  # one run for each chunk of whole words; the first piece of a word gives its logits
+            labels = []
+            for chunk in ids:
+                feed = {n: chunk[n][None] for n in ("input_ids", "attention_mask")}
+                logits = self.session.run(["logits"], feed)[0][0][chunk["first"]]
+                labels.extend(self.labels[i] for i in logits.argmax(axis=1))
+            return labels
         if isinstance(ids, dict):  # a sequence model: one array for each named input, with a batch axis
             feed = {i.name: ids[i.name][None] for i in self.session.get_inputs()}
             logits = self.session.run(["logits"], feed)[0][0]

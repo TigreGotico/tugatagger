@@ -1,6 +1,6 @@
 """Versioned feature specs shared by the ONNX engine and the training scripts.
 
-A spec maps the tokens of one sentence to an int64 array `[n_tokens, n_slots]`. The spec `chars-v1` gives a dict of named arrays instead.
+A spec maps the tokens of one sentence to an int64 array `[n_tokens, n_slots]`. The spec `chars-v1` gives a dict of named arrays instead, and `wordpiece-v1` a list of such dicts.
 Each cell is a hashed feature id in `[0, dim)`. The hash is CRC-32 of
 `"<slot>=<value>"` in UTF-8, so ids are the same in every process and on every
 platform. Any change to a spec's output needs a new spec name.
@@ -198,6 +198,43 @@ def chars_morph_v1(tokens: List[str], dim: int, chars: str) -> Dict[str, np.ndar
     return {**chars_v1(tokens, dim, chars), "morph": morph_v1(tokens, dim)}
 
 
+def load_tokenizer(path: str):
+    """The WordPiece tokenizer in the `tokenizer.json` at `path`. Needs the `bert` extra."""
+    try:
+        from tokenizers import Tokenizer
+    except ImportError as e:
+        raise ImportError("The wordpiece-v1 spec needs the `tokenizers` package: pip install 'tugatagger[bert]'") from e
+    return Tokenizer.from_file(path)
+
+
+def wordpiece_v1(tokens: List[str], tokenizer, max_positions: int) -> List[Dict[str, np.ndarray]]:
+    """Inputs of a BERT model, one dict for each run of whole words that fits in `max_positions` pieces.
+
+    `input_ids` and `attention_mask` are int64 `[n_pieces]` with [CLS] first and [SEP] last. `first` is int64
+    `[n_words]`: the index in `input_ids` of the first piece of each word of the chunk. A word that gives no
+    piece becomes [UNK]; a word with more pieces than fit is cut. The chunks hold the words in order.
+    """
+    cls, sep, unk = (tokenizer.token_to_id(t) for t in ("[CLS]", "[SEP]", "[UNK]"))
+    room = max_positions - 2
+    chunks, ids, first = [], [], []
+
+    def close():
+        if first:
+            ids_all = np.array([cls, *ids, sep], np.int64)
+            chunks.append({"input_ids": ids_all, "attention_mask": np.ones(len(ids_all), np.int64),
+                           "first": np.array(first, np.int64)})
+
+    for encoding in tokenizer.encode_batch(tokens, add_special_tokens=False):
+        pieces = (encoding.ids or [unk])[:room]
+        if len(ids) + len(pieces) > room:
+            close()
+            ids, first = [], []
+        first.append(len(ids) + 1)
+        ids.extend(pieces)
+    close()
+    return chunks
+
+
 WINDOW_V1_SLOTS = 20
 MORPH_V1_SLOTS = 30
 LEX_V1_SLOTS = 37
@@ -205,7 +242,8 @@ LEX_V1_SLOTS = 37
 SPEC_SLOTS: Dict[str, int] = {"window-v1": WINDOW_V1_SLOTS, "morph-v1": MORPH_V1_SLOTS, "lex-v1": LEX_V1_SLOTS}
 
 SPECS: Dict[str, Callable[..., Union[np.ndarray, Dict[str, np.ndarray]]]] = {"window-v1": window_v1, "morph-v1": morph_v1, "lex-v1": lex_v1,
-                                       "chars-v1": chars_v1, "chars-morph-v1": chars_morph_v1}
+                                       "chars-v1": chars_v1, "chars-morph-v1": chars_morph_v1,
+                                       "wordpiece-v1": wordpiece_v1}
 
 # Specs whose ids depend on installed packages: tagger.json records their versions.
 SPEC_PACKAGES: Dict[str, Tuple[str, ...]] = {"morph-v1": ("tugamorph",), "lex-v1": ("tugamorph", "tugalex"),
