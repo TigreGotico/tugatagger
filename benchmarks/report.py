@@ -7,6 +7,7 @@ draws the figure from `figure_data`.
 """
 import json
 import re
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from benchmarks.datasets import DATASETS
@@ -73,8 +74,14 @@ def is_in_domain(label, row, dataset):
 
 
 def macro(values):
-    """The unweighted mean in percent, or None for no values."""
-    return round(sum(values) / len(values), 2) if values else None
+    """The unweighted mean in percent, rounded half up on the decimal values, or None for no values.
+
+    Python 3.12 sums floats more exactly than 3.11, so a mean that lies on a rounding tie rounds differently.
+    """
+    if not values:
+        return None
+    total = sum(Decimal(str(v)) for v in values)
+    return float((total / len(values)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP))
 
 
 def models(results):

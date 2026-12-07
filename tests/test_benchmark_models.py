@@ -1,5 +1,6 @@
 """The Models section of docs/benchmarks.md: per-tag counts, the figure data and the table against the result files."""
 import json
+from fractions import Fraction
 import re
 import sys
 from pathlib import Path
@@ -67,7 +68,8 @@ def test_best_table_holds_the_values_of_the_result_files():
         engine = lambda name: table[name]["engines"][label]  # noqa: E731
         shown = [float(re.match(r"[\d.]+", c).group()) for c in cells[2:2 + 5]]
         assert shown[:4] == [engine(n)["accuracy"] for n in report.FAIR]
-        assert shown[4] == round(sum(engine(n)["accuracy"] for n in report.FAIR) / 4, 2)
+        exact = sum(Fraction(str(engine(n)["accuracy"])) for n in report.FAIR) / 4
+        assert shown[4] == float(Fraction(int(exact * 100 + Fraction(1, 2)), 100))
         assert cells[-2] == f"{speed[label]['tokens_per_second']:,}"
 
 
@@ -129,3 +131,9 @@ def test_bertimbau_pt_pt_trained_on_two_fair_sets_so_it_is_not_ranked():
     assert {n for n in report.FAIR if pt_pt["in_domain"][n]} == {"cintil", "cordial-sin"}
     assert not pt_pt["ranked"]
     assert ms["onnx:bertimbau-base-pt-br"]["ranked"]
+
+
+def test_macro_rounds_a_tie_half_up_on_every_python_version():
+    assert report.macro([92.43, 95.45, 94.50, 89.96]) == 93.09
+    assert report.macro([0.01, 0.02]) == 0.02
+    assert report.macro([]) is None

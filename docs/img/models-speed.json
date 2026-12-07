@@ -11,7 +11,7 @@
    "tokens_per_second": 55819
   },
   "onnx:linearsvc-lex-v1-full-int16": {
-   "accuracy": 95.14,
+   "accuracy": 95.15,
    "ranked": false,
    "tokens_per_second": 84721
   },
@@ -51,7 +51,7 @@
    "tokens_per_second": 30540
   },
   "onnx:nupyml-perceptron-morph-v1-clean": {
-   "accuracy": 93.08,
+   "accuracy": 93.09,
    "ranked": true,
    "tokens_per_second": 45390
   },

@@ -79,7 +79,7 @@
   "rules+tugamorph+lexicon": 82.77,
   "brill": 85.44,
   "onnx:linearsvc-morph-v1-clean": 93.02,
-  "onnx:nupyml-perceptron-morph-v1-clean": 93.08,
+  "onnx:nupyml-perceptron-morph-v1-clean": 93.09,
   "onnx:bilstm-morph-v1-clean": 93.35,
   "onnx:bertimbau-base-ud-equal": 93.86,
   "spacy": 90.9,
