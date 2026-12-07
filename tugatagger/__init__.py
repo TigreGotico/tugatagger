@@ -20,7 +20,7 @@ __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 LOG = logging.getLogger("tugatagger")
 
 # The models that `auto` tries in order, as (folder of TigreGotico/tugatagger-models, pinned commit of its main
-# branch): a BERTimbau model (needs the `bert` extra), a morph-v1 model (needs tugamorph), then a window-v1 model.
+# branch): a BERTimbau model (434 MB), a morph-v1 model (needs tugamorph), then a window-v1 model.
 _MODELS_COMMIT = "95e495dece2f6bb750a219be6bfec9029b94b912"
 DEFAULT_MODELS: List[Tuple[str, str]] = [
     ("bertimbau-base-ud-bosque", _MODELS_COMMIT),
@@ -90,7 +90,7 @@ class TugaTagger:
     def load_onnx_or_rules(self, models: List[Tuple[str, Optional[str]]], explicit: bool = False):
         """Load the first of `models` that loads; with none, leave `auto` on its Brill and rules fallback.
 
-        A missing optional package (`onnxruntime`, `tokenizers` for a BERTimbau model, or `tugamorph` for a morph-v1 model) is a debug
+        A missing optional package (`onnxruntime` or `tugamorph` for a morph-v1 model) is a debug
         message for a default model. Any other failure, and every failure of an `explicit` model,
         logs one warning for that model.
         """

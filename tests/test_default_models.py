@@ -59,41 +59,6 @@ def test_download_asks_for_the_folder_path_at_the_revision(tmp_path, monkeypatch
     assert calls == [("me/models", "small/tagger.json", None)]
 
 
-WORDPIECE_CONFIG = {"labels": ["NOUN"], "features": {"name": "wordpiece-v1", "params": {"tokenizer": "tokenizer.json"}}}
-
-
-def test_auto_without_tokenizers_skips_the_bert_model_with_no_warning_and_no_large_download(
-        tmp_path, monkeypatch, caplog):
-    import json
-    import logging
-
-    import huggingface_hub
-
-    import tugatagger
-    from tugatagger import TugaTagger
-
-    bert, window = PUBLISHED_DEFAULT_MODELS[0], PUBLISHED_DEFAULT_MODELS[2]
-    real_download = huggingface_hub.hf_hub_download
-    fetched = []
-
-    def download(repo_id, filename, revision=None):
-        fetched.append(filename)
-        if filename.startswith(bert[0]):
-            assert filename == f"{bert[0]}/tagger.json", f"{filename} is downloaded for a missing tokenizers"
-            (tmp_path / "tagger.json").write_text(json.dumps(WORDPIECE_CONFIG))
-            return str(tmp_path / "tagger.json")
-        return real_download(repo_id=repo_id, filename=filename, revision=revision)
-
-    monkeypatch.setattr(huggingface_hub, "hf_hub_download", download)
-    monkeypatch.setitem(sys.modules, "tokenizers", None)
-    monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", [bert, window])
-    with caplog.at_level(logging.WARNING, logger="tugatagger"):
-        tagger = TugaTagger("auto")
-    assert not caplog.records
-    assert fetched[0] == f"{bert[0]}/tagger.json"
-    assert tagger._onnx.config["features"]["name"] == "window-v1"
-
-
 def test_auto_offline_logs_one_warning_for_each_model(monkeypatch, caplog):
     import logging
 

@@ -44,7 +44,7 @@ jobs:
       - name: Install
         run: |
           uv venv
-          uv pip install --prerelease=allow -e ".[onnx,bert,test,train,brill,lexicon,tugamorph]"
+          uv pip install --prerelease=allow -e ".[onnx,test,train,brill,lexicon,tugamorph]"
       - name: Download the model
         run: |
           SAFE_MODEL=$(printf '%s' "$MODEL" | tr -c 'A-Za-z0-9._-' '_')
