@@ -381,3 +381,40 @@ def test_dim_fixes_the_mlp_grid(tmp_path, monkeypatch):
 def test_bad_dim_or_quantize_option_exits(tmp_path, monkeypatch, extra):
     with pytest.raises(SystemExit):
         run_script(tmp_path, monkeypatch, *extra)
+
+
+class FlippedSession:
+    """An ORT session whose logits disagree with torch."""
+
+    real = None
+
+    def __init__(self, *args, **kwargs):
+        self.session = self.real(*args, **kwargs)
+
+    def run(self, names, feed):
+        return [-out for out in self.session.run(names, feed)]
+
+
+@pytest.mark.parametrize("script, extra", [("bilstm_chars", ["--no-morph", "--epochs", "1"]), ("crf", ["--epochs", "1"])])
+def test_torch_script_keeps_tagger_json_when_parity_fails(tmp_path, monkeypatch, script, extra):
+    """The labels and vocab must survive a parity failure, and a parity pass records the agreement."""
+    pytest.importorskip("torch")
+    import importlib
+    module = importlib.import_module(f"train.{script}")
+    pooled = {"bosque": {"train": EXAMPLES, "dev": [(["A", "gata", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])],
+                         "test": [(["O", "gato", "come", "."], ["DET", "NOUN", "VERB", "PUNCT"])]}}
+    monkeypatch.setattr(module, "build", lambda sources, seed, cap: guard(pooled, ["bosque"]))
+    argv = ["x", "--out", str(tmp_path), "--threads", "1", *extra]
+    monkeypatch.setattr("sys.argv", argv)
+    module.main()
+    config = json.loads((tmp_path / "tagger.json").read_text())
+    assert config["metrics"]["onnx_torch_agreement"] in (100.0, {"bosque": 100.0})
+
+    (tmp_path / "tagger.json").unlink()
+    FlippedSession.real = module.ort.InferenceSession
+    monkeypatch.setattr(module.ort, "InferenceSession", FlippedSession)
+    with pytest.raises(AssertionError):
+        module.main()
+    config = json.loads((tmp_path / "tagger.json").read_text())
+    assert config["labels"] == sorted({t for _, tags in EXAMPLES for t in tags})
+    assert config["metrics"]["onnx_torch_agreement"] == {"bosque": 0.0}

@@ -12,6 +12,7 @@ Torch is for training only: the inference engine never imports it.
 import argparse
 import json
 import random
+import sys
 import time
 from collections import Counter
 from importlib.metadata import version
@@ -31,6 +32,8 @@ from train.data import add_args as data_args, build, chosen, in_domain, restrict
 DIM = 2 ** 17
 OPSET = 17
 MIN_CHAR_COUNT = 3
+# torch and ORT LSTM kernels may flip a near-tied argmax.
+MIN_AGREEMENT = 99.9
 IGNORE = -100
 
 
@@ -158,8 +161,11 @@ def main():
     parser.add_argument("--batch", type=int, default=32, help="sentences per batch")
     parser.add_argument("--lr", type=float, default=0.002)
     parser.add_argument("--time-budget", type=float, help="stop after this many seconds of training")
+    parser.add_argument("--threads", type=int, default=1, help="intra-op threads of torch and of the ONNX parity session")
     data_args(parser)
     args = parser.parse_args()
+    sys.stdout.reconfigure(line_buffering=True)
+    torch.set_num_threads(args.threads)
     start = time.time()
     random.seed(args.seed), np.random.seed(args.seed), torch.manual_seed(args.seed)
     rng = random.Random(args.seed)
@@ -224,14 +230,6 @@ def main():
 
     args.out.mkdir(parents=True, exist_ok=True)
     export(model, spec, params, args.out)
-    session = ort.InferenceSession(str(args.out / "model.onnx"), providers=["CPUExecutionProvider"])
-    for name, items in test.items():
-        torch_pred = np.concatenate([predict(model.cpu(), [item], torch.device("cpu"))[0] for item in items[:200]])
-        onnx_pred = np.concatenate([
-            session.run(["logits"], {n: a[None] for n, a in f.items()})[0][0].argmax(-1)[y != IGNORE]
-            for f, y, _ in items[:200]])
-        assert accuracy(onnx_pred, torch_pred) == 100.0, name
-    print(f"ONNX == torch on up to 200 test sentences of {len(test)} datasets")
 
     nc = restricted(sources)
     config = {
@@ -253,7 +251,25 @@ def main():
         "non_commercial_note": (f"Trained on data with non-commercial or unverified commercial terms: {', '.join(nc)}. "
                                 "Check those terms before any commercial use." if nc else None),
     }
-    (args.out / "tagger.json").write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    tagger_json = args.out / "tagger.json"
+    tagger_json.write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    options = ort.SessionOptions()
+    options.intra_op_num_threads, options.inter_op_num_threads = args.threads, 1
+    session = ort.InferenceSession(str(args.out / "model.onnx"), options, providers=["CPUExecutionProvider"])
+    agreement = {}
+    for name, items in test.items():
+        checked = sorted(items[:200], key=lambda item: len(item[1]))
+        torch_pred = predict(model.cpu(), checked, torch.device("cpu"))[0]
+        onnx_pred = np.concatenate([
+            session.run(["logits"], {n: a[None] for n, a in f.items()})[0][0].argmax(-1)[y != IGNORE]
+            for f, y, _ in checked])
+        agreement[name] = accuracy(onnx_pred, torch_pred)
+    config["metrics"]["onnx_torch_agreement"] = agreement
+    tagger_json.write_text(json.dumps(config, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    for name, percent in agreement.items():
+        assert percent >= MIN_AGREEMENT, (name, percent)
+    print(f"ONNX == torch on up to 200 test sentences of {len(test)} datasets (at least {MIN_AGREEMENT} % of labels)")
     print(f"wrote {args.out}")
 
 
