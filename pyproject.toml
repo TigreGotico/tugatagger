@@ -29,6 +29,7 @@ onnx = ["onnxruntime", "numpy", "huggingface_hub"]
 test = ["onnx"]
 bert = ["tokenizers>=0.23"]
 train-bilstm = ["torch>=2.4"]
+train-nupyml = ["nupyml[onnx]>=2.1.0a1"]
 train-bert = ["torch>=2.4", "transformers>=5.26"]
 train = ["scikit-learn>=1.7", "scipy", "onnx", "numpy"]
 
