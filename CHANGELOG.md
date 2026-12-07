@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.7.0a1](https://github.com/TigreGotico/tugatagger/tree/3.7.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.6.0a1...3.7.0a1)
+
+**Merged pull requests:**
+
+- feat: --word-dropout and --crf for the BiLSTM trainer [\#125](https://github.com/TigreGotico/tugatagger/pull/125) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.6.0a1](https://github.com/TigreGotico/tugatagger/tree/3.6.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.5.1a2...3.6.0a1)
