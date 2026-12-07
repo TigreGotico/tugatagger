@@ -204,7 +204,9 @@ def load_tokenizer(path: str):
         from tokenizers import Tokenizer
     except ImportError as e:
         raise ImportError("The wordpiece-v1 spec needs the `tokenizers` package: pip install 'tugatagger[bert]'") from e
-    return Tokenizer.from_file(path)
+    tokenizer = Tokenizer.from_file(path)
+    # tokenizers 1.0 splits the editable `Tokenizer` from the `CompiledTokenizer` that encodes
+    return tokenizer.compile() if hasattr(tokenizer, "compile") else tokenizer
 
 
 def wordpiece_v1(tokens: List[str], tokenizer, max_positions: int) -> List[Dict[str, np.ndarray]]:
