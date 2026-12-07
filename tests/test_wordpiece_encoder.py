@@ -83,16 +83,12 @@ def test_no_source_file_names_the_tokenizers_package_or_the_bert_extra():
         assert "tugatagger[bert]" not in text, path
 
 
-@pytest.fixture(scope="module")
-def model_folder():
+@pytest.mark.parametrize("folder", [FOLDER, "bertimbau-base-ud-bosque"])
+def test_ids_equal_the_tokenizers_package_on_the_fixture(folder):
     hub = pytest.importorskip("huggingface_hub")
-    path = hub.hf_hub_download(repo_id=REPO, filename=f"{FOLDER}/tokenizer.json", revision=REVISION)
-    return Path(path).parent
-
-
-def test_ids_equal_the_tokenizers_package_on_the_fixture(model_folder):
+    path = hub.hf_hub_download(repo_id=REPO, filename=f"{folder}/tokenizer.json", revision=REVISION)
     pairs = json.loads(FIXTURE.read_text(encoding="utf-8"))["pairs"]
-    tokenizer = WordPieceTokenizer.from_file(str(model_folder / "tokenizer.json"))
+    tokenizer = WordPieceTokenizer.from_file(path)
     assert len(pairs) > 400
     wrong = [(word, ids, tokenizer.encode(word)) for word, ids in pairs if tokenizer.encode(word) != ids]
     assert wrong == []

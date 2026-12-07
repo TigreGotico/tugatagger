@@ -13,7 +13,7 @@ TugaTagger gives you one Portuguese POS tagger interface, `TugaTagger`, over sev
 
 ```bash
 uv pip install tugatagger                       # core: the "rules" and "dummy" engines
-uv pip install "tugatagger[onnx]"               # the recommended install: onnx engine and the best model (434 MB)
+uv pip install "tugatagger[onnx]"               # the recommended install: onnx engine and the best model (171 MB)
 uv pip install "tugatagger[onnx,tugamorph]"     # onnx engine and an 18 MB morph-v1 model
 uv pip install "tugatagger[lexicon]"            # adds the lexicon engine (tugalex)
 uv pip install "tugatagger[tugamorph]"          # adds tugamorph verbal analysis to the rules engine
