@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.9.0a1](https://github.com/TigreGotico/tugatagger/tree/3.9.0a1) (2026-12-07)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.8.0a1...3.9.0a1)
+
+**Merged pull requests:**
+
+- feat: BERTimbau UPOS tagger \(wordpiece-v1 spec, train/bert.py\) [\#128](https://github.com/TigreGotico/tugatagger/pull/128) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.8.0a1](https://github.com/TigreGotico/tugatagger/tree/3.8.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.7.0a1...3.8.0a1)
@@ -371,10 +379,6 @@
 ## [0.1.0a3](https://github.com/TigreGotico/tugatagger/tree/0.1.0a3) (2026-09-26)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.1.0a2...0.1.0a3)
-
-**Merged pull requests:**
-
-- Configure Renovate [\#1](https://github.com/TigreGotico/tugatagger/pull/1) ([renovate[bot]](https://github.com/apps/renovate))
 
 ## [0.1.0a2](https://github.com/TigreGotico/tugatagger/tree/0.1.0a2) (2026-07-30)
 
