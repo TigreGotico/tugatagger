@@ -1,0 +1,100 @@
+name: Train model (no release)
+
+# A push to a train-run/<arch>-<seed> branch runs that architecture and seed, and a -grid suffix
+# searches the grid of the script, a -full suffix after it trains the full variant, and a -morph
+# suffix after that trains the morph-v1 features. Any other train-run/ name fails.
+# Trains a model and uploads it as a workflow artifact. It publishes nothing and pushes nothing.
+on:
+  push:
+    branches: ["train-run/**"]
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: Training architecture
+        type: choice
+        options: [logreg, linearsvc, mlp, nupyml-hashed-linear, nupyml-crf, nupyml-perceptron, nupyml-memm, nupyml-hmm]
+        default: logreg
+      exclude:
+        description: Datasets to leave out of training, separated by spaces (default none)
+        default: ""
+      variant:
+        description: clean leaves out the CC BY-NC-ND corpora (cordial-sin, cintil); full trains on every source
+        type: choice
+        options: [clean, full]
+        default: clean
+      balance:
+        description: Per-dataset sample weights
+        type: choice
+        options: [sqrt, equal, none]
+        default: sqrt
+      grid:
+        description: Search the grid of the script on macro dev UPOS
+        type: boolean
+        default: false
+      features:
+        description: Feature spec; morph-v1 needs tugamorph, lex-v1 needs tugamorph and tugalex
+        type: choice
+        options: [window-v1, morph-v1, lex-v1]
+        default: window-v1
+      dim:
+        description: Hash table size as a power of two, for example 65536 (default empty, the dim of the script or its grid)
+        default: ""
+      quantize:
+        description: int16 stores the weights of a linear model as int16 with one scale
+        type: choice
+        options: [none, int16]
+        default: none
+      seed:
+        description: Random seed
+        default: "13"
+
+env:
+  DATA_ARGS: --balance ${{ inputs.balance || 'sqrt' }} ${{ inputs.exclude && format('--exclude {0}', inputs.exclude) || '' }}
+
+permissions:
+  contents: read
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: |
+          uv venv
+          uv pip install --prerelease=allow -e ".[onnx,test,train,train-nupyml,brill,lexicon,tugamorph]"
+      - name: Choose the architecture and seed
+        env:
+          INPUT_ARCH: ${{ inputs.arch }}
+          INPUT_SEED: ${{ inputs.seed }}
+          INPUT_GRID: ${{ inputs.grid }}
+          INPUT_VARIANT: ${{ inputs.variant }}
+          INPUT_FEATURES: ${{ inputs.features }}
+          INPUT_DIM: ${{ inputs.dim }}
+          INPUT_QUANTIZE: ${{ inputs.quantize }}
+        run: .github/scripts/train_arch.sh "$GITHUB_REF_NAME" "$INPUT_ARCH" "$INPUT_SEED" "$INPUT_GRID" "$INPUT_VARIANT" "$INPUT_FEATURES" "$INPUT_DIM" "$INPUT_QUANTIZE" >> "$GITHUB_ENV"
+      - name: Check the training data
+        run: .venv/bin/python -m train.data --variant "$VARIANT" $DATA_ARGS
+      - name: Train (a run with no grid repeats the fit with the same seed)
+        run: |
+          if [[ "$ARCH" == nupyml-* ]]; then SCRIPT="train.nupyml_taggers --model ${ARCH#nupyml-}"; else SCRIPT="train.sklearn_$ARCH"; fi
+          .venv/bin/python -W ignore -m $SCRIPT --out out/$ARCH-$FEATURES --features "$FEATURES" --variant "$VARIANT" $DATA_ARGS --seed "$SEED" $GRID $DIM_ARG $QUANTIZE_ARG $([ -z "$GRID" ] && echo --repeat)
+      - name: Upload the model
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.ARCH }}-${{ env.SEED }}${{ env.GRID && '-grid' || '' }}-${{ env.VARIANT }}-${{ env.FEATURES }}${{ env.DIM_ARG && format('-dim{0}', inputs.dim) || '' }}${{ env.QUANTIZE_ARG && '-int16' || '' }}
+          path: out/${{ env.ARCH }}-${{ env.FEATURES }}
+      - name: Benchmark the model
+        run: .venv/bin/python -m benchmarks.run --engine onnx --model out/${{ env.ARCH }}-${{ env.FEATURES }}
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: results-${{ env.ARCH }}-${{ env.SEED }}-${{ github.run_id }}
+          path: benchmarks/results/*.json
+          if-no-files-found: ignore

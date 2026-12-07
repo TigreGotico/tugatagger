@@ -1,0 +1,154 @@
+{
+ "models": {
+  "rules+tugamorph+lexicon": {
+   "accuracy": 82.77,
+   "ranked": true,
+   "tokens_per_second": 4658
+  },
+  "brill": {
+   "accuracy": 85.44,
+   "ranked": true,
+   "tokens_per_second": 55819
+  },
+  "onnx:linearsvc-lex-v1-full-int16": {
+   "accuracy": 95.15,
+   "ranked": false,
+   "tokens_per_second": 84721
+  },
+  "onnx:linearsvc-morph-v1-clean": {
+   "accuracy": 93.02,
+   "ranked": true,
+   "tokens_per_second": 55185
+  },
+  "onnx:linearsvc-morph-v1-clean-2e16-int16": {
+   "accuracy": 92.84,
+   "ranked": true,
+   "tokens_per_second": 64344
+  },
+  "onnx:linearsvc-window-v1-clean-2e16-int16": {
+   "accuracy": 92.68,
+   "ranked": true,
+   "tokens_per_second": 115260
+  },
+  "onnx:linearsvc-window-v1-full-int16": {
+   "accuracy": 94.92,
+   "ranked": false,
+   "tokens_per_second": 56723
+  },
+  "onnx:nupyml-hashed-linear-morph-v1-clean": {
+   "accuracy": 92.2,
+   "ranked": true,
+   "tokens_per_second": 43607
+  },
+  "onnx:nupyml-hmm-morph-v1-clean": {
+   "accuracy": 90.51,
+   "ranked": true,
+   "tokens_per_second": 64577
+  },
+  "onnx:nupyml-memm-morph-v1-clean": {
+   "accuracy": 92.33,
+   "ranked": true,
+   "tokens_per_second": 30540
+  },
+  "onnx:nupyml-perceptron-morph-v1-clean": {
+   "accuracy": 93.09,
+   "ranked": true,
+   "tokens_per_second": 45390
+  },
+  "onnx:bilstm-morph-v1-clean": {
+   "accuracy": 93.35,
+   "ranked": true,
+   "tokens_per_second": 9176
+  },
+  "onnx:bilstm-morph-v1-ud": {
+   "accuracy": 92.84,
+   "ranked": true,
+   "tokens_per_second": 10262
+  },
+  "onnx:bilstm-morph-v1-ud-wd": {
+   "accuracy": 93.08,
+   "ranked": true,
+   "tokens_per_second": 6652
+  },
+  "onnx:bertimbau-base-bosque": {
+   "accuracy": 92.65,
+   "ranked": true,
+   "tokens_per_second": 310
+  },
+  "onnx:bertimbau-base-full": {
+   "accuracy": 96.58,
+   "ranked": false,
+   "tokens_per_second": 416
+  },
+  "onnx:bertimbau-base-pt-br": {
+   "accuracy": 92.95,
+   "ranked": true,
+   "tokens_per_second": 365
+  },
+  "onnx:bertimbau-base-pt-pt": {
+   "accuracy": 94.26,
+   "ranked": false,
+   "tokens_per_second": 299
+  },
+  "onnx:bertimbau-base-ud": {
+   "accuracy": 93.78,
+   "ranked": true,
+   "tokens_per_second": 618
+  },
+  "onnx:bertimbau-base-ud-bosque": {
+   "accuracy": 93.3,
+   "ranked": true,
+   "tokens_per_second": 369
+  },
+  "onnx:bertimbau-base-ud-equal": {
+   "accuracy": 93.86,
+   "ranked": true,
+   "tokens_per_second": 319
+  },
+  "spacy": {
+   "accuracy": 90.9,
+   "ranked": true,
+   "tokens_per_second": 6739
+  },
+  "stanza": {
+   "accuracy": 92.31,
+   "ranked": true,
+   "tokens_per_second": 125
+  }
+ },
+ "family": {
+  "rules+tugamorph+lexicon": "rules",
+  "brill": "brill",
+  "onnx:linearsvc-lex-v1-full-int16": "linearsvc",
+  "onnx:linearsvc-morph-v1-clean": "linearsvc",
+  "onnx:linearsvc-morph-v1-clean-2e16-int16": "linearsvc",
+  "onnx:linearsvc-window-v1-clean-2e16-int16": "linearsvc",
+  "onnx:linearsvc-window-v1-full-int16": "linearsvc",
+  "onnx:nupyml-hashed-linear-morph-v1-clean": "nupyml",
+  "onnx:nupyml-hmm-morph-v1-clean": "nupyml",
+  "onnx:nupyml-memm-morph-v1-clean": "nupyml",
+  "onnx:nupyml-perceptron-morph-v1-clean": "nupyml",
+  "onnx:bilstm-morph-v1-clean": "bilstm",
+  "onnx:bilstm-morph-v1-ud": "bilstm",
+  "onnx:bilstm-morph-v1-ud-wd": "bilstm",
+  "onnx:bertimbau-base-bosque": "bertimbau",
+  "onnx:bertimbau-base-full": "bertimbau",
+  "onnx:bertimbau-base-pt-br": "bertimbau",
+  "onnx:bertimbau-base-pt-pt": "bertimbau",
+  "onnx:bertimbau-base-ud": "bertimbau",
+  "onnx:bertimbau-base-ud-bosque": "bertimbau",
+  "onnx:bertimbau-base-ud-equal": "bertimbau",
+  "spacy": "spacy",
+  "stanza": "stanza"
+ },
+ "best": [
+  "rules+tugamorph+lexicon",
+  "brill",
+  "onnx:linearsvc-morph-v1-clean",
+  "onnx:nupyml-perceptron-morph-v1-clean",
+  "onnx:bilstm-morph-v1-clean",
+  "onnx:bertimbau-base-ud-equal",
+  "spacy",
+  "stanza"
+ ]
+}

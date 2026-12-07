@@ -1,0 +1,297 @@
+{
+ "tagset": "tycho",
+ "name": "Tycho Brahe morphological tags to UD",
+ "sources": {
+  "tags": "tycho/pos2016.html",
+  "list": "tycho/alltags.txt"
+ },
+ "split": "A tag is a base, then suffixes joined by '-'. A tag with '+' or '!' joins two words in one token",
+ "rows": [
+  {
+   "tag": "VB",
+   "upos": "VERB",
+   "source": "tycho/pos2016.html, VERBS in general",
+   "group": "verb"
+  },
+  {
+   "tag": "SR",
+   "upos": [
+    "AUX",
+    "VERB"
+   ],
+   "source": "tycho/pos2016.html, SER, ESTAR, HAVER and TER tables",
+   "group": "verb",
+   "note": "The page says these verbs are sometimes full verbs and sometimes auxiliaries"
+  },
+  {
+   "tag": "ET",
+   "upos": [
+    "AUX",
+    "VERB"
+   ],
+   "source": "tycho/pos2016.html, SER, ESTAR, HAVER and TER tables",
+   "group": "verb",
+   "note": "The page says these verbs are sometimes full verbs and sometimes auxiliaries"
+  },
+  {
+   "tag": "HV",
+   "upos": [
+    "AUX",
+    "VERB"
+   ],
+   "source": "tycho/pos2016.html, SER, ESTAR, HAVER and TER tables",
+   "group": "verb",
+   "note": "The page says these verbs are sometimes full verbs and sometimes auxiliaries"
+  },
+  {
+   "tag": "TR",
+   "upos": [
+    "AUX",
+    "VERB"
+   ],
+   "source": "tycho/pos2016.html, SER, ESTAR, HAVER and TER tables",
+   "group": "verb",
+   "note": "The page says these verbs are sometimes full verbs and sometimes auxiliaries"
+  },
+  {
+   "tag": "N",
+   "upos": "NOUN",
+   "source": "tycho/pos2016.html, NOUNS",
+   "group": "nominal"
+  },
+  {
+   "tag": "NPR",
+   "upos": "PROPN",
+   "source": "tycho/pos2016.html, PROPER NOUNS",
+   "group": "nominal"
+  },
+  {
+   "tag": "ADJ",
+   "upos": "ADJ",
+   "source": "tycho/pos2016.html, ADJECTIVES",
+   "group": "nominal"
+  },
+  {
+   "tag": "ADV",
+   "upos": "ADV",
+   "source": "tycho/pos2016.html, ADJECTIVES, ADVERBS, AND QUANTIFIERS: ADV is time, place and manner adverbs"
+  },
+  {
+   "tag": "D",
+   "upos": "DET",
+   "source": "tycho/pos2016.html, DETERMINERS",
+   "group": "nominal"
+  },
+  {
+   "tag": "DEM",
+   "upos": "PRON",
+   "source": "tycho/pos2016.html, DETERMINERS: uninflected demonstratives show pronominal behaviour"
+  },
+  {
+   "tag": "PRO",
+   "upos": "PRON",
+   "source": "tycho/pos2016.html, PRONOUNS"
+  },
+  {
+   "tag": "CL",
+   "upos": "PRON",
+   "source": "tycho/pos2016.html, PRONOUNS"
+  },
+  {
+   "tag": "PRO$",
+   "upos": "DET",
+   "source": "tycho/pos2016.html, PRONOUNS: possessive pronouns",
+   "group": "nominal"
+  },
+  {
+   "tag": "NUM",
+   "upos": "NUM",
+   "source": "tycho/pos2016.html, CARDINAL NUMBERS",
+   "group": "nominal"
+  },
+  {
+   "tag": "P",
+   "upos": "ADP",
+   "source": "tycho/pos2016.html, PREPOSITIONS"
+  },
+  {
+   "tag": "INTJ",
+   "upos": "INTJ",
+   "source": "tycho/pos2016.html, INTERJECTIONS"
+  },
+  {
+   "tag": "CONJ",
+   "upos": "CCONJ",
+   "source": "tycho/pos2016.html, CONJUNCTIONS: coordinating"
+  },
+  {
+   "tag": "C",
+   "upos": "SCONJ",
+   "source": "tycho/pos2016.html, CONJUNCTIONS: complementizer and subordinating"
+  },
+  {
+   "tag": "WPRO",
+   "upos": "PRON",
+   "source": "tycho/pos2016.html, INTERROGATIVE/RELATIVE ELEMENTS",
+   "group": "nominal"
+  },
+  {
+   "tag": "WPRO$",
+   "upos": "DET",
+   "source": "tycho/pos2016.html, INTERROGATIVE/RELATIVE ELEMENTS",
+   "group": "nominal"
+  },
+  {
+   "tag": "WD",
+   "upos": "DET",
+   "source": "tycho/pos2016.html, INTERROGATIVE/RELATIVE ELEMENTS",
+   "group": "nominal"
+  },
+  {
+   "tag": "WADV",
+   "upos": "ADV",
+   "source": "tycho/pos2016.html, INTERROGATIVE/RELATIVE ELEMENTS"
+  },
+  {
+   "tag": "NEG",
+   "upos": "ADV",
+   "source": "tycho/pos2016.html, NEGATIVE PARTICLES: 'não'"
+  },
+  {
+   "tag": "FW",
+   "upos": "X",
+   "source": "tycho/pos2016.html, FOREIGN WORDS"
+  },
+  {
+   "tag": "QT",
+   "upos": "PUNCT",
+   "source": "tycho/pos2016.html, QUOTATION"
+  }
+ ],
+ "suffix_feats": {
+  "nominal": {
+   "F": {
+    "Gender": "Fem"
+   },
+   "P": {
+    "Number": "Plur"
+   }
+  },
+  "verb": {
+   "": {
+    "VerbForm": "Inf"
+   },
+   "F": {
+    "VerbForm": "Inf"
+   },
+   "I": {
+    "VerbForm": "Fin",
+    "Mood": "Imp"
+   },
+   "P": {
+    "VerbForm": "Fin",
+    "Mood": "Ind",
+    "Tense": "Pres"
+   },
+   "SP": {
+    "VerbForm": "Fin",
+    "Mood": "Sub",
+    "Tense": "Pres"
+   },
+   "D": {
+    "VerbForm": "Fin",
+    "Mood": "Ind",
+    "Tense": "Past"
+   },
+   "RA": {
+    "VerbForm": "Fin",
+    "Mood": "Ind",
+    "Tense": "Pqp"
+   },
+   "SD": {
+    "VerbForm": "Fin",
+    "Mood": "Sub",
+    "Tense": "Imp"
+   },
+   "R": {
+    "VerbForm": "Fin",
+    "Mood": "Ind",
+    "Tense": "Fut"
+   },
+   "SR": {
+    "VerbForm": "Fin",
+    "Mood": "Sub",
+    "Tense": "Fut"
+   },
+   "G": {
+    "VerbForm": "Ger"
+   },
+   "PP": {
+    "VerbForm": "Part"
+   },
+   "AN": {
+    "VerbForm": "Part"
+   }
+  }
+ },
+ "punctuation": {
+  "rule": "A tag with no letter is PUNCT (the list has '(' ',' and '.')",
+  "source": "tycho/alltags.txt"
+ },
+ "gaps": [
+  {
+   "tag": "Q",
+   "reason": "Quantifier: the page says it covers prenominal quantifiers, adjective-like uses and event quantifiers, with no single UD class"
+  },
+  {
+   "tag": "FP",
+   "reason": "Focus particle (só, mesmo, até): no UD class in the saved pages"
+  },
+  {
+   "tag": "OUTRO",
+   "reason": "The page gives the item its own tag with no UD class"
+  },
+  {
+   "tag": "QUE",
+   "reason": "Item tag from the 2001 update, no UD class in the saved pages"
+  },
+  {
+   "tag": "WQ",
+   "reason": "Interrogative quantifier: no UD class in the saved pages"
+  },
+  {
+   "tag": "SENAO, XX",
+   "reason": "Listed in alltags.txt with no definition in the saved page"
+  },
+  {
+   "tag": "P+D, P+PRO, VB-D+CL and every tag with + or !",
+   "reason": "One token holds two UD words, so no single UPOS fits"
+  },
+  {
+   "tag": "ADJ-R, ADJ-S, S and R suffixes",
+   "reason": "Comparative and superlative suffixes are not converted"
+  },
+  {
+   "tag": "PONFP",
+   "reason": "Occurs in the corpus files (final period) and is not in alltags.txt or pos2016.html"
+  },
+  {
+   "tag": "SE",
+   "reason": "Occurs in the corpus files and is not in alltags.txt or pos2016.html"
+  },
+  {
+   "tag": "CONJS",
+   "reason": "pos2016.html shows it only in the old-tag column of the 'que' table, with no definition"
+  },
+  {
+   "tag": "ID, CODE",
+   "reason": "Text locators and structure markers, not words: the loader drops them"
+  }
+ ],
+ "lossy": [
+  "Verb suffix R covers future and conditional, and RA covers past perfect, conditional and hypothetical: conversion to UD uses Tense=Fut and Tense=Pqp.",
+  "Suffix G (double gender) and the suffixes UM, R and S on nominal bases convert to no feature.",
+  "Noun tags carry no gender, so Gender is never set for N and NPR.",
+  "SR, ET, HV and TR convert to AUX by default and the verb tag is rebuilt as VB, so UD to Tycho cannot return them."
+ ]
+}

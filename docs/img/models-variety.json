@@ -1,0 +1,146 @@
+{
+ "models": [
+  "rules+tugamorph+lexicon",
+  "brill",
+  "onnx:linearsvc-morph-v1-clean",
+  "onnx:nupyml-perceptron-morph-v1-clean",
+  "onnx:bilstm-morph-v1-clean",
+  "onnx:bertimbau-base-ud-equal",
+  "spacy",
+  "stanza"
+ ],
+ "family": {
+  "rules+tugamorph+lexicon": "rules",
+  "brill": "brill",
+  "onnx:linearsvc-morph-v1-clean": "linearsvc",
+  "onnx:nupyml-perceptron-morph-v1-clean": "nupyml",
+  "onnx:bilstm-morph-v1-clean": "bilstm",
+  "onnx:bertimbau-base-ud-equal": "bertimbau",
+  "spacy": "spacy",
+  "stanza": "stanza"
+ },
+ "datasets": [
+  "bosque",
+  "floresta-bosque"
+ ],
+ "varieties": [
+  "pt-PT",
+  "pt-BR"
+ ],
+ "accuracy": {
+  "rules+tugamorph+lexicon": {
+   "bosque": {
+    "pt-PT": 80.45,
+    "pt-BR": 81.8
+   },
+   "floresta-bosque": {
+    "pt-PT": 85.01,
+    "pt-BR": 85.84
+   }
+  },
+  "brill": {
+   "bosque": {
+    "pt-PT": 91.25,
+    "pt-BR": 91.27
+   },
+   "floresta-bosque": {
+    "pt-PT": 93.19,
+    "pt-BR": 94.33
+   }
+  },
+  "onnx:linearsvc-morph-v1-clean": {
+   "bosque": {
+    "pt-PT": 93.9,
+    "pt-BR": 94.68
+   },
+   "floresta-bosque": {
+    "pt-PT": 96.32,
+    "pt-BR": 96.58
+   }
+  },
+  "onnx:nupyml-perceptron-morph-v1-clean": {
+   "bosque": {
+    "pt-PT": 94.29,
+    "pt-BR": 95.04
+   },
+   "floresta-bosque": {
+    "pt-PT": 96.42,
+    "pt-BR": 96.77
+   }
+  },
+  "onnx:bilstm-morph-v1-clean": {
+   "bosque": {
+    "pt-PT": 95.52,
+    "pt-BR": 95.18
+   },
+   "floresta-bosque": {
+    "pt-PT": 96.67,
+    "pt-BR": 97.06
+   }
+  },
+  "onnx:bertimbau-base-ud-equal": {
+   "bosque": {
+    "pt-PT": 97.72,
+    "pt-BR": 96.71
+   },
+   "floresta-bosque": {
+    "pt-PT": 96.35,
+    "pt-BR": 97.05
+   }
+  },
+  "spacy": {
+   "bosque": {
+    "pt-PT": 97.91,
+    "pt-BR": 97.31
+   },
+   "floresta-bosque": {
+    "pt-PT": 95.73,
+    "pt-BR": 96.17
+   }
+  },
+  "stanza": {
+   "bosque": {
+    "pt-PT": 97.81,
+    "pt-BR": 97.8
+   },
+   "floresta-bosque": {
+    "pt-PT": 96.11,
+    "pt-BR": 96.64
+   }
+  }
+ },
+ "in_domain": {
+  "rules+tugamorph+lexicon": {
+   "bosque": false,
+   "floresta-bosque": false
+  },
+  "brill": {
+   "bosque": true,
+   "floresta-bosque": true
+  },
+  "onnx:linearsvc-morph-v1-clean": {
+   "bosque": true,
+   "floresta-bosque": true
+  },
+  "onnx:nupyml-perceptron-morph-v1-clean": {
+   "bosque": true,
+   "floresta-bosque": true
+  },
+  "onnx:bilstm-morph-v1-clean": {
+   "bosque": true,
+   "floresta-bosque": true
+  },
+  "onnx:bertimbau-base-ud-equal": {
+   "bosque": true,
+   "floresta-bosque": true
+  },
+  "spacy": {
+   "bosque": true,
+   "floresta-bosque": true
+  },
+  "stanza": {
+   "bosque": true,
+   "floresta-bosque": true
+  }
+ }
+}

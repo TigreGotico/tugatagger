@@ -1,0 +1,92 @@
+name: Benchmark a published model
+
+# Scores one model folder of TigreGotico/tugatagger-models on the benchmark datasets, so the run
+# does not load a developer machine. It publishes nothing and pushes nothing.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: Folder of the model in TigreGotico/tugatagger-models
+        required: true
+      revision:
+        description: Commit of the model repo
+        default: main
+      datasets:
+        description: Datasets to score, separated by spaces
+        default: bosque pud cintil pprincipe cordial-sin
+      engines:
+        description: Engines to score, separated by spaces
+        default: onnx
+      extras:
+        description: Optional extras to install besides the default ones, such as spacy or stanza
+        default: ""
+      speed:
+        description: Also measure speed and size on one CPU core (true or false)
+        default: "true"
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      MODEL: ${{ inputs.model }}
+      REVISION: ${{ inputs.revision }}
+      REPO: TigreGotico/tugatagger-models
+      DATASETS: ${{ inputs.datasets }}
+      ENGINES: ${{ inputs.engines }}
+      EXTRAS: ${{ inputs.extras }}
+      SPEED: ${{ inputs.speed }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove the committed results of these datasets
+        # Every later step then sees only the rows of this run.
+        run: for name in $DATASETS; do rm -f "benchmarks/results/$name.json"; done
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: astral-sh/setup-uv@v5
+      - name: Install
+        run: |
+          uv venv
+          uv pip install --prerelease=allow -e ".[onnx,test,train,brill,lexicon,tugamorph${EXTRAS:+,$EXTRAS}]"
+          case ",$EXTRAS," in *,spacy,*) uv pip install "spacy>=3.8,<4" https://github.com/explosion/spacy-models/releases/download/pt_core_news_lg-3.8.0/pt_core_news_lg-3.8.0-py3-none-any.whl ;; esac
+      - name: Download the model
+        run: |
+          SAFE_MODEL=$(printf '%s' "$MODEL" | tr -c 'A-Za-z0-9._-' '_')
+          echo "SAFE_MODEL=$SAFE_MODEL" >> "$GITHUB_ENV"
+          .venv/bin/python -c "
+          import os
+          from huggingface_hub import snapshot_download
+          snapshot_download(os.environ['REPO'], revision=os.environ['REVISION'], allow_patterns=os.environ['MODEL'] + '/*', local_dir='models')
+          "
+          ls -l "models/$MODEL"
+      - name: Benchmark the model
+        run: .venv/bin/python -m benchmarks.run --dataset $DATASETS --engine $ENGINES --model "models/$MODEL"
+      - name: Measure speed and size
+        # One core, the same 400 sentences for every model: the numbers compare across runs on the same runner type.
+        if: always() && inputs.speed == 'true'
+        run: |
+          for engine in $ENGINES; do
+            if [ "$engine" = onnx ]; then ARGS="--model models/$MODEL"; else ARGS="--engine $engine"; fi
+            OMP_NUM_THREADS=1 TUGATAGGER_ONNX_THREADS=1 taskset -c 0 .venv/bin/python -m benchmarks.models $ARGS
+          done
+      - name: Print the scores
+        if: always()
+        run: .venv/bin/python .github/scripts/benchmark_summary.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Collect the results of this run
+        if: always()
+        run: |
+          mkdir -p scores
+          for name in $DATASETS; do cp "benchmarks/results/$name.json" scores/ 2>/dev/null || true; done
+          cp benchmarks/results/models.json scores/models.json 2>/dev/null || true
+      - name: Upload the results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-${{ env.SAFE_MODEL }}-${{ github.run_id }}
+          path: scores/
+          if-no-files-found: ignore

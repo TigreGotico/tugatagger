@@ -1,244 +1,353 @@
-from typing import List, Tuple
+import logging
+import pickle
+import re
+from typing import List, Optional, Tuple
+
+from tugatagger import _data
+from tugatagger._data import (_CLOSED, _ENCLITICS, HAS_TUGAMORPH, _SUFFIX_CAT_TO_POS,
+                              _SUFFIX_RULES, _TENSE_MOOD_TO_POS, _get_morph)
+from tugatagger.rules import analyze_text
+from tugatagger.span import ADDRESS, NUMBER, Span, tag_surface, tokenize
+
+_NUMBER = re.compile(NUMBER)
+_ADDRESS = re.compile(ADDRESS)
+_JOINERS = re.compile(r"[-'’.]")
+# Endings of the future and the conditional, which take a mesoclitic pronoun.
+_MESOCLITIC_ENDINGS = frozenset({"á", "ás", "ão", "ei", "ia", "ias"})
+
+__all__ = ["Span", "TugaTagger", "get_verb_tense"]
+
+LOG = logging.getLogger("tugatagger")
+
+# The models that `auto` tries in order, as (folder of TigreGotico/tugatagger-models, pinned commit of its main
+# branch): a BERTimbau int8 model (171 MB), a morph-v1 model (needs tugamorph), then a window-v1 model.
+_MODELS_COMMIT = "0f311a979872e01dc2256b3c29adec212789ccc3"
+DEFAULT_MODELS: List[Tuple[str, str]] = [
+    ("bertimbau-base-ud-bosque-int8", _MODELS_COMMIT),
+    ("linearsvc-morph-v1-clean", _MODELS_COMMIT),
+    ("linearsvc-window-v1-clean-2e16-int16", _MODELS_COMMIT),
+]
 
 
 class TugaTagger:
     """
     A unified interface for Portuguese Part-of-Speech (POS) tagging.
 
-    Supports multiple backends including spaCy and Brill-style taggers.
-    The 'auto' mode provides a fallback mechanism to ensure tagging works
-    even if specific dependencies are missing.
+    Supports multiple backends: spaCy, Stanza, Brill-style, and lexicon taggers.
+    The 'auto' mode uses the first ONNX model that loads (BERTimbau, morph-v1, then window-v1), else the
+    Brill tagger when the `brill` extra is installed, else the rules engine.
     """
 
-    def __init__(self, engine: str = "auto", spacy_model: str = "pt_core_news_lg"):
+    def __init__(self, engine: str = "auto", spacy_model: str = "pt_core_news_lg",
+                 stanza_lang: str = "pt", model: Optional[str] = None,
+                 revision: Optional[str] = None):
         """
         Create a TugaTagger configured for the chosen tagging engine and optionally preload backend models.
 
         Parameters:
-            engine (str): Tagging engine to use: "spacy", "brill", "dummy", or "auto".
+            engine (str): Tagging engine to use: "onnx", "spacy", "stanza", "brill", "lexicon", "rules", "dummy", or "auto".
+                - "onnx": load the ONNX model `model` (a local directory, a folder name of TigreGotico/tugatagger-models, or "<owner>/<repo>/<folder>") in strict mode.
                 - "spacy": preload the spaCy model in strict mode.
+                - "stanza": preload the Stanza neural pipeline in strict mode.
                 - "brill": preload the Brill tagger in strict mode.
-                - "auto": attempt to preload both spaCy and Brill (not strict).
+                - "lexicon": preload the tugalex lexicon in strict mode.
+                - "rules": load tugalex when installed (not strict); tugamorph is used when installed.
+                - "auto": load `model`, else the first of DEFAULT_MODELS that loads, as ONNX; else Brill; else "rules". See docs/onnx.md.
             spacy_model (str): Name of the spaCy Portuguese model to load when using spaCy (default "pt_core_news_lg").
+            stanza_lang (str): Language code for the Stanza pipeline (default "pt").
+            model (str): ONNX model: a local directory, a folder name of TigreGotico/tugatagger-models, or "<owner>/<repo>/<folder>".
+            revision (str): Commit of the Hugging Face repo of `model`.
 
         Notes:
             Load failures for a backend will be propagated when that backend is loaded in strict mode.
+            Stanza is a heavy, high-accuracy neural backend; it is only preloaded for engine="stanza"
+            (not in "auto") to avoid an unexpected model download.
         """
         self.engine = engine
-        self._spacy = self._brill = self._lexicon = None
+        self._spacy = self._brill = self._lexicon = self._stanza = self._onnx = None
+        self._stanza_lang = stanza_lang
 
-        if engine in ["spacy", "auto"]:
-            self.load_spacy(spacy_model, strict=(engine == "spacy"))
-        if engine in ["brill", "auto"]:
-            self.load_brill(strict=(engine == "brill"))
-        if engine in ["lexicon", "auto"]:
+        if engine == "onnx":
+            self.load_onnx(model, revision)
+        if engine == "auto":
+            self.load_onnx_or_rules([(model, revision)] if model else DEFAULT_MODELS, explicit=bool(model))
+            if self._onnx is None:
+                self.load_brill(strict=False)
+        if engine == "spacy":
+            self.load_spacy(spacy_model)
+        if engine == "brill":
+            self.load_brill()
+        if engine in ["lexicon", "rules"]:
             self.load_lexicon(strict=(engine == "lexicon"))
+        if engine == "stanza":
+            self.load_stanza(stanza_lang, strict=True)
+
+    def load_onnx(self, model: str, revision: Optional[str] = None):
+        """Load an ONNX model into `self._onnx`; needs the `onnx` extra."""
+        from tugatagger.onnx_engine import OnnxTagger
+        self._onnx = OnnxTagger.load(model, revision)
+
+    def load_onnx_or_rules(self, models: List[Tuple[str, Optional[str]]], explicit: bool = False):
+        """Load the first of `models` that loads; with none, leave `auto` on its Brill and rules fallback.
+
+        A missing optional package (`onnxruntime` or `tugamorph` for a morph-v1 model) is a debug
+        message for a default model. Any other failure, and every failure of an `explicit` model,
+        logs one warning for that model.
+        """
+        if not models:
+            LOG.debug("No default ONNX model is set; the 'auto' engine falls back to Brill or the 'rules' engine.")
+            return
+        try:
+            from tugatagger.onnx_engine import LOAD_ERRORS, OnnxTagger
+        except ImportError as e:
+            (LOG.warning if explicit else LOG.debug)(
+                "The 'onnx' extra is not installed (%s); the 'auto' engine falls back to Brill or the 'rules' engine.", e)
+            return
+        for model, revision in models:
+            try:
+                self._onnx = OnnxTagger.load(model, revision)
+                return
+            except ImportError as e:  # a package that the feature spec needs, for example tugamorph
+                (LOG.warning if explicit else LOG.debug)(
+                    "ONNX model %s needs a package that is not installed (%s); the 'auto' engine tries "
+                    "the next model, then Brill or the 'rules' engine.", model, e)
+            # OSError covers missing files and the Hugging Face network and offline errors.
+            except (OSError, ValueError, KeyError, *LOAD_ERRORS) as e:
+                LOG.warning("ONNX model %s did not load (%s: %s); the 'auto' engine tries the next model, "
+                            "then Brill or the 'rules' engine.", model, type(e).__name__, e)
 
     def load_lexicon(self, strict: bool = True):
         try:
             from tugalex import TugaLexicon
             self._lexicon = TugaLexicon()
-        except Exception as e:
+        except ImportError:
             if strict:
-                raise e
+                raise
+
+    def tag_stanza(self, sentence: str) -> List[Tuple[str, str]]:
+        """Tag a sentence with the Stanza pipeline; returns one (surface token, UPOS) pair per token.
+
+        A multiword token ("do") takes the UPOS of its first word, as in the `rules` and `onnx` engines.
+        """
+        if self._stanza is None:
+            self.load_stanza(self._stanza_lang, strict=True)
+        doc = self._stanza(sentence)
+        return [(token.text, token.words[0].upos) for sent in doc.sentences for token in sent.tokens]
 
     def load_spacy(self, spacy_model: str = "pt_core_news_lg", strict: bool = True):
-        """
-        Load and cache a spaCy Portuguese NLP model on the instance.
-
-        Parameters:
-            spacy_model (str): Name of the spaCy model to load (e.g., "pt_core_news_lg").
-            strict (bool): If True, re-raise any exception encountered while loading; if False, suppress the exception and leave `self._spacy` as None.
-
-        Side effects:
-            Assigns the loaded spaCy model to `self._spacy`.
-        """
+        """Load the spaCy model into `self._spacy`. Non-strict loads leave it None on failure."""
         try:
             import spacy
             self._spacy = spacy.load(spacy_model, disable=["ner", "parser"])
-        except Exception as e:
+        except (ImportError, OSError):
             if strict:
-                raise e
+                raise
+
+    def load_stanza(self, lang: str = "pt", strict: bool = True):
+        """Load the Stanza tokenize and POS pipeline into `self._stanza`.
+
+        The Portuguese models download on first use (a few hundred MB).
+        """
+        try:
+            import stanza
+            self._stanza = stanza.Pipeline(
+                lang, processors="tokenize,pos", verbose=False
+            )
+        except (ImportError, OSError):
+            if strict:
+                raise
 
     def load_brill(self, strict: bool = True):
-        """
-        Load and cache a Brill-style Portuguese POS tagger on the instance.
+        """Load the Brill tagger into `self._brill`.
 
-        Parameters:
-            strict (bool): If True, re-raise any exception encountered while importing or loading the tagger;
-                if False, suppress load errors and leave `self._brill` unset when loading fails.
+        A non-strict load leaves it unset on failure: a debug message for ImportError (`nltk` or
+        `brill-postagger` missing), one warning for OSError, UnpicklingError, EOFError, AttributeError
+        or LookupError.
         """
         try:
             from brill_postaggers import BrillPostagger
             self._brill = BrillPostagger.from_pretrained("pt")
-        except Exception as e:
+        except ImportError as e:
             if strict:
-                raise e
+                raise
+            LOG.debug("The 'brill' extra is not installed (%s); the 'auto' engine uses the 'rules' engine.", e)
+        except (OSError, EOFError, pickle.UnpicklingError, AttributeError, LookupError) as e:
+            if strict:
+                raise
+            LOG.warning("The Brill model did not load (%s: %s); the 'auto' engine uses the 'rules' engine.",
+                        type(e).__name__, e)
 
     def tag(self, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Tags a sentence using the configured engine.
-
-        Args:
-            sentence (str): The Portuguese text to tag.
-
-        Returns:
-            List[Tuple[str, str]]: A list of (word, tag) tuples.
-        """
+        """Tag a sentence with the configured engine; returns (token, tag) pairs."""
         engines = {
             "auto": self.tag_auto,
+            "onnx": self.tag_onnx,
             "dummy": self.tag_dummy,
             "brill": self.tag_brill,
             "spacy": self.tag_spacy,
-            "lexicon": self.tag_lexicon
+            "stanza": self.tag_stanza,
+            "lexicon": self.tag_lexicon,
+            "rules": self.tag_rules,
         }
         handler = engines.get(self.engine)
         if not handler:
             raise ValueError(f"Invalid engine: '{self.engine}'")
         return handler(sentence)
 
-    def tag_auto(self, sentence: str) -> List[Tuple[str, str]]:
+    def analyze(self, text: str) -> List[Span]:
         """
-        Tag a sentence by trying spaCy then Brill and using the dummy tagger if both fail.
+        Split `text` into tokens and tag each one with the rule-based engine.
 
-        Returns:
-            List[Tuple[str, str]]: A list of (word, POS-tag) tuples produced by the first successful tagger; if both spaCy and Brill raise exceptions, returns the dummy tagger's output.
+        Each `Span` has the offsets of its token (`text[span.start:span.end] == span.text`),
+        its UPOS, an optional lemma and features, and `source`, the evidence that set the tag.
+        The ambiguous-word table always applies; tugamorph is used when installed.
         """
-        for method in [self.tag_brill, self.tag_spacy, self.tag_lexicon]:
-            try:
-                return method(sentence)
-            except:
-                continue
-        return self.tag_dummy(sentence)
+        return analyze_text(text)
+
+    def tag_rules(self, sentence: str) -> List[Tuple[str, str]]:
+        """Tag a sentence with the rule-based engine; one (token, UPOS) pair per span."""
+        return [(span.text, span.upos) for span in self.analyze(sentence)]
+
+    def tag_auto(self, sentence: str) -> List[Tuple[str, str]]:
+        """Tag with the ONNX model, else the Brill tagger, else the rules engine; the first that loaded."""
+        if self._onnx is not None:
+            return self._onnx.tag(sentence)
+        if self._brill is not None:
+            return self.tag_brill(sentence)
+        return self.tag_rules(sentence)
+
+    def tag_onnx(self, sentence: str) -> List[Tuple[str, str]]:
+        """Tag a sentence with the ONNX model."""
+        return self._onnx.tag(sentence)
 
     def tag_brill(self, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Tag a sentence using the Brill-style POS tagger.
-
-        If the Brill tagger is not yet loaded, it will be initialized automatically.
-
-        Parameters:
-            sentence (str): Raw text sentence to be tagged.
-
-        Returns:
-            List[Tuple[str, str]]: List of (token, POS-tag) pairs for the input sentence.
-        """
+        """Tag a sentence with the Brill tagger, loading it on first use."""
         if self._brill is None:
             self.load_brill(strict=True)
-        return self._brill.tag(sentence)
+        tokens = [m.group() for m in tokenize(sentence)]
+        return tag_surface(tokens, lambda words: [tag for _, tag in self._brill.tag(words)])
 
     def tag_spacy(self, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Tag a sentence using the configured spaCy Portuguese model.
-
-        Returns:
-            List[Tuple[str, str]]: A list of (token_text, POS_tag) tuples, one per token. `POS_tag` is spaCy's coarse-grained part-of-speech label.
-        """
+        """Tag a sentence with the spaCy model, loading it on first use."""
         if self._spacy is None:
             self.load_spacy(strict=True)
         doc = self._spacy(sentence)
         return [(tok.text, tok.pos_) for tok in doc]
 
     def tag_lexicon(self, sentence: str) -> List[Tuple[str, str]]:
+        """Tag each token with the first tugalex tag of the word; unknown words use the heuristic."""
+        if self._lexicon is None:
+            self.load_lexicon(strict=True)
         tagged = []
 
         # TODO: improve this
-        tokenize = lambda k: k.lower().replace(".", " .").replace("!", " !").replace("?", " ?").split()
-
-        for word in tokenize(sentence):
-            if word in self._lexicon.possible_postags:
-                possibilities = self._lexicon.possible_postags[word]
+        for word in sentence.lower().replace(".", " .").replace("!", " !").replace("?", " ?").split():
+            if word in _data.AMBIGUOUS_POS:
                 # TODO: how to choose postag? use surrounding context
-                tagged.append((word, possibilities[0]))
+                tagged.append((word, _data.AMBIGUOUS_POS[word][0]))
             else:
                 tagged.append((word, self._guess_pos(word)))
         return tagged
 
     @classmethod
     def tag_dummy(cls, sentence: str) -> List[Tuple[str, str]]:
-        """
-        Split the sentence on whitespace and tag each token as the noun "NOUN".
-
-        Returns:
-            List[Tuple[str, str]]: A list of (word, tag) tuples where each whitespace-separated token from the input is paired with the tag "NOUN".
-        """
-        return [(word, cls._guess_pos(word)) for word in sentence.split()]
+        """Tag each token with the heuristic: tables, then tugamorph, then suffixes."""
+        return [(m.group(), cls._guess_pos(m.group())) for m in tokenize(sentence)]
 
     @staticmethod
     def _guess_pos(word: str) -> str:
-        """Applies heuristic rules to guess the POS tag."""
+        """Heuristic UPOS guess for one word."""
         lower_word = word.lower()
 
-        # Rule 0: Punctuation
-        if not word.isalnum():
+        if _NUMBER.fullmatch(word):
+            return "NUM"
+        if _ADDRESS.fullmatch(word):
+            return "SYM"
+        if not _JOINERS.sub("", word).isalnum():
             return "PUNCT"
 
-        # Rule 0.5: Numbers
-        if word.isdigit():
-            return "NUM"
+        if lower_word in _CLOSED:
+            return _CLOSED[lower_word]
 
-        # 1. Closed-class words (Functional words that rarely change category)
-        COMMON_WORDS = {
-            # Articles
-            "o": "DET", "a": "DET", "os": "DET", "as": "DET", "um": "DET", "uma": "DET",
-            # Prepositions
-            "de": "ADP", "do": "ADP", "da": "ADP", "em": "ADP", "no": "ADP", "na": "ADP",
-            "por": "ADP", "para": "ADP", "com": "ADP", "sem": "ADP", #"a": "ADP",
-            # Conjunctions
-            "e": "CCONJ", "mas": "CCONJ", "ou": "CCONJ", "que": "SCONJ", "se": "SCONJ",
-            # Pronouns
-            "eu": "PRON", "ele": "PRON", "ela": "PRON", "nós": "PRON", "eles": "PRON",
-            "isso": "PRON", "aquilo": "PRON",
-            # Common Verbs (Auxiliary/Copula)
-            "é": "AUX", "foi": "AUX", "são": "AUX", "está": "AUX", "ser": "AUX", "ter": "AUX",
-            # Adverbs
-            "não": "ADV", "sim": "ADV", "muito": "ADV", "mais": "ADV"
-        }
+        # Mesoclisis: "far-se-á" is the verb "fará" with "se", one VERB token in UD.
+        parts = lower_word.split("-")
+        if len(parts) == 3 and parts[1] in _ENCLITICS and parts[2] in _MESOCLITIC_ENDINGS:
+            return "VERB"
+        # UD splits "dá-lo" into VERB + PRON; one token takes the tag of its first word.
+        head, _, tail = lower_word.rpartition("-")
+        if tail in _ENCLITICS:
+            return "VERB" if head else "PRON"
+        # Morphology and suffixes read only one part of a compound: NOUN in most UD gold rows.
+        if head:
+            return "PROPN" if word[0].isupper() else "NOUN"
 
-        # 2. Suffix Rules (Order matters: check longer suffixes first)
-        SUFFIX_RULES = [
-            ("mente", "ADV"),   # rapidamente
-            ("ando", "VERB"),   # cantando
-            ("endo", "VERB"),   # correndo
-            ("indo", "VERB"),   # partindo
-            ("aram", "VERB"),   # cantaram
-            ("eram", "VERB"),   # correram
-            ("iram", "VERB"),   # partiram
-            ("ava", "VERB"),    # cantava
-            ("ria", "VERB"),    # cantaria
-            ("dor", "NOUN"),    # jogador
-            ("ção", "NOUN"),    # ação
-            ("são", "NOUN"),    # tensão
-            ("dade", "NOUN"),   # cidade
-            ("ismo", "NOUN"),   # realismo
-            ("ista", "NOUN"),   # realista
-            ("oso", "ADJ"),     # formoso
-            ("osa", "ADJ"),     # formosa
-            ("vel", "ADJ"),     # amável
-            ("al", "ADJ"),      # nacional
-            ("ar", "VERB"),     # amar
-            ("er", "VERB"),     # comer
-            ("ir", "VERB"),     # partir (careful with 'ir' the verb itself)
-        ]
+        if HAS_TUGAMORPH:
+            result = _get_morph().analyze(lower_word)
+            if result.verbal is not None:
+                tm = result.verbal.tense_mood or ""
+                if tm == "participle":
+                    return "ADJ"
+                return _TENSE_MOOD_TO_POS.get(tm, "VERB")
+            if result.suffix is not None:
+                pos = _SUFFIX_CAT_TO_POS.get(result.suffix[1])
+                if pos:
+                    return pos
 
-        # Rule 1: Dictionary Lookup (O(1) speed)
-        if lower_word in COMMON_WORDS:
-            return COMMON_WORDS[lower_word]
+        for suffix, tag in _SUFFIX_RULES:
+            if lower_word.endswith(suffix) and len(lower_word) > len(suffix):
+                return tag
 
-        # Rule 2: Suffix Morphology
-        for suffix, tag in SUFFIX_RULES:
-            if lower_word.endswith(suffix):
-                # Exception: prevent very short words triggering rules (e.g. "lar" ending in "ar")
-                if len(lower_word) > len(suffix):
-                    return tag
-
-        # Rule 3: Capitalization (Proper Noun heuristic)
-        # If it's not the start of the sentence (hard to know context-free here) but matches Title case
-        if word[0].isupper() and word[1:].islower():
+        # Capitalised word not at start → likely proper noun
+        if word[0].isupper() and len(word) > 1 and word[1:].islower():
             return "PROPN"
 
-        # Rule 4: Fallback
         return "NOUN"
+
+
+def get_verb_tense(word: str) -> Optional[dict]:
+    """Return structured verbal morphology for *word*, or None if not a verb.
+
+    Requires tugamorph to be installed.  When it is, returns a dict with the keys:
+
+        tense_mood      str   — e.g. "pres_ind", "pret_perf", "subj_imperf", "gerund",
+                                     "participle", "conditional", "fut_ind" …
+        person          int|None  — 1, 2, or 3
+        number          str|None  — "sg" or "pl"
+        conjugation     int|None  — 1 (-ar), 2 (-er), 3 (-ir)
+        is_past_participle bool
+        lemma           str|None  — infinitive guess, e.g. "cantar"
+        is_irregular    bool
+
+    Returns None when:
+        - tugamorph is not installed
+        - the word is not recognised as a verbal form
+
+    Example::
+
+        >>> get_verb_tense("cantavam")
+        {'tense_mood': 'imperf', 'person': 3, 'number': 'pl', 'conjugation': 1,
+         'is_past_participle': False, 'lemma': 'cantar', 'is_irregular': False}
+
+        >>> get_verb_tense("disseram")
+        {'tense_mood': 'pret_perf', 'person': 3, 'number': 'pl', 'conjugation': None,
+         'is_past_participle': False, 'lemma': 'dizer', 'is_irregular': True}
+    """
+    if not HAS_TUGAMORPH:
+        return None
+    result = _get_morph().analyze(word.lower())
+    v = result.verbal
+    if v is None:
+        return None
+    return {
+        "tense_mood": v.tense_mood,
+        "person": v.person,
+        "number": v.number,
+        "conjugation": v.conjugation_class,
+        "is_past_participle": v.is_past_participle,
+        "lemma": result.lemma_guess,
+        "is_irregular": v.is_irregular,
+    }
+
 
 if __name__ == "__main__":
     # Initialize with 'auto' to use the best available engine
