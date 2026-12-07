@@ -33,6 +33,9 @@ jobs:
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
+      - name: Remove the committed results of these datasets
+        # Every later step then sees only the rows of this run.
+        run: for name in $DATASETS; do rm -f "benchmarks/results/$name.json"; done
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -52,10 +55,7 @@ jobs:
           " "models/$SAFE_REVISION"
           ls -l "models/$SAFE_REVISION"
       - name: Benchmark the model
-        # The committed rows of these datasets are removed first, so the results hold only this run.
-        run: |
-          for name in $DATASETS; do rm -f "benchmarks/results/$name.json"; done
-          .venv/bin/python -m benchmarks.run --dataset $DATASETS --engine $ENGINES --model "models/$SAFE_REVISION"
+        run: .venv/bin/python -m benchmarks.run --dataset $DATASETS --engine $ENGINES --model "models/$SAFE_REVISION"
       - name: Print the scores
         if: always()
         run: .venv/bin/python .github/scripts/benchmark_summary.py >> "$GITHUB_STEP_SUMMARY"
