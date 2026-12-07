@@ -198,12 +198,18 @@ def chars_morph_v1(tokens: List[str], dim: int, chars: str) -> Dict[str, np.ndar
     return {**chars_v1(tokens, dim, chars), "morph": morph_v1(tokens, dim)}
 
 
-def load_tokenizer(path: str):
-    """The WordPiece tokenizer in the `tokenizer.json` at `path`. Needs the `bert` extra."""
+def require_tokenizers():
+    """Raise an ImportError that names the `bert` extra when `tokenizers` is missing."""
     try:
-        from tokenizers import Tokenizer
+        import tokenizers  # noqa: F401
     except ImportError as e:
         raise ImportError("The wordpiece-v1 spec needs the `tokenizers` package: pip install 'tugatagger[bert]'") from e
+
+
+def load_tokenizer(path: str):
+    """The WordPiece tokenizer in the `tokenizer.json` at `path`. Needs the `bert` extra."""
+    require_tokenizers()
+    from tokenizers import Tokenizer
     tokenizer = Tokenizer.from_file(path)
     # tokenizers 1.0 splits the editable `Tokenizer` from the `CompiledTokenizer` that encodes
     return tokenizer.compile() if hasattr(tokenizer, "compile") else tokenizer

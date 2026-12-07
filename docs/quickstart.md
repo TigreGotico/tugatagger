@@ -13,7 +13,8 @@ TugaTagger gives you one Portuguese POS tagger interface, `TugaTagger`, over sev
 
 ```bash
 uv pip install tugatagger                       # core: the "rules" and "dummy" engines
-uv pip install "tugatagger[onnx,tugamorph]"     # the recommended install: onnx engine and morph-v1 models
+uv pip install "tugatagger[onnx,bert]"          # the recommended install: onnx engine and the best model (434 MB)
+uv pip install "tugatagger[onnx,tugamorph]"     # onnx engine and an 18 MB morph-v1 model
 uv pip install "tugatagger[lexicon]"            # adds the lexicon engine (tugalex)
 uv pip install "tugatagger[tugamorph]"          # adds tugamorph verbal analysis to the rules engine
 uv pip install "tugatagger[brill]"              # adds the brill engine, a baseline and the `auto` fallback
@@ -52,7 +53,7 @@ The `engine` argument takes one of eight values:
 
 | Engine | Needs | Reads context | What it does |
 | :--- | :--- | :--- | :--- |
-| `auto` | nothing extra | yes | Recommended. A `morph-v1` ONNX model when tugamorph is installed, else a `window-v1` model, else `brill` when the `brill` extra is installed, else `rules`. `DEFAULT_MODELS` holds the published `morph-v1` model of `TigreGotico/tugatagger-models`, which `auto` loads when tugamorph and the `onnx` extra are installed. Without them, `auto` uses `brill` with the extra and `rules` without it. See [ONNX models](onnx.md#the-published-models). |
+| `auto` | nothing extra | yes | Recommended. The first ONNX model of `DEFAULT_MODELS` that loads: a BERTimbau model with the `bert` extra, else a `morph-v1` model with tugamorph, else a `window-v1` model. Then `brill` when the `brill` extra is installed, else `rules`. See [ONNX models](onnx.md#the-published-models). |
 | `onnx` | `tugatagger[onnx]` and a model | yes | A trained ONNX model. See [ONNX models](onnx.md). |
 | `rules` | nothing extra | yes | Rule engine that returns spans. Uses tugamorph when installed. |
 | `spacy` | `tugatagger[spacy]` and a model | yes | Statistical spaCy model, `pt_core_news_lg` by default. |

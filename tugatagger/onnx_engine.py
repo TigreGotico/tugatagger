@@ -12,7 +12,7 @@ from onnxruntime.capi.onnxruntime_pybind11_state import Fail, InvalidGraph, Inva
 # What InferenceSession raises for a corrupt, invalid or missing model file.
 LOAD_ERRORS = (Fail, InvalidGraph, InvalidProtobuf, NoSuchFile)
 
-from tugatagger.features import SPEC_PACKAGES, get_spec, load_tokenizer
+from tugatagger.features import SPEC_PACKAGES, get_spec, load_tokenizer, require_tokenizers
 from tugatagger.span import tag_surface, tokenize
 
 MODEL_FILES = ("model.onnx", "tagger.json")
@@ -113,12 +113,16 @@ class OnnxTagger:
             def fetch(name):
                 return hf_hub_download(repo_id=repo, filename=f"{folder}/{name}", revision=revision)
 
-            paths = {name: fetch(name) for name in MODEL_FILES}
+            paths = {"tagger.json": fetch("tagger.json")}
         with open(paths["tagger.json"], encoding="utf-8") as f:
             config = json.load(f)
         features = config["features"]
-        if features["name"] == WORDPIECE and repo is not None:
-            fetch(features["params"]["tokenizer"])
+        if features["name"] == WORDPIECE:
+            require_tokenizers()  # before the large model download
+        if repo is not None:
+            if features["name"] == WORDPIECE:
+                fetch(features["params"]["tokenizer"])
+            paths["model.onnx"] = fetch("model.onnx")
         return cls(paths["model.onnx"], config)
 
     def tag(self, sentence: str) -> List[Tuple[str, str]]:
