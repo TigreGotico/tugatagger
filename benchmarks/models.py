@@ -49,7 +49,9 @@ def size_bytes(engine, model):
 
         return dir_bytes(spacy.util.get_package_path("pt_core_news_lg"))
     if engine == "stanza":
-        return dir_bytes(Path.home() / "stanza_resources" / "pt")
+        from stanza.resources.common import DEFAULT_MODEL_DIR
+
+        return dir_bytes(Path(DEFAULT_MODEL_DIR) / "pt")
     if engine == "brill":
         from brill_postaggers import BrillPostagger
 
