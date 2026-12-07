@@ -39,7 +39,7 @@ The table shows the best ranked model of each family. A model is ranked when it 
 
 `img/plot_models_fair.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/models-fair.json`.
 
-![UPOS accuracy of the best model of each family on all 14 datasets. Hatched bars are in-domain scores.](img/models-datasets.png)
+![UPOS accuracy of the best model of each family on 14 datasets, with the highest score on each: bosque stanza 97.8%, gsd bertimbau-base-ud-equal 96.2%, pud bertimbau-base-ud-equal 93.2%, cintil linearsvc-morph-v1-clean 94.6%, petrogold bertimbau-base-ud-equal 98.7%, porttinari bertimbau-base-ud-equal 98.4%, dantestocks bertimbau-base-ud-equal 97.8%, portjur bertimbau-base-ud-equal 99.2%, pprincipe bertimbau-base-ud-equal 98.2%, alienista bertimbau-base-ud-equal 98.7%, floresta-bosque bilstm-morph-v1-clean 96.8%, macmorpho bilstm-morph-v1-clean 96.0%, tycho bilstm-morph-v1-clean 97.0%, cordial-sin nupyml-perceptron-morph-v1-clean 90.0%](img/models-datasets.png)
 
 `img/plot_models_datasets.py` makes this figure from `benchmarks/results/*.json`. A hatched bar is an in-domain score: the model trained on the train part of that dataset, or the dataset holds a training treebank. The data is in `img/models-datasets.json`.
 
@@ -68,12 +68,12 @@ The next table lists every model. A model that trained on one of the fair datase
 | bertimbau-base-pt-br | BERTimbau | yes | 94.07 | 95.77* | 92.69 | 93.38 | 98.61* | 97.32* | 97.76* | 99.14* | 96.68 | 97.93* | 96.54 | 97.35* | 91.98 | 89.06 | 92.95 | 365 | 867.7 MB |
 | bertimbau-base-pt-pt | BERTimbau | no | 97.28* | 93.52 | 92.19 | 96.42* | 96.48 | 95.59 | 87.69 | 95.08 | 95.10 | 95.66 | 96.51* | 92.71 | 92.11 | 93.24* | n/a | 299 | 867.7 MB |
 | bertimbau-base-ud | BERTimbau | yes | 97.36* | 96.43* | 93.20 | 94.51 | 98.68* | 98.24* | 97.85* | 99.04* | 98.05 | 98.49* | 96.60* | 93.61 | 92.64 | 89.35 | 93.78 | 618 | 434.3 MB |
-| bertimbau-base-ud-bosque | BERTimbau | yes | 97.96* | 95.11 | 92.84 | 94.45 | 98.59 | 97.46 | 97.81 | 98.88 | 97.20 | 97.97 | 96.56* | 93.33 | 91.86 | 88.69 | 93.30 | 369 | 434.3 MB |
+| bertimbau-base-ud-bosque | BERTimbau | yes | 97.96* | 95.11* | 92.84 | 94.45 | 98.59* | 97.46* | 97.81* | 98.88* | 97.20 | 97.97* | 96.56* | 93.33 | 91.86 | 88.69 | 93.30 | 369 | 434.3 MB |
 | bertimbau-base-ud-equal | BERTimbau | yes | 97.34* | 96.22* | 93.21 | 94.52 | 98.66* | 98.41* | 97.81* | 99.15* | 98.23 | 98.68* | 96.61* | 93.77 | 92.68 | 89.49 | 93.86 | 319 | 434.3 MB |
 | spacy | spaCy | yes | 97.69* | 93.15 | 91.42 | 93.40 | 94.50 | 95.11 | 81.22 | 93.64 | 92.02 | 93.34 | 95.90* | 91.83 | 87.71 | 86.75 | 90.90 | 6,739 | 631.0 MB |
 | stanza | Stanza | yes | 97.80* | 93.95 | 92.04 | 94.18 | 96.18 | 96.03 | 85.48 | 95.00 | 95.15 | 95.47 | 96.31* | 92.77 | 90.52 | 87.85 | 92.31 | 170 | 202.2 MB |
 
-![Macro UPOS accuracy of every model](img/models-all.png)
+![Macro UPOS accuracy of 23 models: the best ranked model is bertimbau-base-ud-equal at 93.9% on the fair sets and the lowest is rules at 82.8%](img/models-all.png)
 
 `img/plot_models_all.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/models-all.json`.
 
@@ -81,11 +81,11 @@ The next table lists every model. A model that trained on one of the fair datase
 
 The speed of every row changes with the machine, so use it to rank the rows and not as an absolute value. All rows were measured on the same type of runner, with `OMP_NUM_THREADS=1`, `TUGATAGGER_ONNX_THREADS=1` and `taskset -c 0`.
 
-![Macro accuracy against speed in tokens per second on a log scale](img/models-speed.png)
+![Accuracy against speed: linearsvc-window-v1-clean-2e16-int16 is the fastest at 115,260 tokens per second, stanza is the slowest at 170, and the best ranked model bertimbau-base-ud-equal runs at 319](img/models-speed.png)
 
 `img/plot_models_speed.py` makes this figure from `benchmarks/results/models.json`. The data is in `img/models-speed.json`.
 
-![Macro accuracy against size on disk on a log scale](img/models-size.png)
+![Accuracy against size on disk: brill is the smallest at 0.3 MB, bertimbau-base-full is the largest at 868 MB, and the best ranked model bertimbau-base-ud-equal takes 434 MB](img/models-size.png)
 
 `img/plot_models_size.py` makes this figure from `benchmarks/results/models.json`. The data is in `img/models-size.json`.
 
@@ -114,12 +114,12 @@ The gold score tags the gold words, joined by one space. The raw-text score tags
 | bertimbau-base-pt-br | 93.46 | 95.39* | 91.71 | 92.93 | 98.22* | 96.81* | 93.28* | 98.89* | 96.49 | 97.80* | 0.84 |
 | bertimbau-base-pt-pt | 96.96* | 92.97 | 91.22 | 96.19* | 96.08 | 95.08 | 83.47 | 94.55 | 94.87 | 95.47 | 0.82 |
 | bertimbau-base-ud | 97.03* | 96.16* | 92.25 | 94.21 | 98.42* | 97.86* | 93.43* | 98.86* | 97.94 | 98.46* | 0.72 |
-| bertimbau-base-ud-bosque | 97.68* | 94.72 | 91.85 | 94.13 | 98.35 | 97.05 | 93.43 | 98.72 | 97.05 | 97.84 | 0.75 |
+| bertimbau-base-ud-bosque | 97.68* | 94.72* | 91.85 | 94.13 | 98.35* | 97.05* | 93.43* | 98.72* | 97.05 | 97.84* | 0.75 |
 | bertimbau-base-ud-equal | 97.01* | 95.90* | 92.28 | 94.21 | 98.43* | 98.04* | 93.42* | 99.00* | 98.11 | 98.60* | 0.72 |
 | spacy | 97.94* | 92.72 | 90.45 | 93.33 | 95.01 | 94.61 | 64.99 | 93.43 | 92.07 | 93.58 | 1.74 |
 | stanza | 97.55* | 93.40 | 91.01 | 93.85 | 95.69 | 95.54 | 78.68 | 94.56 | 94.57 | 95.11 | 1.13 |
 
-![Accuracy of the best model of each family on gold words and on raw text](img/models-raw.png)
+![Gold-word and raw-text accuracy on 10 UD datasets: the mean loss on raw text is smallest for rules at 0.64 points and largest for spacy at 1.74 points](img/models-raw.png)
 
 `img/plot_models_raw.py` makes this figure from `benchmarks/results/*.json`. A filled dot is the score on gold words, an empty dot the score on raw text. The data is in `img/models-raw.json`.
 
@@ -153,23 +153,23 @@ Sentences of Bosque and Floresta Bosque carry a variety (pt-PT or pt-BR) in thei
 | spacy | 97.91* | 97.31* | 95.73* | 96.17* |
 | stanza | 97.81* | 97.80* | 96.11* | 96.64* |
 
-![Accuracy of the best model of each family on pt-PT and pt-BR sentences, for bosque and floresta-bosque](img/models-variety.png)
+![Accuracy on pt-PT and pt-BR sentences of bosque and floresta-bosque: rules 80.5% pt-PT and 81.8% pt-BR on bosque, bertimbau-base-ud-equal 97.7% pt-PT and 96.7% pt-BR on bosque, stanza 97.8% pt-PT and 97.8% pt-BR on bosque](img/models-variety.png)
 
 `img/plot_models_variety.py` makes this figure from the `by_variety` blocks of the result files. The data is in `img/models-variety.json`.
 
 ### Per tag
 
-![Recall of each UPOS tag on the four fair datasets, for the models with per-tag counts](img/models-per-tag.png)
+![Recall of each UPOS tag on pud, pprincipe and cintil for 8 models: the tag with the lowest best recall is INTJ at 36.8%](img/models-per-tag.png)
 
-`img/plot_models_per_tag.py` makes this figure from the `per_tag` blocks of the result files. The label of each tag holds its number of gold tokens. A gold token with several accepted tags counts under the predicted tag when it is accepted, else under the first listed tag. The data is in `img/models-per-tag.json`.
+`img/plot_models_per_tag.py` makes this figure from the `per_tag` blocks of the result files. The label of each tag holds its number of gold tokens. The figure pools `pud`, `pprincipe` and `cintil`, whose gold has one tag per token, so every engine counts the same tokens for each tag. `cordial-sin` is left out because some of its tokens accept several tags. The data is in `img/models-per-tag.json`.
 
-![Recall of each UPOS tag for the best tugatagger model and for Stanza on the four fair datasets](img/models-vs-stanza.png)
+![Recall of each UPOS tag for bertimbau-base-ud-equal and Stanza: the model is ahead on 10 of 14 tags](img/models-vs-stanza.png)
 
 `img/plot_models_vs_stanza.py` makes this figure from the `per_tag` blocks of the result files. The data is in `img/models-vs-stanza.json`.
 
 ### In-domain and out-of-domain
 
-![Macro accuracy of the best model of each family on the four fair datasets and on the datasets it trained on](img/models-domain.png)
+![Macro accuracy on the fair sets and on the datasets each model trained on: the largest gap is brill at 7.0 points and the smallest is linearsvc-morph-v1-clean at 2.7 points](img/models-domain.png)
 
 `img/plot_models_domain.py` makes this figure from `benchmarks/results/*.json`. The light bar is the mean over the datasets that carry a star for the model, which are public test parts the model never saw but whose train parts it saw. The data is in `img/models-domain.json`.
 

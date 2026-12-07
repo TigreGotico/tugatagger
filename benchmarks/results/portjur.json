@@ -903,9 +903,15 @@
    "surface_unaligned_tokens": 61,
    "model": "bertimbau-base-ud-bosque",
    "trained_on": [
-    "bosque"
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista"
    ],
-   "in_domain": false
+   "in_domain": true
   },
   "onnx:bertimbau-base-pt-pt": {
    "accuracy": 95.08,

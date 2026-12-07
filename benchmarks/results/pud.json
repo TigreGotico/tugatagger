@@ -993,7 +993,13 @@
    "surface_unaligned_tokens": 157,
    "model": "bertimbau-base-ud-bosque",
    "trained_on": [
-    "bosque"
+    "bosque",
+    "gsd",
+    "petrogold",
+    "porttinari",
+    "dantestocks",
+    "portjur",
+    "alienista"
    ],
    "in_domain": false
   },

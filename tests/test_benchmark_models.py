@@ -105,3 +105,27 @@ def test_a_model_that_trained_on_a_fair_set_is_not_ranked():
 def test_models_json_rows_have_a_known_family():
     for label, row in report.read_models().items():
         assert row["family"] in report.FAMILY_ORDER, label
+
+
+def test_model_info_takes_the_treebanks_of_every_training_stage(tmp_path):
+    from benchmarks.run import model_info
+
+    trained = {"treebanks": ["bosque"], "init": {"treebanks": ["gsd", "bosque"], "init": {"treebanks": ["pud"]}}}
+    (tmp_path / "tagger.json").write_text(json.dumps({"trained_on": trained}), encoding="utf-8")
+    assert model_info(tmp_path) == {"model": tmp_path.name, "trained_on": ["bosque", "gsd", "pud"]}
+
+
+def test_a_two_stage_model_is_in_domain_for_the_datasets_of_its_first_stage():
+    ms = by_label(report.read_results())
+    two_stage = ms["onnx:bertimbau-base-ud-bosque"]
+    first_stage = ["bosque", "gsd", "petrogold", "porttinari", "dantestocks", "portjur", "alienista"]
+    assert [n for n, flag in two_stage["in_domain"].items() if flag] == first_stage + ["floresta-bosque"]
+    assert two_stage["ranked"]
+
+
+def test_bertimbau_pt_pt_trained_on_two_fair_sets_so_it_is_not_ranked():
+    ms = by_label(report.read_results())
+    pt_pt = ms["onnx:bertimbau-base-pt-pt"]
+    assert {n for n in report.FAIR if pt_pt["in_domain"][n]} == {"cintil", "cordial-sin"}
+    assert not pt_pt["ranked"]
+    assert ms["onnx:bertimbau-base-pt-br"]["ranked"]

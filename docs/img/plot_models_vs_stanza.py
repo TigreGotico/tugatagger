@@ -9,11 +9,11 @@ def draw(fig, theme, data, colour):
     ours, stanza = data["model_recall"], data["stanza_recall"]
     for y, t in zip(ys, tags):
         ax.plot([stanza[t], ours[t]], [y, y], color=theme["grid"], linewidth=3, zorder=1)
-    ax.scatter([stanza[t] for t in tags], ys, s=55, color=theme["series"][7], label="Stanza", zorder=3)
-    ax.scatter([ours[t] for t in tags], ys, s=55, color=theme["series"][0], label=short(data["model"]), zorder=3)
+    ax.scatter([stanza[t] for t in tags], ys, s=55, color=colour["stanza"], label="Stanza", zorder=3)
+    ax.scatter([ours[t] for t in tags], ys, s=55, color=colour[data["model"]], label=short(data["model"]), zorder=3)
     ax.set_yticks(ys, [f"{t} ({data['tokens'][t]:,})" for t in tags])
     ax.invert_yaxis()
-    ax.set_xlabel("Recall on the gold tag (%), four fair sets pooled")
+    ax.set_xlabel("Recall on the gold tag (%), pud, pprincipe and cintil pooled")
     ax.legend(ncols=2, loc="lower left", bbox_to_anchor=(0, 1.0))
 
 

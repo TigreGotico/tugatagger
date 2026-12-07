@@ -25,6 +25,8 @@ FAMILY_NAMES = {"rules": "rules", "brill": "Brill", "linearsvc": "linear SVM", "
                 "bertimbau": "BERTimbau", "spacy": "spaCy", "stanza": "Stanza"}
 BRILL_TRAINED_ON = ["bosque"]
 RAW_SHOWN = ("bosque", "pud")
+# Datasets whose gold has one tag per token, so every engine counts the same tokens per tag.
+PER_TAG_SETS = ("pud", "pprincipe", "cintil")
 FIGURES_MODELS = ("models-fair", "models-datasets", "models-all", "models-speed", "models-size", "models-raw",
                   "models-variety", "models-per-tag", "models-vs-stanza", "models-domain")
 FEATURES = ("Mood", "Tense", "VerbForm", "Person", "Number", "Gender")
@@ -186,11 +188,11 @@ def figure_models_variety(results):
 
 
 def pooled_recall(m):
-    """{UPOS: [gold tokens, correct]} summed over the FAIR datasets, or None when a FAIR dataset has no per-tag counts."""
-    if not all(n in m["per_tag"] for n in FAIR):
+    """{UPOS: [gold tokens, correct]} summed over PER_TAG_SETS, or None when one of them has no per-tag counts."""
+    if not all(n in m["per_tag"] for n in PER_TAG_SETS):
         return None
     pooled = {}
-    for n in FAIR:
+    for n in PER_TAG_SETS:
         for tag, c in m["per_tag"][n].items():
             t = pooled.setdefault(tag, [0, 0])
             t[0] += c["tokens"]
@@ -199,7 +201,7 @@ def pooled_recall(m):
 
 
 def figure_models_per_tag(results, minimum=100):
-    """Recall of each UPOS summed over the FAIR datasets, for the best models that have per-tag counts."""
+    """Recall of each UPOS summed over PER_TAG_SETS, for the best models that have per-tag counts."""
     pooled = {}
     for m in best_of_family(results):
         if pooled_recall(m):
@@ -208,20 +210,21 @@ def figure_models_per_tag(results, minimum=100):
     for tag in {t for p in pooled.values() for t in p}:
         tokens[tag] = max(p[tag][0] for p in pooled.values() if tag in p)
     tags = sorted((t for t, n in tokens.items() if n >= minimum), key=lambda t: (-tokens[t], t))
-    return {"datasets": list(FAIR), "models": list(pooled), "family": {l: dict(family_of(best_of_family(results)))[l] for l in pooled},
+    return {"datasets": list(PER_TAG_SETS), "models": list(pooled), "family": {l: dict(family_of(best_of_family(results)))[l] for l in pooled},
             "tags": tags, "tokens": {t: tokens[t] for t in tags},
             "recall": {label: {t: round(100 * p[t][1] / p[t][0], 2) for t in tags} for label, p in pooled.items()}}
 
 
 def figure_models_vs_stanza(results, minimum=100):
-    """Recall of the best tugatagger model minus the recall of Stanza, for each UPOS, on the pooled FAIR datasets."""
+    """Recall of the best tugatagger model minus the recall of Stanza, for each UPOS, on the pooled PER_TAG_SETS datasets."""
     ms = {m["label"]: m for m in best_of_family(results)}
     ours = max((m for m in ms.values() if m["family"] not in ("spacy", "stanza") and pooled_recall(m)), key=lambda m: m["fair"])
     stanza = pooled_recall(ms["stanza"])
     own = pooled_recall(ours)
     tags = sorted((t for t, c in own.items() if c[0] >= minimum), key=lambda t: (-own[t][0], t))
     recall = lambda p, t: round(100 * p[t][1] / p[t][0], 2)  # noqa: E731
-    return {"model": ours["label"], "reference": "stanza", "datasets": list(FAIR), "tags": tags,
+    return {"model": ours["label"], "reference": "stanza", "datasets": list(PER_TAG_SETS), "tags": tags,
+            "family": {ours["label"]: ours["family"], "stanza": "stanza"},
             "tokens": {t: own[t][0] for t in tags},
             "model_recall": {t: recall(own, t) for t in tags}, "stanza_recall": {t: recall(stanza, t) for t in tags}}
 
@@ -304,6 +307,51 @@ def all_variety_table(results):
 def models_alt(results):
     ms = sorted(best_of_family(results), key=lambda m: -m["fair"])
     return ", ".join(f"{short(m['label'])} {m['fair']:.1f}%" for m in ms)
+
+
+def alts(results):
+    """The alt text of each figure: its main result, from the same data as the figure."""
+    ms = models(results)
+    best = best_of_family(results)
+    ranked = sorted((m for m in ms if m["ranked"]), key=lambda m: -m["fair"])
+    names = list(ms[0]["gold"])
+    top = {n: max(best, key=lambda m: m["gold"][n]) for n in names}
+    fastest, slowest = max(ms, key=lambda m: m["tokens_per_second"]), min(ms, key=lambda m: m["tokens_per_second"])
+    sized = [m for m in ms if m["size_bytes"] is not None]
+    small, large = min(sized, key=lambda m: m["size_bytes"]), max(sized, key=lambda m: m["size_bytes"])
+    raw = raw_datasets(best)
+    loss = {m["label"]: macro([m["gold"][n] - m["raw"][n] for n in raw]) for m in best}
+    low, high = min(loss, key=loss.get), max(loss, key=loss.get)
+    figure_vs = figure_models_vs_stanza(results)
+    ahead = sum(figure_vs["model_recall"][t] > figure_vs["stanza_recall"][t] for t in figure_vs["tags"])
+    per_tag = figure_models_per_tag(results)
+    weakest = min(per_tag["tags"], key=lambda t: max(per_tag["recall"][m][t] for m in per_tag["models"]))
+    domain = figure_models_domain(results)
+    gap = {m: domain["in_domain"][m] - domain["out_of_domain"][m] for m in domain["models"] if domain["in_domain"][m]}
+    return {
+        "datasets": "UPOS accuracy of the best model of each family on 14 datasets, with the highest score on each: "
+                    + ", ".join(f"{n} {short(top[n]['label'])} {top[n]['gold'][n]:.1f}%" for n in names),
+        "all": f"Macro UPOS accuracy of {len(ms)} models: the best ranked model is {short(ranked[0]['label'])} at "
+               f"{ranked[0]['fair']:.1f}% on the fair sets and the lowest is {short(ranked[-1]['label'])} at {ranked[-1]['fair']:.1f}%",
+        "speed": f"Accuracy against speed: {short(fastest['label'])} is the fastest at {fastest['tokens_per_second']:,} tokens per second, "
+                 f"{short(slowest['label'])} is the slowest at {slowest['tokens_per_second']:,}, and the best ranked model "
+                 f"{short(ranked[0]['label'])} runs at {ranked[0]['tokens_per_second']:,}",
+        "size": f"Accuracy against size on disk: {short(small['label'])} is the smallest at {small['size_bytes'] / 1e6:.1f} MB, "
+                f"{short(large['label'])} is the largest at {large['size_bytes'] / 1e6:,.0f} MB, and the best ranked model "
+                f"{short(ranked[0]['label'])} takes {ranked[0]['size_bytes'] / 1e6:,.0f} MB",
+        "raw": f"Gold-word and raw-text accuracy on {len(raw)} UD datasets: the mean loss on raw text is smallest for "
+               f"{short(low)} at {loss[low]:.2f} points and largest for {short(high)} at {loss[high]:.2f} points",
+        "variety": "Accuracy on pt-PT and pt-BR sentences of bosque and floresta-bosque: " + ", ".join(
+            f"{short(m['label'])} {m['by_variety']['bosque']['pt-PT']:.1f}% pt-PT and {m['by_variety']['bosque']['pt-BR']:.1f}% pt-BR on bosque"
+            for m in best if m["label"] in (best[0]["label"], best[-1]["label"], ranked[0]["label"])),
+        "per_tag": f"Recall of each UPOS tag on pud, pprincipe and cintil for {len(per_tag['models'])} models: "
+                   f"the tag with the lowest best recall is {weakest} at "
+                   f"{max(per_tag['recall'][m][weakest] for m in per_tag['models']):.1f}%",
+        "vs_stanza": f"Recall of each UPOS tag for {short(figure_vs['model'])} and Stanza: the model is ahead on {ahead} of "
+                     f"{len(figure_vs['tags'])} tags",
+        "domain": "Macro accuracy on the fair sets and on the datasets each model trained on: the largest gap is "
+                  f"{short(max(gap, key=gap.get))} at {max(gap.values()):.1f} points and the smallest is "
+                  f"{short(min(gap, key=gap.get))} at {min(gap.values()):.1f} points"}
 
 
 def feats_results(results):
@@ -473,7 +521,7 @@ def render(results):
         feats_alt=", ".join(f"{r['dataset']} {r['engines'][feats_engines(results)[-1]]['feats']['core']['accuracy']:.1f}%"
                             for r in feats_results(results) if r["engines"][feats_engines(results)[-1]]["feats"]),
         best_table=best_table(results), all_gold_table=all_gold_table(results), all_raw_table=all_raw_table(results),
-        all_variety_table=all_variety_table(results), models_alt=models_alt(results),
+        all_variety_table=all_variety_table(results), models_alt=models_alt(results), **{f'alt_{k}': v for k, v in alts(results).items()},
         tugatagger=first["versions"]["tugatagger"])
 
 
@@ -509,7 +557,7 @@ The table shows the best ranked model of each family. A model is ranked when it 
 
 `img/plot_models_fair.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/models-fair.json`.
 
-![UPOS accuracy of the best model of each family on all 14 datasets. Hatched bars are in-domain scores.](img/models-datasets.png)
+![{alt_datasets}](img/models-datasets.png)
 
 `img/plot_models_datasets.py` makes this figure from `benchmarks/results/*.json`. A hatched bar is an in-domain score: the model trained on the train part of that dataset, or the dataset holds a training treebank. The data is in `img/models-datasets.json`.
 
@@ -519,7 +567,7 @@ The next table lists every model. A model that trained on one of the fair datase
 
 {all_gold_table}
 
-![Macro UPOS accuracy of every model](img/models-all.png)
+![{alt_all}](img/models-all.png)
 
 `img/plot_models_all.py` makes this figure from `benchmarks/results/*.json`. The data is in `img/models-all.json`.
 
@@ -527,11 +575,11 @@ The next table lists every model. A model that trained on one of the fair datase
 
 The speed of every row changes with the machine, so use it to rank the rows and not as an absolute value. All rows were measured on the same type of runner, with `OMP_NUM_THREADS=1`, `TUGATAGGER_ONNX_THREADS=1` and `taskset -c 0`.
 
-![Macro accuracy against speed in tokens per second on a log scale](img/models-speed.png)
+![{alt_speed}](img/models-speed.png)
 
 `img/plot_models_speed.py` makes this figure from `benchmarks/results/models.json`. The data is in `img/models-speed.json`.
 
-![Macro accuracy against size on disk on a log scale](img/models-size.png)
+![{alt_size}](img/models-size.png)
 
 `img/plot_models_size.py` makes this figure from `benchmarks/results/models.json`. The data is in `img/models-size.json`.
 
@@ -541,7 +589,7 @@ The gold score tags the gold words, joined by one space. The raw-text score tags
 
 {all_raw_table}
 
-![Accuracy of the best model of each family on gold words and on raw text](img/models-raw.png)
+![{alt_raw}](img/models-raw.png)
 
 `img/plot_models_raw.py` makes this figure from `benchmarks/results/*.json`. A filled dot is the score on gold words, an empty dot the score on raw text. The data is in `img/models-raw.json`.
 
@@ -551,23 +599,23 @@ Sentences of Bosque and Floresta Bosque carry a variety (pt-PT or pt-BR) in thei
 
 {all_variety_table}
 
-![Accuracy of the best model of each family on pt-PT and pt-BR sentences, for bosque and floresta-bosque](img/models-variety.png)
+![{alt_variety}](img/models-variety.png)
 
 `img/plot_models_variety.py` makes this figure from the `by_variety` blocks of the result files. The data is in `img/models-variety.json`.
 
 ### Per tag
 
-![Recall of each UPOS tag on the four fair datasets, for the models with per-tag counts](img/models-per-tag.png)
+![{alt_per_tag}](img/models-per-tag.png)
 
-`img/plot_models_per_tag.py` makes this figure from the `per_tag` blocks of the result files. The label of each tag holds its number of gold tokens. A gold token with several accepted tags counts under the predicted tag when it is accepted, else under the first listed tag. The data is in `img/models-per-tag.json`.
+`img/plot_models_per_tag.py` makes this figure from the `per_tag` blocks of the result files. The label of each tag holds its number of gold tokens. The figure pools `pud`, `pprincipe` and `cintil`, whose gold has one tag per token, so every engine counts the same tokens for each tag. `cordial-sin` is left out because some of its tokens accept several tags. The data is in `img/models-per-tag.json`.
 
-![Recall of each UPOS tag for the best tugatagger model and for Stanza on the four fair datasets](img/models-vs-stanza.png)
+![{alt_vs_stanza}](img/models-vs-stanza.png)
 
 `img/plot_models_vs_stanza.py` makes this figure from the `per_tag` blocks of the result files. The data is in `img/models-vs-stanza.json`.
 
 ### In-domain and out-of-domain
 
-![Macro accuracy of the best model of each family on the four fair datasets and on the datasets it trained on](img/models-domain.png)
+![{alt_domain}](img/models-domain.png)
 
 `img/plot_models_domain.py` makes this figure from `benchmarks/results/*.json`. The light bar is the mean over the datasets that carry a star for the model, which are public test parts the model never saw but whose train parts it saw. The data is in `img/models-domain.json`.
 

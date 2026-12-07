@@ -242,10 +242,18 @@ def write_unavailable(name):
     print(f"{name}: data not available")
 
 
+def trained_treebanks(trained_on):
+    """The treebanks of every training stage of a model: its `treebanks` and those of each `init` stage."""
+    names = list(trained_on["treebanks"])
+    if "init" in trained_on:
+        names += trained_treebanks(trained_on["init"])
+    return list(dict.fromkeys(names))
+
+
 def model_info(model):
-    """The model directory and its training treebanks, from tagger.json."""
+    """The model directory and every treebank it trained on, from tagger.json."""
     config = json.loads((Path(model) / "tagger.json").read_text(encoding="utf-8"))
-    return {"model": Path(model).name, "trained_on": config["trained_on"]["treebanks"]}
+    return {"model": Path(model).name, "trained_on": trained_treebanks(config["trained_on"])}
 
 
 def onnx_label(model):
