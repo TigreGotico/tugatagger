@@ -285,14 +285,26 @@ _UPOS = frozenset("ADJ ADP ADV AUX CCONJ DET INTJ NOUN NUM PART PRON PROPN PUNCT
 _NO_WORD = re.compile(r"\W+$")
 
 
+_NO_GOLD = re.compile(r"_+$|.*#-CL-")
+
+
+def _cintil_pair(form: str, tag: str) -> Tuple[str, str]:
+    """The cleaned word and its tag. A separator line ("_") and a mesoclisis form ("tê#-CL-ia") get the tag "_", which has no UPOS."""
+    return _cintil_word(form), "_" if _NO_GOLD.match(form) else tag
+
+
 def _cintil_word(form: str) -> str:
     """Remove the CINTIL marks from a token.
 
     A multiword token has "de_" + "o" and "encontrá#" + "-la". A punctuation token has `*` for a
     missing space before it or after it (`,*`, a leading `*` or backslash and `*`).
     """
+    if form.startswith("\\*"):
+        return form[2:].removesuffix("*") or "*"
+    if "#-CL-" in form:
+        return form.replace("#-CL-", "")
     if _NO_WORD.match(form):
-        return form.removeprefix("\\").removeprefix("*").removesuffix("*") or form
+        return form.removeprefix("*").removesuffix("*") or form
     if len(form) > 1:
         form = form.removesuffix("_").removesuffix("#")
         if form[0] == "-" and form[1:2].isalpha():
@@ -305,7 +317,7 @@ def read_cintil_definitions(ds: Dataset) -> List[Sentence]:
     sentences = []
     for path in _files(ds, "*.xml"):
         for sid, body in _SENT_XML.findall(path.read_text(encoding="utf-8")):
-            pairs = [(_cintil_word(html.unescape(form)), _CTAG.search(attrs).group(1)) for attrs, form in _TOK.findall(body)]
+            pairs = [_cintil_pair(html.unescape(form), _CTAG.search(attrs).group(1)) for attrs, form in _TOK.findall(body)]
             if pairs:
                 sentences.append(_sentence(ds, f"{path.stem}-{sid}", pairs))
     return sentences
@@ -329,7 +341,7 @@ def read_cintil_corpus(ds: Dataset) -> List[Sentence]:
                 tag = cols[2].split("#")[0] if len(cols) > 2 else ""
                 if sid is None or tag == "NONL":
                     continue
-                pairs.append((_cintil_word(cols[0]), tag))
+                pairs.append(_cintil_pair(cols[0], tag))
             elif m := _COL_SENT.search(line):
                 sid = m.group(1)
             elif "</s>" in line:
@@ -351,7 +363,7 @@ def read_cintil_upos(ds: Dataset) -> List[Sentence]:
             if line:
                 form, tag = line.split("\t")
                 upos = tag.split("+")[0]
-                tokens.append((_cintil_word(form), upos if upos in _UPOS else None, {}))
+                tokens.append((_cintil_word(form), upos if upos in _UPOS and not _NO_GOLD.match(form) else None, {}))
                 tags.append(tag)
             elif tokens:
                 sentences.append(Sentence(f"cintil-upos-{len(sentences)}", tokens, tuple(tags)))
@@ -477,16 +489,16 @@ DATASETS: Dict[str, Dataset] = {d.name: d for d in [
           ("cintil-definitions", "CC BY 3.0", "pt-PT", "PORTULAN CLARIN page: geographic coverage Portugal",
            read_cintil_definitions, "cintil",
            "PORTULAN CLARIN, CC BY click-through licence, no account: https://portulanclarin.net/repository/download/2f2a00e4b92f11e1a404080027e73ea2eccd095ad8b0407989b2adb143ab6095/ . The variable names the folder of LX-Definitions (the XML files sit below `resource/`)",
-           "The ctag set is the CINTIL set of the concordancer tables. No standalone tagset document is saved. Tag PP (492 tokens) and EADR (8) have no UPOS", True, 3),
+           "The ctag set is the CINTIL set of the concordancer tables. No standalone tagset document is saved. The tags PP (492 tokens) and EADR (8) and the separator token `_` (7,828) have no UPOS", True, 3),
           ("cintil-upos", "CC BY-NC-ND", "pt-PT", "PORTULAN CLARIN page: geographic coverage Portugal",
            read_cintil_upos, "",
            "PORTULAN CLARIN, CC BY-NC-ND click-through licence, no account: https://portulanclarin.net/repository/download/3aeee0ba7d2511ec93d302420a87011b71d1cce08e0e4689a3ce96b6fda67312/ . The variable names the folder that holds `cintil-upos-contracted.tsv`",
-           "Contracted file only. A contraction has the tag of its first word. Tag INT (124 tokens) has no UPOS", True, 10),
+           "Contracted file only. A contraction has the tag of its first word. Tag INT (124 tokens) and 12 mesoclisis forms have no UPOS", True, 10),
           ("cintil-corpus", "ELRA end-user licence, academic non-commercial use", "pt-PT",
            "PORTULAN CLARIN page: geographic coverage Portugal",
            read_cintil_corpus, "cintil",
            "PORTULAN CLARIN, ELRA end-user click-through licence, no account: https://portulanclarin.net/repository/download/fe32ebf2485511e2a2aa782bcb074135aa0fdcd287ac45e7b67de9c36d8d2890/ . The variable names the folder that holds the two `.col` files (`archive/`)",
-           "Tags that the CINTIL table does not cover (FRAG, PL, EL, EMP, Simp, Pimp, NP, UNIT and others) have no UPOS. Tokens of tag NONL are dropped", True, 10),
+           "Tags that the CINTIL table does not cover (FRAG, PL, EL, EMP, Simp, Pimp, NP, UNIT and others) have no UPOS. Mesoclisis forms and the separator token `_` have no UPOS. Tokens of tag NONL are dropped", True, 10),
           ("cetempublico", "Free to registered users, research use only (Leia-me)", "pt-PT",
            "Linguateca page: European Portuguese, Público", read_palavras, "acdc_palavras",
            "Registration form at https://www.linguateca.pt/cetempublico/informacoes.html. The plain text has no POS: the reader needs the PALAVRAS vertical (AC/DC) version",

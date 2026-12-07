@@ -204,13 +204,14 @@ def test_cintil_definitions_reader(monkeypatch, tmp_path):
            '<s id="s2" rend="P"><tok base="ana" class="word" ctag="PNM" id="t6">Ana</tok>'
            '<tok base="encontrar" class="word" ctag="V" id="t7">encontrá#</tok><tok base="o" class="word" ctag="CL" id="t8">-lo</tok>'
            '<tok class="punctuation" ctag="PNT" id="t9">\\*&quot;</tok><tok class="punctuation" ctag="PNT" id="t10">*?</tok>'
-           '<tok class="word" ctag="PP" id="t11">xyz</tok></s></par></LT4ELAna>')
+           '<tok class="word" ctag="PP" id="t11">xyz</tok><tok class="word" ctag="CL" id="t12">_</tok></s></par></LT4ELAna>')
     sentences = _gated(monkeypatch, tmp_path, "cintil-definitions", {"a.xml": xml, "a.dtd": "<!ELEMENT s ANY>"})
     assert [s.sent_id for s in sentences] == ["a-s1", "a-s2"]
     assert [t[:2] for t in sentences[0].tokens] == [("O", "DET"), ("gato", "NOUN"), ("de", "ADP"), ("o", "DET"), (".", "PUNCT")]
     assert sentences[0].tags == ("DA", "CN", "PREP", "DA", "PNT")
     assert [t[:2] for t in sentences[1].tokens] == [
-        ("Ana", "PROPN"), ("encontrá", "VERB"), ("lo", "PRON"), ('"', "PUNCT"), ("?", "PUNCT"), ("xyz", None)]
+        ("Ana", "PROPN"), ("encontrá", "VERB"), ("lo", "PRON"), ('"', "PUNCT"), ("?", "PUNCT"), ("xyz", None), ("_", None)]
+    assert sentences[1].tags[-1] == "_"
 
 
 def test_cintil_corpus_reader(monkeypatch, tmp_path):
@@ -219,7 +220,7 @@ def test_cintil_corpus_reader(monkeypatch, tmp_path):
                '<s id="1" paragraph="1" excerpt="1">\r\nA\t==\tDA#fs\tO\r\ncasa\t==\tCN#fs\tO\r\nde_\t==\tPREP\tO\r\n'
                'o\t==\tDA#ms\tO\r\nRui\t==\tPNM\tB-PER\r\n,*\t==\tPNT\tO\r\n</s></p>\r\n'
                '<s id="2" paragraph="2" excerpt="1">\r\n\\*(\t==\tPNT\tO\r\nAh\t==\tITJ\tO\r\n'
-               'não\tNÃO\tADV\tO\r\nvê#\tVER\tINF#ninf\tO\r\n-lo\to\tCL#gm3\tO\r\n</s></p>\r\n</text>\r\n</excerpt>\r\n</cintil>\r\n')
+               'não\tNÃO\tADV\tO\r\nvê#\tVER\tINF#ninf\tO\r\n-lo\to\tCL#gm3\tO\r\n\\*o*\t==\tPNT\tO\r\n\\*\t==\tPNT\tO\r\n_\t==\tCL#gm3\tO\r\ntê#-CL-ia\tTER\tV#c-3s\tO\r\n</s></p>\r\n</text>\r\n</excerpt>\r\n</cintil>\r\n')
     spoken = ('<cintil>\r\n<excerpt id="7">\r\n<header>\r\n<Participants>\r\nBEN, Ana, (woman)\r\n</Participants>\r\n</header>\r\n<text>\r\n'
               '<p id="9"><s id="5" paragraph="9" excerpt="7">\r\n*BEN:\t==\tNONL\r\nmas\t==\tCJ\tO\r\n'
               '<\t==\tNONL\r\neh\t==\tFRAG\tO\r\nJoão\t==\tPNM\tB-PER\r\n</s></p>\r\n//\r\n</text>\r\n</excerpt>\r\n</cintil>\r\n')
@@ -229,17 +230,19 @@ def test_cintil_corpus_reader(monkeypatch, tmp_path):
     assert sentences[0].tags == ("CJ", "FRAG", "PNM")
     assert [t[:2] for t in sentences[1].tokens] == [
         ("A", "DET"), ("casa", "NOUN"), ("de", "ADP"), ("o", "DET"), ("Rui", "PROPN"), (",", "PUNCT")]
-    assert [t[:2] for t in sentences[2].tokens] == [("(", "PUNCT"), ("Ah", "INTJ"), ("não", "ADV"), ("vê", "VERB"), ("lo", "PRON")]
+    assert [t[:2] for t in sentences[2].tokens] == [("(", "PUNCT"), ("Ah", "INTJ"), ("não", "ADV"), ("vê", "VERB"), ("lo", "PRON"),
+        ("o", "PUNCT"), ("*", "PUNCT"), ("_", None), ("têia", None)]
 
 
 def test_cintil_upos_reader_reads_the_contracted_tsv(monkeypatch, tmp_path):
     # Layout of cintil-upos-contracted.tsv: token TAB tag, a blank line after each sentence, "ADP+DET" for a contraction. The words are invented.
-    tsv = "O\tDET\ngato\tNOUN\nno\tADP+DET\nvê#\tVERB\n-lo\tPRON\n.\tPUNCT\n\nque\tINT\ndá-lhe\tPRON+PRON\n\n"
+    tsv = "O\tDET\ngato\tNOUN\nno\tADP+DET\nvê#\tVERB\n-lo\tPRON\n_\tPUNCT\ntê#-CL-ia\tVERB\n.\tPUNCT\n\nque\tINT\ndá-lhe\tPRON+PRON\n\n"
     expanded = "O\tDET\nem_\tADP\no\tDET\n\n"
     sentences = _gated(monkeypatch, tmp_path, "cintil-upos", {"cintil-upos-contracted.tsv": tsv, "cintil-upos.tsv": expanded})
     assert len(sentences) == 2
-    assert sentences[0].tokens == [("O", "DET", {}), ("gato", "NOUN", {}), ("no", "ADP", {}), ("vê", "VERB", {}), ("lo", "PRON", {}), (".", "PUNCT", {})]
-    assert sentences[0].tags == ("DET", "NOUN", "ADP+DET", "VERB", "PRON", "PUNCT")
+    assert sentences[0].tokens == [("O", "DET", {}), ("gato", "NOUN", {}), ("no", "ADP", {}), ("vê", "VERB", {}), ("lo", "PRON", {}),
+                                    ("_", None, {}), ("têia", None, {}), (".", "PUNCT", {})]
+    assert sentences[0].tags == ("DET", "NOUN", "ADP+DET", "VERB", "PRON", "PUNCT", "VERB", "PUNCT")
     assert sentences[1].tokens == [("que", None, {}), ("dá-lhe", "PRON", {})]
     assert datasets.load(_ds("cintil-upos")) == sentences[:1]
 
