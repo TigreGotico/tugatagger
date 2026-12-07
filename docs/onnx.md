@@ -77,6 +77,8 @@ The repo is `TigreGotico/tugatagger-models`. Each model is one folder on the `ma
 
 `auto` loads the first model of `DEFAULT_MODELS` that loads, see the order above. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
 
+A folder with the suffix `-int8` is the int8 copy of the float folder with the same name, made with `train/quantize_int8.py`. It loads the same way and is smaller. Its `tagger.json` has `quantize` set to `int8` and the quantized op types in `quantize_ops`.
+
 ```python no-run
 from tugatagger import TugaTagger
 
