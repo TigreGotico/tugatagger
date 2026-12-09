@@ -5,9 +5,11 @@
     python -m train.label_batch collect --out out/label/gold-opus
 
 `gold` sends UD test sentences, so `collect` scores the labels against the gold tags.
-`submit` sends the `sentence` field of each JSON line. `collect` waits for the batches,
-writes `labels.jsonl` (one row for each sentence: tokens and one tag for each token) and
-prints the token usage. A surface token of several syntactic words gets the tags of its
+`submit` sends the `sentence` field of each JSON line. A line with the fields `word`, `sense`
+and `pos` (a bifonia row: the sentence was written to use that word in that sense) also sends
+them, as a note on the line. `collect` waits for the batches, writes `labels.jsonl` (one row
+for each sentence: tokens, one tag for each token, and `flag` when the model reports that the
+sentence does not use the word as the note says) and prints the token usage. A surface token of several syntactic words gets the tags of its
 words joined by `+` (`do` is `ADP+DET`, `tornou-se` is `VERB+PRON`).
 
 Needs the `anthropic` package and a key in ANTHROPIC_API_KEY.
@@ -58,6 +60,7 @@ One token of the text can hold several syntactic words. Give the tags of its wor
 Every other token gets exactly one tag. A hyphenated compound ("guarda-chuva", "anti-incendiário", "segunda-feira") is one word with one tag.
 
 Input: one sentence per line, as an identifier, a tab, and the tokens separated by one space. The tokens are already split: never merge, split, add or drop a token.
+A line can end with a tab and a note, "word=W | sense=S | pos=P". The sentence was written on purpose to use the word W with the meaning S (an English gloss) and the part of speech P. W is a homograph, so use the note to choose its reading, and let that reading guide the tags of the words around it. P is a coarse label: give W the UD tag of that reading (a copula or auxiliary form is AUX, not VERB). The note is not a token of the sentence. If the sentence clearly uses W with another part of speech than the note says, tag W as the sentence uses it and put " !" at the end of the output line.
 Output: for each input line, one line with the same identifier, a tab, and one tag (or one joined tag) for each token, separated by one space, in the order of the tokens. The count of tags in a line must equal the count of tokens in that line. Output nothing else: no headings, no notes, no code fences."""
 
 
@@ -90,10 +93,11 @@ def surface_gold(name: str) -> List[Tuple[List[str], List[str]]]:
     return [(t, g) for t, g in out if not any(" " in token for token in t)]
 
 
-def build_requests(model: str, effort: str, sentences: Dict[str, List[str]]) -> List[Request]:
+def build_requests(model: str, effort: str, sentences: Dict[str, List[str]], notes: Dict[str, str]) -> List[Request]:
     requests = []
     for part in chunks(sorted(sentences), PER_REQUEST):
-        text = "\n".join(f"{key}\t{' '.join(sentences[key])}" for key in part)
+        text = "\n".join(f"{key}\t{' '.join(sentences[key])}" + (f"\t{notes[key]}" if key in notes else "")
+                         for key in part)
         requests.append(Request(
             custom_id=hashlib.sha1(text.encode("utf-8")).hexdigest()[:32],
             params=MessageCreateParamsNonStreaming(
@@ -103,26 +107,30 @@ def build_requests(model: str, effort: str, sentences: Dict[str, List[str]]) -> 
     return requests
 
 
-def parse_reply(text: str, sentences: Dict[str, List[str]]) -> Dict[str, List[str]]:
-    """The lines whose identifier is known and whose tags are valid and match the token count."""
+def parse_reply(text: str, sentences: Dict[str, List[str]]) -> Dict[str, Tuple[List[str], bool]]:
+    """Tags and flag of the lines whose identifier is known and whose tags are valid and match the token count."""
     out = {}
     for line in text.splitlines():
         key, _, tags = line.partition("\t")
         tags = tags.split()
+        flag = tags[-1:] == ["!"]
+        tags = tags[:-1] if flag else tags
         if key in sentences and len(tags) == len(sentences[key]) and all(
                 part in UPOS for tag in tags for part in tag.split("+")):
-            out[key] = tags
+            out[key] = (tags, flag)
     return out
 
 
-def submit(client, out: Path, model: str, effort: str, sentences: Dict[str, List[str]], gold=None) -> None:
+def submit(client, out: Path, model: str, effort: str, sentences: Dict[str, List[str]], gold=None, notes=None) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    requests = build_requests(model, effort, sentences)
+    requests = build_requests(model, effort, sentences, notes or {})
     batches = [client.messages.batches.create(requests=part).id for part in chunks(requests, PER_BATCH)]
     (out / "sentences.json").write_text(json.dumps(sentences, ensure_ascii=False), encoding="utf-8")
-    (out / "run.json").write_text(json.dumps({"model": model, "effort": effort, "batches": batches, "gold": gold},
+    (out / "run.json").write_text(json.dumps({"model": model, "effort": effort, "batches": batches, "gold": gold,
+                                              "notes": notes},
                                              ensure_ascii=False), encoding="utf-8")
-    print(f"sentences {len(sentences)}, requests {len(requests)}, batches {len(batches)}: {' '.join(batches)}")
+    print(f"sentences {len(sentences)}, with a note {len(notes or {})}, requests {len(requests)}, "
+          f"batches {len(batches)}: {' '.join(batches)}")
 
 
 def collect(client, out: Path, poll: int) -> None:
@@ -146,12 +154,16 @@ def collect(client, out: Path, poll: int) -> None:
             labels.update(parse_reply("".join(b.text for b in message.content if b.type == "text"), sentences))
     with open(out / "labels.jsonl", "w", encoding="utf-8") as handle:
         for key in sorted(labels):
-            handle.write(json.dumps({"id": key, "tokens": sentences[key], "upos": labels[key]}, ensure_ascii=False) + "\n")
-    print(f"sentences in {len(sentences)}, labelled {len(labels)}, not labelled {len(sentences) - len(labels)}")
+            row = {"id": key, "tokens": sentences[key], "upos": labels[key][0]}
+            if labels[key][1]:
+                row["flag"] = True
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    print(f"sentences in {len(sentences)}, labelled {len(labels)}, not labelled {len(sentences) - len(labels)}, "
+          f"flagged {sum(flag for _, flag in labels.values())}")
     print("requests:", results)
     print("usage:", usage)
     if run["gold"]:
-        score(labels, run["gold"])
+        score({key: tags for key, (tags, _) in labels.items()}, run["gold"])
 
 
 def score(labels: Dict[str, List[str]], gold: Dict[str, List[str]]) -> None:
@@ -175,6 +187,8 @@ def main():
     parser.add_argument("--input", nargs="+", type=Path, help="JSON lines files with a `sentence` field")
     parser.add_argument("--sentences", type=int, default=400, help="gold: sentences in all, spread over the treebanks")
     parser.add_argument("--limit", type=int, help="submit: only the first N sentences")
+    parser.add_argument("--every", type=int, default=1, help="submit: every n-th sentence")
+    parser.add_argument("--blind", action="store_true", help="submit: send no note of word, sense and pos")
     parser.add_argument("--poll", type=int, default=60, help="collect: seconds between two status reads")
     args = parser.parse_args()
     client = anthropic.Anthropic()
@@ -189,10 +203,18 @@ def main():
                 sentences[f"{name}:{index}"], gold[f"{name}:{index}"] = tokens, tags
         submit(client, args.out, args.model, args.effort, sentences, gold)
     else:
-        texts = sorted({json.loads(line)["sentence"] for path in args.input for line in open(path, encoding="utf-8")})
-        sentences = {hashlib.sha1(t.encode("utf-8")).hexdigest()[:12]: [m.group() for m in tokenize(t)]
-                     for t in texts[: args.limit]}
-        submit(client, args.out, args.model, args.effort, sentences)
+        rows = {}
+        for path in args.input:
+            for line in open(path, encoding="utf-8"):
+                row = json.loads(line)
+                rows.setdefault(row["sentence"], row)
+        sentences, notes = {}, {}
+        for text in sorted(rows)[:: args.every][: args.limit]:
+            key = hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+            sentences[key] = [m.group() for m in tokenize(text)]
+            if not args.blind and "word" in rows[text]:
+                notes[key] = " | ".join(f"{field}={rows[text][field]}" for field in ("word", "sense", "pos"))
+        submit(client, args.out, args.model, args.effort, sentences, notes=notes)
 
 
 if __name__ == "__main__":
