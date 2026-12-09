@@ -39,15 +39,16 @@ SYSTEM = """You are an expert annotator of Portuguese for Universal Dependencies
 The tags: ADJ ADP ADV AUX CCONJ DET INTJ NOUN NUM PART PRON PROPN PUNCT SCONJ SYM VERB X.
 
 Conventions of the Portuguese treebanks:
-- AUX: ser and estar as copula; ter, haver, ser, estar, ir and the other auxiliaries before a participle, a gerund or an infinitive of another verb. The same verbs as full verbs are VERB ("tenho um carro": VERB).
-- A participle in a compound tense or a passive is VERB. A participle that modifies a noun is ADJ when it works as an adjective ("porta fechada").
+- AUX is a closed class: ser and estar as copula ("é bonito", "está em casa") and before a participle or a gerund ("foi visto", "está chovendo"); ter and haver before a participle ("tinha feito", "havia dito"); ir before an infinitive ("vai chover"). The same verbs as full verbs are VERB ("tenho um carro", "vou a Lisboa", "há pão"). Every other verb before an infinitive or a gerund is VERB, never AUX: poder, dever, querer, costumar, conseguir, começar, continuar, ficar, andar, vir, passar, acabar, deixar, "ter que", "ter de" ("pode chover": VERB VERB; "tem que sair": VERB SCONJ VERB).
+- A participle in a compound tense or a passive is VERB ("tinha fechado", "foi fechada"). A participle that only describes a noun, like an adjective, is ADJ ("porta fechada", "homem cansado").
 - DET: articles, and demonstratives, possessives, indefinites and quantifiers that come with a noun ("este livro", "meu carro", "todos os dias", "alguns alunos"). The same words alone, in place of a noun phrase, are PRON ("este é meu", "todos sabem"). Personal, relative, interrogative and clitic pronouns are PRON.
 - "que": SCONJ when it introduces a complement clause, PRON as a relative or interrogative pronoun, DET before a noun ("que livro?"), ADV in exclamations of degree ("que lindo!"), CCONJ in comparatives ("mais do que").
 - "se": PRON as a clitic (reflexive, passive, impersonal), SCONJ for "if" and "whether".
 - "como", "quando", "onde": ADV as interrogative or relative adverbs; "como" and "quando" are SCONJ when they introduce an adverbial clause ("quando chegou, saí"); "como" is ADP before a noun phrase in the sense "as" ("como professor").
-- "a": DET (article), ADP (preposition) or PRON (clitic "a vi"). "o", "os", "as" the same, with PRON also before "que" or "de" ("o que", "os de casa").
+- "a": DET (article), ADP (preposition) or PRON (clitic "a vi"). "o", "os", "as" the same. "o", "a", "os", "as" right before the relative "que" or before "de" stand for a noun phrase and are PRON, never DET ("o que ele disse": PRON PRON PRON VERB; "os de casa": PRON ADP NOUN).
+- A preposition is ADP also before an infinitive ("para fazer", "sem saber", "de pensar") and before "que" ("a notícia de que": ADP SCONJ). Possessives before a noun are DET ("sua casa").
 - NUM: cardinal numbers, in digits or words. Ordinals are ADJ. "um", "uma" are DET as articles and NUM when they count.
-- PROPN: names. Each word of a name with several words is PROPN, but a preposition or an article inside it keeps its own tag ("Rio de Janeiro": PROPN ADP PROPN).
+- PROPN: a word that is a name by itself ("Paulo", "Brasil", "Lisboa", "Siemens", "Rio de Janeiro": PROPN ADP PROPN). An ordinary noun or adjective keeps NOUN or ADJ also with a capital letter inside the name of an institution or a title ("Ministério da Saúde": NOUN ADP+DET NOUN; "Negócios Estrangeiros": NOUN ADJ; "o Estado de São Paulo": DET NOUN ADP PROPN PROPN). Months and weekdays are NOUN ("outubro", "sexta-feira"). The words of a foreign name or title are PROPN ("Star Wars": PROPN PROPN).
 - ADV: "não", "também", "já", "muito" before an adjective or a verb. "muito" before a noun is DET.
 - CCONJ: e, ou, mas, nem, porém. SCONJ: porque, embora, se, que, enquanto, conforme.
 - INTJ: interjections. SYM: symbols such as %, $, +, =. X: foreign words that are not names, and fragments. PUNCT: punctuation.
@@ -59,9 +60,9 @@ One token of the text can hold several syntactic words. Give the tags of its wor
 - contracted clitic pairs: "lho", "mo", "to" are PRON+PRON.
 Every other token gets exactly one tag. A hyphenated compound ("guarda-chuva", "anti-incendiário", "segunda-feira") is one word with one tag.
 
-Input: one sentence per line, as an identifier, a tab, and the tokens separated by one space. The tokens are already split: never merge, split, add or drop a token.
-A line can end with a tab and a note, "word=W | sense=S | pos=P". The sentence was written on purpose to use the word W with the meaning S (an English gloss) and the part of speech P. W is a homograph, so use the note to choose its reading, and let that reading guide the tags of the words around it. P is a coarse label: give W the UD tag of that reading (a copula or auxiliary form is AUX, not VERB). The note is not a token of the sentence. If the sentence clearly uses W with another part of speech than the note says, tag W as the sentence uses it and put " !" at the end of the output line.
-Output: for each input line, one line with the same identifier, a tab, and one tag (or one joined tag) for each token, separated by one space, in the order of the tokens. The count of tags in a line must equal the count of tokens in that line. Output nothing else: no headings, no notes, no code fences."""
+Input: one sentence per line, as an identifier, a tab, and the tokens separated by one space. The tokens are already split: never merge, split, change, add or drop a token.
+A line can end with a tab and a note, "word=W | sense=S | pos=P". The sentence was written on purpose to use the word W with the meaning S (an English gloss) and the part of speech P. W is a homograph, so use the note to choose its reading, and let that reading guide the tags of the words around it. P is a coarse label: give W the UD tag of that reading (a copula or auxiliary form is AUX, not VERB). The note is not a token of the sentence. If the sentence clearly uses W with another part of speech than the note says, tag W as the sentence uses it and put " !" at the end of the output line, after the last token.
+Output: for each input line, one line with the same identifier, a tab, and each token of the line, copied exactly, followed by "/" and its tag (or its joined tag), separated by one space, in the order of the tokens. Example: input "x1<tab>Eu gosto do jogo ." gives "x1<tab>Eu/PRON gosto/VERB do/ADP+DET jogo/NOUN ./PUNCT". Output nothing else: no headings, no notes, no code fences."""
 
 
 def chunks(items: list, size: int) -> Iterable[list]:
@@ -108,14 +109,15 @@ def build_requests(model: str, effort: str, sentences: Dict[str, List[str]], not
 
 
 def parse_reply(text: str, sentences: Dict[str, List[str]]) -> Dict[str, Tuple[List[str], bool]]:
-    """Tags and flag of the lines whose identifier is known and whose tags are valid and match the token count."""
+    """Tags and flag of the lines whose identifier is known, whose tokens equal the input and whose tags are valid."""
     out = {}
     for line in text.splitlines():
         key, _, tags = line.partition("\t")
-        tags = tags.split()
-        flag = tags[-1:] == ["!"]
-        tags = tags[:-1] if flag else tags
-        if key in sentences and len(tags) == len(sentences[key]) and all(
+        pairs = tags.split()
+        flag = pairs[-1:] == ["!"]
+        pairs = [pair.rpartition("/") for pair in (pairs[:-1] if flag else pairs)]
+        tags = [tag for _, _, tag in pairs]
+        if key in sentences and [token for token, _, _ in pairs] == sentences[key] and all(
                 part in UPOS for tag in tags for part in tag.split("+")):
             out[key] = (tags, flag)
     return out
@@ -137,6 +139,7 @@ def collect(client, out: Path, poll: int) -> None:
     run = json.loads((out / "run.json").read_text(encoding="utf-8"))
     sentences = json.loads((out / "sentences.json").read_text(encoding="utf-8"))
     labels, usage, results = {}, {}, {"succeeded": 0}
+    raw = open(out / "raw.jsonl", "w", encoding="utf-8")
     for batch_id in run["batches"]:
         while client.messages.batches.retrieve(batch_id).processing_status != "ended":
             time.sleep(poll)
@@ -151,7 +154,10 @@ def collect(client, out: Path, poll: int) -> None:
             if message.stop_reason != "end_turn":
                 results[message.stop_reason] = results.get(message.stop_reason, 0) + 1
                 continue
-            labels.update(parse_reply("".join(b.text for b in message.content if b.type == "text"), sentences))
+            text = "".join(b.text for b in message.content if b.type == "text")
+            raw.write(json.dumps({"custom_id": result.custom_id, "text": text}, ensure_ascii=False) + "\n")
+            labels.update(parse_reply(text, sentences))
+    raw.close()
     with open(out / "labels.jsonl", "w", encoding="utf-8") as handle:
         for key in sorted(labels):
             row = {"id": key, "tokens": sentences[key], "upos": labels[key][0]}
@@ -168,10 +174,15 @@ def collect(client, out: Path, poll: int) -> None:
 
 def score(labels: Dict[str, List[str]], gold: Dict[str, List[str]]) -> None:
     by_set: Dict[str, List[int]] = {}
+    wrong: Dict[str, int] = {}
     for key, tags in labels.items():
         right = by_set.setdefault(key.split(":")[0], [0, 0])
         right[0] += sum(a == b for a, b in zip(tags, gold[key]))
         right[1] += len(tags)
+        for a, b in zip(tags, gold[key]):
+            if a != b:
+                wrong[f"gold {b} label {a}"] = wrong.get(f"gold {b} label {a}", 0) + 1
+    print("most frequent differences:", sorted(wrong.items(), key=lambda kv: -kv[1])[:25])
     for name, (right, total) in sorted(by_set.items()):
         print(f"{name}\ttokens {total}\tsurface UPOS accuracy {100 * right / total:.2f}")
     right, total = (sum(v[i] for v in by_set.values()) for i in (0, 1))
