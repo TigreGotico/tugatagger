@@ -4,6 +4,7 @@
     python -m train.label_batch submit  --model claude-opus-5-5 --out out/label/bifonia --input train.jsonl test.jsonl
     python -m train.label_batch collect --out out/label/gold-opus
 
+`export` writes each input file again with the labels: `python -m train.label_batch export --out DIR --input FILE...`.
 `gold` sends UD test sentences, so `collect` scores the labels against the gold tags.
 `submit` sends the `sentence` field of each JSON line. A line with the fields `word`, `sense`
 and `pos` (a bifonia row: the sentence was written to use that word in that sense) also sends
@@ -194,9 +195,30 @@ def score(labels: Dict[str, List[str]], gold: Dict[str, List[str]]) -> None:
     print(f"all\ttokens {total}\tsurface UPOS accuracy {100 * right / total:.2f}")
 
 
+def export(out: Path, inputs: List[Path]) -> None:
+    """Each input file again as `<out>/<name>`, each row with `tokens`, `upos` and `flag`."""
+    labels = {}
+    for line in open(out / "labels.jsonl", encoding="utf-8"):
+        row = json.loads(line)
+        labels[row["id"]] = row
+    for path in inputs:
+        rows_in = rows_out = 0
+        with open(out / path.name, "w", encoding="utf-8") as handle:
+            for line in open(path, encoding="utf-8"):
+                row = json.loads(line)
+                rows_in += 1
+                label = labels.get(hashlib.sha1(row["sentence"].encode("utf-8")).hexdigest()[:12])
+                if label is None:
+                    continue
+                rows_out += 1
+                row.update(tokens=label["tokens"], upos=label["upos"], flag=label.get("flag", False))
+                handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+        print(f"{path.name}: rows in {rows_in}, rows out {rows_out}")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=("gold", "submit", "collect"))
+    parser.add_argument("command", choices=("gold", "submit", "collect", "export"))
     parser.add_argument("--out", type=Path, required=True)
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--effort", default="low", choices=("low", "medium", "high"))
@@ -207,6 +229,8 @@ def main():
     parser.add_argument("--blind", action="store_true", help="submit: send no note of word, sense and pos")
     parser.add_argument("--poll", type=int, default=60, help="collect: seconds between two status reads")
     args = parser.parse_args()
+    if args.command == "export":
+        return export(args.out, args.input)
     client = anthropic.Anthropic()
     if args.command == "collect":
         collect(client, args.out, args.poll)
