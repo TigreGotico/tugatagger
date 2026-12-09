@@ -48,7 +48,7 @@ Conventions of the Portuguese treebanks:
 - "a": DET (article), ADP (preposition) or PRON (clitic "a vi"). "o", "os", "as" the same. "o", "a", "os", "as" right before the relative "que" or before "de" stand for a noun phrase and are PRON, never DET ("o que ele disse": PRON PRON PRON VERB; "os de casa": PRON ADP NOUN).
 - A preposition is ADP also before an infinitive ("para fazer", "sem saber", "de pensar") and before "que" ("a notícia de que": ADP SCONJ). Possessives before a noun are DET ("sua casa").
 - NUM: cardinal numbers, in digits or words. Ordinals are ADJ. "um", "uma" are DET as articles and NUM when they count.
-- PROPN: a word that is a name by itself ("Paulo", "Brasil", "Lisboa", "Siemens", "Rio de Janeiro": PROPN ADP PROPN). An ordinary noun or adjective keeps NOUN or ADJ also with a capital letter inside the name of an institution or a title ("Ministério da Saúde": NOUN ADP+DET NOUN; "Negócios Estrangeiros": NOUN ADJ; "o Estado de São Paulo": DET NOUN ADP PROPN PROPN). Months and weekdays are NOUN ("outubro", "sexta-feira"). The words of a foreign name or title are PROPN ("Star Wars": PROPN PROPN).
+- PROPN: names of people, places, organizations, institutions, events and works. Each content word of a name with several words is PROPN, and a preposition, article or conjunction inside it keeps its own tag ("Rio de Janeiro": PROPN ADP PROPN; "Polícia Civil": PROPN PROPN; "Ministério da Saúde": PROPN ADP+DET PROPN; "Conselho Regional de Corretores de Imóveis": PROPN PROPN ADP PROPN ADP PROPN; "Star Wars": PROPN PROPN). A common noun that stands alone is NOUN also with a capital letter ("o Estado", "a Presidência", "o Governo"). Titles before a name are NOUN ("Sr. Silva", "presidente Lula", "Dr. Bacamarte"). Months and weekdays are NOUN ("outubro", "sexta-feira"). Initials and acronyms of organizations are PROPN ("IBM", "ONU").
 - ADV: "não", "também", "já", "muito" before an adjective or a verb. "muito" before a noun is DET.
 - CCONJ: e, ou, mas, nem, porém. SCONJ: porque, embora, se, que, enquanto, conforme.
 - INTJ: interjections. SYM: symbols such as %, $, +, =. X: foreign words that are not names, and fragments. PUNCT: punctuation.
@@ -60,9 +60,9 @@ One token of the text can hold several syntactic words. Give the tags of its wor
 - contracted clitic pairs: "lho", "mo", "to" are PRON+PRON.
 Every other token gets exactly one tag. A hyphenated compound ("guarda-chuva", "anti-incendiário", "segunda-feira") is one word with one tag.
 
-Input: one sentence per line, as an identifier, a tab, and the tokens separated by one space. The tokens are already split: never merge, split, change, add or drop a token.
+Input: one sentence per line, as a line number, a tab, and the tokens separated by one space. The tokens are already split: never merge, split, change, add or drop a token.
 A line can end with a tab and a note, "word=W | sense=S | pos=P". The sentence was written on purpose to use the word W with the meaning S (an English gloss) and the part of speech P. W is a homograph, so use the note to choose its reading, and let that reading guide the tags of the words around it. P is a coarse label: give W the UD tag of that reading (a copula or auxiliary form is AUX, not VERB). The note is not a token of the sentence. If the sentence clearly uses W with another part of speech than the note says, tag W as the sentence uses it and put " !" at the end of the output line, after the last token.
-Output: for each input line, one line with the same identifier, a tab, and each token of the line, copied exactly, followed by "/" and its tag (or its joined tag), separated by one space, in the order of the tokens. Example: input "x1<tab>Eu gosto do jogo ." gives "x1<tab>Eu/PRON gosto/VERB do/ADP+DET jogo/NOUN ./PUNCT". Output nothing else: no headings, no notes, no code fences."""
+Output: for each input line, one line with the same line number, a tab, and each token of the line, copied exactly, followed by "/" and its tag (or its joined tag), separated by one space, in the order of the tokens. Example: input "7<tab>Eu gosto do jogo ." gives "7<tab>Eu/PRON gosto/VERB do/ADP+DET jogo/NOUN ./PUNCT". Output nothing else: no headings, no notes, no code fences."""
 
 
 def chunks(items: list, size: int) -> Iterable[list]:
@@ -94,30 +94,35 @@ def surface_gold(name: str) -> List[Tuple[List[str], List[str]]]:
     return [(t, g) for t, g in out if not any(" " in token for token in t)]
 
 
-def build_requests(model: str, effort: str, sentences: Dict[str, List[str]], notes: Dict[str, str]) -> List[Request]:
-    requests = []
+def build_requests(model: str, effort: str, sentences: Dict[str, List[str]], notes: Dict[str, str]
+                   ) -> Tuple[List[Request], Dict[str, List[str]]]:
+    """The requests, and for each request id the sentence keys of its lines, in order."""
+    requests, lines = [], {}
     for part in chunks(sorted(sentences), PER_REQUEST):
-        text = "\n".join(f"{key}\t{' '.join(sentences[key])}" + (f"\t{notes[key]}" if key in notes else "")
-                         for key in part)
+        text = "\n".join(f"{n}\t{' '.join(sentences[key])}" + (f"\t{notes[key]}" if key in notes else "")
+                         for n, key in enumerate(part, 1))
+        custom_id = hashlib.sha1(text.encode("utf-8")).hexdigest()[:32]
+        lines[custom_id] = part
         requests.append(Request(
-            custom_id=hashlib.sha1(text.encode("utf-8")).hexdigest()[:32],
+            custom_id=custom_id,
             params=MessageCreateParamsNonStreaming(
                 model=model, max_tokens=16000, output_config={"effort": effort},
                 system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
                 messages=[{"role": "user", "content": text}])))
-    return requests
+    return requests, lines
 
 
-def parse_reply(text: str, sentences: Dict[str, List[str]]) -> Dict[str, Tuple[List[str], bool]]:
-    """Tags and flag of the lines whose identifier is known, whose tokens equal the input and whose tags are valid."""
+def parse_reply(text: str, keys: List[str], sentences: Dict[str, List[str]]) -> Dict[str, Tuple[List[str], bool]]:
+    """Tags and flag of the lines whose number is known, whose tokens equal the input and whose tags are valid."""
     out = {}
     for line in text.splitlines():
-        key, _, tags = line.partition("\t")
+        number, _, tags = line.partition("\t")
+        key = keys[int(number) - 1] if number.isdigit() and 0 < int(number) <= len(keys) else None
         pairs = tags.split()
         flag = pairs[-1:] == ["!"]
         pairs = [pair.rpartition("/") for pair in (pairs[:-1] if flag else pairs)]
         tags = [tag for _, _, tag in pairs]
-        if key in sentences and [token for token, _, _ in pairs] == sentences[key] and all(
+        if key and key not in out and [token for token, _, _ in pairs] == sentences[key] and all(
                 part in UPOS for tag in tags for part in tag.split("+")):
             out[key] = (tags, flag)
     return out
@@ -125,11 +130,11 @@ def parse_reply(text: str, sentences: Dict[str, List[str]]) -> Dict[str, Tuple[L
 
 def submit(client, out: Path, model: str, effort: str, sentences: Dict[str, List[str]], gold=None, notes=None) -> None:
     out.mkdir(parents=True, exist_ok=True)
-    requests = build_requests(model, effort, sentences, notes or {})
+    requests, lines = build_requests(model, effort, sentences, notes or {})
     batches = [client.messages.batches.create(requests=part).id for part in chunks(requests, PER_BATCH)]
     (out / "sentences.json").write_text(json.dumps(sentences, ensure_ascii=False), encoding="utf-8")
     (out / "run.json").write_text(json.dumps({"model": model, "effort": effort, "batches": batches, "gold": gold,
-                                              "notes": notes},
+                                              "notes": notes, "lines": lines},
                                              ensure_ascii=False), encoding="utf-8")
     print(f"sentences {len(sentences)}, with a note {len(notes or {})}, requests {len(requests)}, "
           f"batches {len(batches)}: {' '.join(batches)}")
@@ -156,7 +161,7 @@ def collect(client, out: Path, poll: int) -> None:
                 continue
             text = "".join(b.text for b in message.content if b.type == "text")
             raw.write(json.dumps({"custom_id": result.custom_id, "text": text}, ensure_ascii=False) + "\n")
-            labels.update(parse_reply(text, sentences))
+            labels.update(parse_reply(text, run["lines"][result.custom_id], sentences))
     raw.close()
     with open(out / "labels.jsonl", "w", encoding="utf-8") as handle:
         for key in sorted(labels):
