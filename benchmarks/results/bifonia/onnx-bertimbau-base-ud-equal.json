@@ -1,0 +1,107 @@
+{
+ "system": "onnx:bertimbau-base-ud-equal",
+ "model_revision": "d1f0aba2e4d9768f4ce200368f1f0ae8b88eacc1",
+ "sampled_synth": true,
+ "sets": {
+  "bifonia-synth": {
+   "test": {
+    "sentences": 5004,
+    "tokens": 54575,
+    "correct": 53181,
+    "accuracy": 97.45,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 418,
+    "homograph": {
+     "rows": 4842,
+     "accuracy": 91.82,
+     "first_rows": 1549,
+     "first_accuracy": 79.92,
+     "other_rows": 3293,
+     "other_accuracy": 97.42,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "bifonia-wild": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 40074,
+    "accuracy": 96.9,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 98.27,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 98.25,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 200227,
+    "accuracy": 97.02,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 98.48,
+     "first_rows": 98,
+     "first_accuracy": 96.94,
+     "other_rows": 6475,
+     "other_accuracy": 98.5,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "bifonia-gold": {
+   "test": {
+    "sentences": 462,
+    "tokens": 9734,
+    "correct": 9382,
+    "accuracy": 96.38,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 71,
+    "homograph": {
+     "rows": 445,
+     "accuracy": 98.2,
+     "first_rows": 5,
+     "first_accuracy": 100.0,
+     "other_rows": 440,
+     "other_accuracy": 98.18,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 2231,
+    "tokens": 48529,
+    "correct": 46838,
+    "accuracy": 96.52,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 333,
+    "homograph": {
+     "rows": 2158,
+     "accuracy": 98.89,
+     "first_rows": 34,
+     "first_accuracy": 97.06,
+     "other_rows": 2124,
+     "other_accuracy": 98.92,
+     "unaligned_rows": 0
+    }
+   }
+  }
+ },
+ "versions": {
+  "tugatagger": "3.15.0a1",
+  "onnxruntime": "1.32.0",
+  "spacy": "3.8.21",
+  "stanza": "1.15.1",
+  "brill-postagger": "0.2.1a1"
+ },
+ "threads": "3",
+ "seconds": 423
+}

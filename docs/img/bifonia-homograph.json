@@ -1,0 +1,117 @@
+{
+ "rules": {
+  "bifonia-synth": 61.47,
+  "bifonia-wild": 95.27,
+  "bifonia-gold": 95.06
+ },
+ "brill": {
+  "bifonia-synth": 52.78,
+  "bifonia-wild": 94.6,
+  "bifonia-gold": 93.26
+ },
+ "onnx:bertimbau-base-bosque": {
+  "bifonia-synth": 92.98,
+  "bifonia-wild": 97.67,
+  "bifonia-gold": 98.43
+ },
+ "onnx:bertimbau-base-full": {
+  "bifonia-synth": 88.76,
+  "bifonia-wild": 97.75,
+  "bifonia-gold": 96.85
+ },
+ "onnx:bertimbau-base-pt-br": {
+  "bifonia-synth": 86.82,
+  "bifonia-wild": 97.75,
+  "bifonia-gold": 95.51
+ },
+ "onnx:bertimbau-base-pt-pt": {
+  "bifonia-synth": 90.71,
+  "bifonia-wild": 97.52,
+  "bifonia-gold": 98.65
+ },
+ "onnx:bertimbau-base-ud": {
+  "bifonia-synth": 91.64,
+  "bifonia-wild": 98.35,
+  "bifonia-gold": 98.43
+ },
+ "onnx:bertimbau-base-ud-bosque": {
+  "bifonia-synth": 90.44,
+  "bifonia-wild": 97.9,
+  "bifonia-gold": 98.2
+ },
+ "onnx:bertimbau-base-ud-equal": {
+  "bifonia-synth": 91.82,
+  "bifonia-wild": 98.27,
+  "bifonia-gold": 98.2
+ },
+ "onnx:bilstm-morph-v1-clean": {
+  "bifonia-synth": 78.79,
+  "bifonia-wild": 97.52,
+  "bifonia-gold": 90.56
+ },
+ "onnx:bilstm-morph-v1-ud": {
+  "bifonia-synth": 83.18,
+  "bifonia-wild": 96.7,
+  "bifonia-gold": 97.75
+ },
+ "onnx:bilstm-morph-v1-ud-wd": {
+  "bifonia-synth": 87.81,
+  "bifonia-wild": 97.22,
+  "bifonia-gold": 97.98
+ },
+ "onnx:linearsvc-lex-v1-full-int16": {
+  "bifonia-synth": 66.76,
+  "bifonia-wild": 98.72,
+  "bifonia-gold": 97.75
+ },
+ "onnx:linearsvc-morph-v1-clean": {
+  "bifonia-synth": 69.47,
+  "bifonia-wild": 98.35,
+  "bifonia-gold": 97.08
+ },
+ "onnx:linearsvc-morph-v1-clean-2e16-int16": {
+  "bifonia-synth": 71.64,
+  "bifonia-wild": 98.27,
+  "bifonia-gold": 96.85
+ },
+ "onnx:linearsvc-window-v1-clean-2e16-int16": {
+  "bifonia-synth": 71.79,
+  "bifonia-wild": 97.07,
+  "bifonia-gold": 96.63
+ },
+ "onnx:linearsvc-window-v1-full-int16": {
+  "bifonia-synth": 71.64,
+  "bifonia-wild": 98.57,
+  "bifonia-gold": 97.3
+ },
+ "onnx:nupyml-hashed-linear-morph-v1-clean": {
+  "bifonia-synth": 75.8,
+  "bifonia-wild": 95.2,
+  "bifonia-gold": 96.63
+ },
+ "onnx:nupyml-hmm-morph-v1-clean": {
+  "bifonia-synth": 63.54,
+  "bifonia-wild": 96.77,
+  "bifonia-gold": 94.83
+ },
+ "onnx:nupyml-memm-morph-v1-clean": {
+  "bifonia-synth": 83.88,
+  "bifonia-wild": 95.65,
+  "bifonia-gold": 97.3
+ },
+ "onnx:nupyml-perceptron-morph-v1-clean": {
+  "bifonia-synth": 78.06,
+  "bifonia-wild": 97.37,
+  "bifonia-gold": 97.75
+ },
+ "spacy": {
+  "bifonia-synth": 59.15,
+  "bifonia-wild": 96.7,
+  "bifonia-gold": 97.08
+ },
+ "stanza": {
+  "bifonia-synth": 76.58,
+  "bifonia-wild": 97.37,
+  "bifonia-gold": 98.43
+ }
+}
