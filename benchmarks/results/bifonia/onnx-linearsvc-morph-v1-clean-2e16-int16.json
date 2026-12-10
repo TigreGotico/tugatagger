@@ -1,0 +1,180 @@
+{
+ "system": "onnx:linearsvc-morph-v1-clean-2e16-int16",
+ "sampled_synth": false,
+ "sets": {
+  "bifonia-synth": {
+   "sample": {
+    "sentences": 5004,
+    "tokens": 54575,
+    "correct": 51630,
+    "accuracy": 94.6,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 418,
+    "homograph": {
+     "rows": 4842,
+     "accuracy": 71.5,
+     "first_rows": 1549,
+     "first_accuracy": 32.86,
+     "other_rows": 3293,
+     "other_accuracy": 89.68,
+     "unaligned_rows": 0
+    }
+   },
+   "test": {
+    "sentences": 30961,
+    "tokens": 337049,
+    "correct": 318800,
+    "accuracy": 94.59,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 2523,
+    "homograph": {
+     "rows": 30043,
+     "accuracy": 71.64,
+     "first_rows": 9776,
+     "first_accuracy": 33.86,
+     "other_rows": 20267,
+     "other_accuracy": 89.87,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "bifonia-wild": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39567,
+    "accuracy": 95.67,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 98.27,
+     "first_rows": 16,
+     "first_accuracy": 75.0,
+     "other_rows": 1317,
+     "other_accuracy": 98.56,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 197660,
+    "accuracy": 95.77,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 98.17,
+     "first_rows": 98,
+     "first_accuracy": 81.63,
+     "other_rows": 6475,
+     "other_accuracy": 98.42,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "bifonia-gold": {
+   "test": {
+    "sentences": 462,
+    "tokens": 9734,
+    "correct": 9286,
+    "accuracy": 95.4,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 71,
+    "homograph": {
+     "rows": 445,
+     "accuracy": 96.85,
+     "first_rows": 5,
+     "first_accuracy": 20.0,
+     "other_rows": 440,
+     "other_accuracy": 97.73,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 2231,
+    "tokens": 48529,
+    "correct": 46306,
+    "accuracy": 95.42,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 333,
+    "homograph": {
+     "rows": 2158,
+     "accuracy": 96.94,
+     "first_rows": 34,
+     "first_accuracy": 64.71,
+     "other_rows": 2124,
+     "other_accuracy": 97.46,
+     "unaligned_rows": 0
+    }
+   }
+  }
+ },
+ "threads": "3",
+ "provenance": {
+  "datasets": {
+   "bifonia-synth": {
+    "repo": "TigreGotico/bifonia-pt-homographs",
+    "revision": "c7dd294c6f6f26645044844df3173e9d812f9f8b",
+    "files": {
+     "test.jsonl": "fcc70e816dddb98540f2b600ca4f41318946b39a8ed4df8f58e743e61a1d5b40"
+    },
+    "scored": {
+     "sample": {
+      "rows": 5004,
+      "tokens": 54575
+     },
+     "test": {
+      "rows": 30961,
+      "tokens": 337049
+     }
+    }
+   },
+   "bifonia-wild": {
+    "repo": "TigreGotico/bifonia-pt-homographs-wild",
+    "revision": "4ce2b845620a707fe3c6ffd540d431e0ea2f455e",
+    "files": {
+     "test.jsonl": "e5368cd8dea2f1cbdfda3b942b643c513e8702b17c7fb1725d1d4de5998d6575"
+    },
+    "scored": {
+     "test": {
+      "rows": 1343,
+      "tokens": 41356
+     },
+     "all": {
+      "rows": 6633,
+      "tokens": 206380
+     }
+    }
+   },
+   "bifonia-gold": {
+    "repo": "TigreGotico/bifonia-pt-homographs-gold",
+    "revision": "21704900bec6d8426a2a819a3e84638acbc43274",
+    "files": {
+     "gold.jsonl": "0ed70341f5167eef8bb0132f88f014768548708bc438dfd49190bcffb8b49b40"
+    },
+    "scored": {
+     "test": {
+      "rows": 462,
+      "tokens": 9734
+     },
+     "all": {
+      "rows": 2231,
+      "tokens": 48529
+     }
+    }
+   }
+  },
+  "tagger_package": {
+   "name": "onnxruntime",
+   "version": "1.32.0"
+  },
+  "model": {
+   "repo": "TigreGotico/tugatagger-models",
+   "revision": "d1f0aba2e4d9768f4ce200368f1f0ae8b88eacc1"
+  },
+  "tugatagger": "3.15.0a1"
+ },
+ "seconds": 35
+}

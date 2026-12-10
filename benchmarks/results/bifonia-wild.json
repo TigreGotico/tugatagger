@@ -1,0 +1,840 @@
+{
+ "dataset": "bifonia-wild",
+ "license": "CC BY-SA 4.0 (dataset card). The tags are by Claude Opus 5.5",
+ "split": "20 % of each (word, sense) group by sentence hash (no split in the corpus)",
+ "variety": "pt-PT+pt-BR",
+ "variety_evidence": "Dataset card: real sentences from Portuguese Wikipedia and CommonCrawl, mixed European and Brazilian Portuguese",
+ "urls": [
+  "https://huggingface.co/datasets/TigreGotico/bifonia-pt-homographs-wild/resolve/4ce2b845620a707fe3c6ffd540d431e0ea2f455e/upos/test.jsonl"
+ ],
+ "systems": {
+  "onnx:bertimbau-base-bosque": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39750,
+    "accuracy": 96.12,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.67,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 97.65,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 198425,
+    "accuracy": 96.15,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.57,
+     "first_rows": 98,
+     "first_accuracy": 95.92,
+     "other_rows": 6475,
+     "other_accuracy": 97.59,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bertimbau-base-ud-equal": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 40074,
+    "accuracy": 96.9,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 98.27,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 98.25,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 200227,
+    "accuracy": 97.02,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 98.48,
+     "first_rows": 98,
+     "first_accuracy": 96.94,
+     "other_rows": 6475,
+     "other_accuracy": 98.5,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bertimbau-base-ud": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 40053,
+    "accuracy": 96.85,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 98.35,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 98.33,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 200035,
+    "accuracy": 96.93,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 98.52,
+     "first_rows": 98,
+     "first_accuracy": 96.94,
+     "other_rows": 6475,
+     "other_accuracy": 98.55,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bertimbau-base-pt-pt": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39661,
+    "accuracy": 95.9,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.52,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 97.49,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 197871,
+    "accuracy": 95.88,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.57,
+     "first_rows": 98,
+     "first_accuracy": 94.9,
+     "other_rows": 6475,
+     "other_accuracy": 97.61,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bertimbau-base-ud-bosque": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39995,
+    "accuracy": 96.71,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.9,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 97.87,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 199712,
+    "accuracy": 96.77,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.9,
+     "first_rows": 98,
+     "first_accuracy": 96.94,
+     "other_rows": 6475,
+     "other_accuracy": 97.92,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bertimbau-base-full": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39871,
+    "accuracy": 96.41,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.75,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 97.72,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 199112,
+    "accuracy": 96.48,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.95,
+     "first_rows": 98,
+     "first_accuracy": 95.92,
+     "other_rows": 6475,
+     "other_accuracy": 97.98,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bilstm-morph-v1-ud-wd": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39906,
+    "accuracy": 96.49,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.22,
+     "first_rows": 16,
+     "first_accuracy": 81.25,
+     "other_rows": 1317,
+     "other_accuracy": 97.42,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 199285,
+    "accuracy": 96.56,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 96.96,
+     "first_rows": 98,
+     "first_accuracy": 82.65,
+     "other_rows": 6475,
+     "other_accuracy": 97.17,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bertimbau-base-pt-br": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39768,
+    "accuracy": 96.16,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.75,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 97.72,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 198755,
+    "accuracy": 96.31,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.84,
+     "first_rows": 98,
+     "first_accuracy": 96.94,
+     "other_rows": 6475,
+     "other_accuracy": 97.85,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:nupyml-memm-morph-v1-clean": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39321,
+    "accuracy": 95.08,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 95.65,
+     "first_rows": 16,
+     "first_accuracy": 62.5,
+     "other_rows": 1317,
+     "other_accuracy": 96.05,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 196401,
+    "accuracy": 95.16,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 95.65,
+     "first_rows": 98,
+     "first_accuracy": 66.33,
+     "other_rows": 6475,
+     "other_accuracy": 96.09,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bilstm-morph-v1-ud": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39834,
+    "accuracy": 96.32,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 96.7,
+     "first_rows": 16,
+     "first_accuracy": 87.5,
+     "other_rows": 1317,
+     "other_accuracy": 96.81,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 198916,
+    "accuracy": 96.38,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 96.87,
+     "first_rows": 98,
+     "first_accuracy": 90.82,
+     "other_rows": 6475,
+     "other_accuracy": 96.96,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:bilstm-morph-v1-clean": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39728,
+    "accuracy": 96.06,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.52,
+     "first_rows": 16,
+     "first_accuracy": 93.75,
+     "other_rows": 1317,
+     "other_accuracy": 97.57,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 198503,
+    "accuracy": 96.18,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.64,
+     "first_rows": 98,
+     "first_accuracy": 88.78,
+     "other_rows": 6475,
+     "other_accuracy": 97.78,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:nupyml-perceptron-morph-v1-clean": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39713,
+    "accuracy": 96.03,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.37,
+     "first_rows": 16,
+     "first_accuracy": 75.0,
+     "other_rows": 1317,
+     "other_accuracy": 97.65,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 198394,
+    "accuracy": 96.13,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.84,
+     "first_rows": 98,
+     "first_accuracy": 81.63,
+     "other_rows": 6475,
+     "other_accuracy": 98.08,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "stanza": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39645,
+    "accuracy": 95.86,
+    "unaligned_tokens": 59,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.37,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 97.34,
+     "unaligned_rows": 1
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 197939,
+    "accuracy": 95.91,
+    "unaligned_tokens": 196,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.05,
+     "first_rows": 98,
+     "first_accuracy": 94.9,
+     "other_rows": 6475,
+     "other_accuracy": 97.08,
+     "unaligned_rows": 2
+    }
+   }
+  },
+  "onnx:nupyml-hashed-linear-morph-v1-clean": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39254,
+    "accuracy": 94.92,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 95.2,
+     "first_rows": 16,
+     "first_accuracy": 81.25,
+     "other_rows": 1317,
+     "other_accuracy": 95.37,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 196074,
+    "accuracy": 95.01,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 95.27,
+     "first_rows": 98,
+     "first_accuracy": 78.57,
+     "other_rows": 6475,
+     "other_accuracy": 95.52,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:linearsvc-window-v1-clean-2e16-int16": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39429,
+    "accuracy": 95.34,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 97.07,
+     "first_rows": 16,
+     "first_accuracy": 56.25,
+     "other_rows": 1317,
+     "other_accuracy": 97.57,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 197161,
+    "accuracy": 95.53,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.6,
+     "first_rows": 98,
+     "first_accuracy": 77.55,
+     "other_rows": 6475,
+     "other_accuracy": 97.9,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:linearsvc-morph-v1-clean-2e16-int16": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39567,
+    "accuracy": 95.67,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 98.27,
+     "first_rows": 16,
+     "first_accuracy": 75.0,
+     "other_rows": 1317,
+     "other_accuracy": 98.56,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 197660,
+    "accuracy": 95.77,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 98.17,
+     "first_rows": 98,
+     "first_accuracy": 81.63,
+     "other_rows": 6475,
+     "other_accuracy": 98.42,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:linearsvc-window-v1-full-int16": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39629,
+    "accuracy": 95.82,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 98.57,
+     "first_rows": 16,
+     "first_accuracy": 81.25,
+     "other_rows": 1317,
+     "other_accuracy": 98.79,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 197871,
+    "accuracy": 95.88,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 98.39,
+     "first_rows": 98,
+     "first_accuracy": 85.71,
+     "other_rows": 6475,
+     "other_accuracy": 98.58,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:linearsvc-morph-v1-clean": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39635,
+    "accuracy": 95.84,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 98.35,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 98.33,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 198146,
+    "accuracy": 96.01,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 98.49,
+     "first_rows": 98,
+     "first_accuracy": 88.78,
+     "other_rows": 6475,
+     "other_accuracy": 98.64,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:linearsvc-lex-v1-full-int16": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39718,
+    "accuracy": 96.04,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 98.72,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 98.71,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 198354,
+    "accuracy": 96.11,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 98.74,
+     "first_rows": 98,
+     "first_accuracy": 95.92,
+     "other_rows": 6475,
+     "other_accuracy": 98.78,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "onnx:nupyml-hmm-morph-v1-clean": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 37987,
+    "accuracy": 91.85,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 96.77,
+     "first_rows": 16,
+     "first_accuracy": 87.5,
+     "other_rows": 1317,
+     "other_accuracy": 96.89,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 189809,
+    "accuracy": 91.97,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 97.32,
+     "first_rows": 98,
+     "first_accuracy": 83.67,
+     "other_rows": 6475,
+     "other_accuracy": 97.53,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "rules": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 34366,
+    "accuracy": 83.1,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 95.27,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 95.22,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 171480,
+    "accuracy": 83.09,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 95.28,
+     "first_rows": 98,
+     "first_accuracy": 91.84,
+     "other_rows": 6475,
+     "other_accuracy": 95.34,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "spacy": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 39290,
+    "accuracy": 95.0,
+    "unaligned_tokens": 12,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 96.7,
+     "first_rows": 16,
+     "first_accuracy": 87.5,
+     "other_rows": 1317,
+     "other_accuracy": 96.81,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 196082,
+    "accuracy": 95.01,
+    "unaligned_tokens": 74,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 96.82,
+     "first_rows": 98,
+     "first_accuracy": 90.82,
+     "other_rows": 6475,
+     "other_accuracy": 96.91,
+     "unaligned_rows": 0
+    }
+   }
+  },
+  "brill": {
+   "test": {
+    "sentences": 1343,
+    "tokens": 41356,
+    "correct": 36014,
+    "accuracy": 87.08,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 178,
+    "homograph": {
+     "rows": 1333,
+     "accuracy": 94.6,
+     "first_rows": 16,
+     "first_accuracy": 100.0,
+     "other_rows": 1317,
+     "other_accuracy": 94.53,
+     "unaligned_rows": 0
+    }
+   },
+   "all": {
+    "sentences": 6633,
+    "tokens": 206380,
+    "correct": 179868,
+    "accuracy": 87.15,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 887,
+    "homograph": {
+     "rows": 6573,
+     "accuracy": 94.48,
+     "first_rows": 98,
+     "first_accuracy": 91.84,
+     "other_rows": 6475,
+     "other_accuracy": 94.52,
+     "unaligned_rows": 0
+    }
+   }
+  }
+ }
+}
