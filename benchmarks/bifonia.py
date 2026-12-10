@@ -14,6 +14,7 @@ the synth test part, the same rows for each such system, drawn per (word, sense)
 The homograph score is defined in `benchmarks.run.homograph_hit`.
 """
 import argparse
+import hashlib
 import importlib.metadata
 import json
 import os
@@ -24,7 +25,7 @@ import sys
 import time
 from pathlib import Path
 
-from benchmarks.datasets import DATASETS
+from benchmarks.datasets import BIFONIA_FILES, DATASETS, _download
 from benchmarks.run import ENGINES, homograph_result, score
 from train.data import bifonia_sentences
 
@@ -70,6 +71,46 @@ def part_stats(row):
             "unaligned_tokens": row[3], "no_upos_tokens": row[4], "homograph": homograph_result(row[9])}
 
 
+def sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sample_record(test):
+    """The sample of the synth test part: its method, its row ids (`test-<line>`) and the sha256 of its lines of the file."""
+    rows = sample(test)
+    ds = DATASETS["bifonia-synth"]
+    lines = _download(ds, ds.urls[1]).decode("utf-8").splitlines()
+    ids = [s.sent_id for s in rows]
+    return {"method": f"per (word, sense) group of the test part, max(1, round({SAMPLE} * group rows / test rows)) rows by "
+                      f"random.Random({SEED}).sample over the rows in file order, groups in sorted order",
+            "seed": SEED, "rows": len(ids), "ids": ids,
+            "sha256_of_rows": sha256("\n".join(lines[int(i.split("-")[1])] for i in ids).encode("utf-8"))}
+
+
+def provenance(system, revision, stats):
+    """Where the data and the tagger of a result come from. A field that cannot be read is None."""
+    def version(package):
+        return importlib.metadata.version(package)
+
+    sets = {}
+    for name in SETS:
+        ds = DATASETS[name]
+        repo, dataset_revision, files = BIFONIA_FILES[name]
+        sets[name] = {"repo": f"TigreGotico/{repo}", "revision": dataset_revision,
+                      "files": {ds.urls[-1].rsplit("/", 1)[1]: sha256(_download(ds, ds.urls[-1]))},
+                      "scored": {part: {"rows": v["sentences"], "tokens": v["tokens"]} for part, v in stats[name].items()}}
+    model = {"onnx": {"repo": MODELS_REPO, "revision": revision}}.get(system.split(":")[0])
+    if system == "spacy":
+        model = {"repo": "explosion/spacy-models pt_core_news_lg", "revision": version("pt_core_news_lg")}
+    if system == "stanza":
+        model = {"repo": "stanfordnlp/stanza-pt", "revision": None}
+    if system == "brill":
+        model = {"repo": "brill-postagger pt model", "revision": None}
+    package = {"spacy": "spacy", "stanza": "stanza", "brill": "brill-postagger"}.get(system, "onnxruntime" if model else "tugatagger")
+    return {"datasets": sets, "tagger_package": {"name": package, "version": version(package)}, "model": model,
+            "tugatagger": version("tugatagger")}
+
+
 def build(system):
     from tugatagger import TugaTagger
 
@@ -87,22 +128,26 @@ def build(system):
 
 
 def run_one(system):
+    """The synth sample is scored for every system, the whole synth test part only for a system that is not slow."""
     start = time.time()
     tagger, revision = build(system)
-    sampled = system != "rules" and speed(system) < SLOW
-    result = {"system": system, "model_revision": revision, "sampled_synth": sampled, "sets": {},
-              "versions": {p: importlib.metadata.version(p) for p in ("tugatagger", "onnxruntime", "spacy", "stanza", "brill-postagger")},
-              "threads": os.environ.get("TUGATAGGER_ONNX_THREADS")}
+    slow = system != "rules" and speed(system) < SLOW
+    result = {"system": system, "sampled_synth": slow, "sets": {}, "threads": os.environ.get("TUGATAGGER_ONNX_THREADS")}
     for name in SETS:
         parts = bifonia_sentences(DATASETS[name])
         if name == "bifonia-synth":
-            test = sample(parts["test"]) if sampled else parts["test"]
-            result["sets"][name] = {"test": part_stats(score(tagger, test, None)["all"])}
+            ids = set(sample_record(parts["test"])["ids"])
+            chosen = [s for s in parts["test"] if s.sent_id in ids]
+            totals = score(tagger, chosen if slow else parts["test"], lambda sent_id: "sample" if sent_id in ids else "rest")
+            result["sets"][name] = {"sample": part_stats(totals["sample"])}
+            if not slow:
+                result["sets"][name]["test"] = part_stats(totals["all"])
             continue
         part_of = {s.sent_id: part for part, rows in parts.items() for s in rows}
         every = sorted((s for rows in parts.values() for s in rows), key=lambda s: s.sent_id)
         totals = score(tagger, every, part_of.get)
         result["sets"][name] = {"test": part_stats(totals["test"]), "all": part_stats(totals["all"])}
+    result["provenance"] = provenance(system, revision, result["sets"])
     result["seconds"] = round(time.time() - start)
     RESULTS.mkdir(parents=True, exist_ok=True)
     path = RESULTS / f"{system.replace(':', '-')}.json"
@@ -128,11 +173,17 @@ def run_queue(systems):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("command", choices=("run", "worker", "report"))
+    parser.add_argument("command", choices=("run", "worker", "report", "sample"))
     parser.add_argument("--system", nargs="*", default=[])
     args = parser.parse_args()
     if args.command == "worker":
         run_one(args.system[0])
+    elif args.command == "sample":
+        out = RESULTS / "sample-synth-test.json"
+        RESULTS.mkdir(parents=True, exist_ok=True)
+        record = sample_record(bifonia_sentences(DATASETS["bifonia-synth"])["test"])
+        out.write_text(json.dumps(record, indent=1) + "\n", encoding="utf-8")
+        print(f"{record['rows']} rows, sha256 {record['sha256_of_rows']} -> {out}")
     elif args.command == "run":
         run_queue(args.system)
     else:
