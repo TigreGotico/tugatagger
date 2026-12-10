@@ -8,12 +8,14 @@ from benchmarks.bifonia import RESULTS, SETS
 
 ROOT = Path(__file__).parent.parent
 IMG = ROOT / "docs" / "img"
-PARTS = (("bifonia-synth", "test"), ("bifonia-wild", "test"), ("bifonia-wild", "all"), ("bifonia-gold", "test"), ("bifonia-gold", "all"))
+# synth "sample" is the ranking part: every system scores the same rows. synth "test" is the whole test file, scored by the systems that are not slow.
+PARTS = (("bifonia-synth", "sample"), ("bifonia-synth", "test"), ("bifonia-wild", "test"), ("bifonia-wild", "all"),
+         ("bifonia-gold", "test"), ("bifonia-gold", "all"))
 
 
 def read():
-    results = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json"))]
-    return sorted(results, key=lambda r: (r["system"] != "rules", r["system"] != "brill", r["system"]))
+    results = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(RESULTS.glob("*.json")) if not p.name.startswith("sample-")]
+    return sorted(results, key=lambda r: -r["sets"]["bifonia-synth"]["sample"]["homograph"]["accuracy"])
 
 
 def cell(value):
@@ -26,29 +28,30 @@ def table(results):
     lines = [head, "| :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |"]
     for r in results:
         for name, part in PARTS:
+            if part not in r["sets"][name]:
+                continue
             s = r["sets"][name][part]
             h = s["homograph"]
-            note = " (sample)" if name == "bifonia-synth" and r["sampled_synth"] else ""
-            lines.append(f"| {r['system']} | {name}{note} | {part} | {s['sentences']} | {s['tokens']} | "
+            lines.append(f"| {r['system']} | {name} | {part} | {s['sentences']} | {s['tokens']} | "
                          f"{cell(s['accuracy'])} | {h['rows']} | {cell(h['accuracy'])} | "
                          f"{cell(h['first_accuracy'])} ({h['first_rows']}) | {cell(h['other_accuracy'])} ({h['other_rows']}) |")
     return "\n".join(lines)
 
 
 def plot_data(results):
-    return {r["system"]: {name: r["sets"][name]["test"]["homograph"]["accuracy"] for name in SETS} for r in results}
+    return {r["system"]: {name: r["sets"][name]["sample" if name == "bifonia-synth" else "test"]["homograph"]["accuracy"] for name in SETS} for r in results}
 
 
 def draw(fig, theme, data):
     ax = fig.subplots()
-    systems = list(data)[::-1]
+    systems = list(data)[::-1]  # best on the synth sample at the top
     height = 0.8 / len(SETS)
     for k, name in enumerate(SETS):
         ax.barh([i + (k - 1) * height for i in range(len(systems))], [data[s][name] for s in systems], height,
                 color=theme["series"][k], label=name)
     ax.set_yticks(range(len(systems)), systems, fontsize=7)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("Homograph score on the test part (%)")
+    ax.set_xlabel("Homograph score (%). synth: the same 5,004 test rows for every system")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.06), ncols=3, fontsize=8)
     ax.set_title("Tag of the homograph in the pos of its row, by system and set")
 
@@ -62,9 +65,28 @@ def dataset_files(results):
         ds = DATASETS[name]
         out = {"dataset": name, "license": ds.license, "split": ds.split, "variety": ds.variety,
                "variety_evidence": ds.variety_evidence, "urls": list(ds.urls),
-               "systems": {r["system"]: r["sets"][name]["test"] for r in results}}
+               "systems": {r["system"]: r["sets"][name] for r in results}}
         (ROOT / "benchmarks" / "results" / f"{name}.json").write_text(
             json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def check():
+    """Compare every cell of table.md with the result files, recomputing the accuracy from the counts."""
+    results = {r["system"]: r for r in read()}
+    cells = 0
+    for line in (RESULTS / "table.md").read_text(encoding="utf-8").splitlines()[2:]:
+        system, name, part, sentences, tokens, acc, rows, hom, first, other = [c.strip() for c in line.strip("|").split("|")]
+        s = json.loads((RESULTS / f"{results[system]['system'].replace(':', '-')}.json").read_text(encoding="utf-8"))["sets"][name][part]
+        h = s["homograph"]
+        pct = lambda hit, n: f"{100 * hit / n:.2f}"
+        want = [str(s["sentences"]), str(s["tokens"]), pct(s["correct"], s["tokens"]), str(h["rows"]), f"{h['accuracy']:.2f}",
+                f"{h['first_accuracy']:.2f} ({h['first_rows']})", f"{h['other_accuracy']:.2f} ({h['other_rows']})"]
+        assert [sentences, tokens, acc, rows, hom, first, other] == want, (system, name, part)
+        assert h["first_rows"] + h["other_rows"] == h["rows"]
+        mix = (h["first_accuracy"] * h["first_rows"] + h["other_accuracy"] * h["other_rows"]) / h["rows"]
+        assert abs(mix - h["accuracy"]) < 0.01, (system, name, part, mix, h["accuracy"])
+        cells += 7
+    print(f"{cells} cells of {len(results)} systems match the result files")
 
 
 def report():
@@ -75,4 +97,5 @@ def report():
     (RESULTS / "table.md").write_text(table(results) + "\n", encoding="utf-8")
     dataset_files(results)
     save(str(IMG / "bifonia-homograph"), draw, plot_data(results), width=8.0, height=0.34 * len(results) + 1.6)
+    check()
     print(f"{len(results)} result files -> {RESULTS / 'table.md'} and {IMG / 'bifonia-homograph.png'}")

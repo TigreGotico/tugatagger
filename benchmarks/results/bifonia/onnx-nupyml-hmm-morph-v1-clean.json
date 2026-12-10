@@ -1,9 +1,25 @@
 {
  "system": "onnx:nupyml-hmm-morph-v1-clean",
- "model_revision": "d1f0aba2e4d9768f4ce200368f1f0ae8b88eacc1",
  "sampled_synth": false,
  "sets": {
   "bifonia-synth": {
+   "sample": {
+    "sentences": 5004,
+    "tokens": 54575,
+    "correct": 49806,
+    "accuracy": 91.26,
+    "unaligned_tokens": 0,
+    "no_upos_tokens": 418,
+    "homograph": {
+     "rows": 4842,
+     "accuracy": 63.51,
+     "first_rows": 1549,
+     "first_accuracy": 16.46,
+     "other_rows": 3293,
+     "other_accuracy": 85.64,
+     "unaligned_rows": 0
+    }
+   },
    "test": {
     "sentences": 30961,
     "tokens": 337049,
@@ -95,13 +111,70 @@
    }
   }
  },
- "versions": {
-  "tugatagger": "3.15.0a1",
-  "onnxruntime": "1.32.0",
-  "spacy": "3.8.21",
-  "stanza": "1.15.1",
-  "brill-postagger": "0.2.1a1"
- },
  "threads": "3",
- "seconds": 32
+ "provenance": {
+  "datasets": {
+   "bifonia-synth": {
+    "repo": "TigreGotico/bifonia-pt-homographs",
+    "revision": "c7dd294c6f6f26645044844df3173e9d812f9f8b",
+    "files": {
+     "test.jsonl": "fcc70e816dddb98540f2b600ca4f41318946b39a8ed4df8f58e743e61a1d5b40"
+    },
+    "scored": {
+     "sample": {
+      "rows": 5004,
+      "tokens": 54575
+     },
+     "test": {
+      "rows": 30961,
+      "tokens": 337049
+     }
+    }
+   },
+   "bifonia-wild": {
+    "repo": "TigreGotico/bifonia-pt-homographs-wild",
+    "revision": "4ce2b845620a707fe3c6ffd540d431e0ea2f455e",
+    "files": {
+     "test.jsonl": "e5368cd8dea2f1cbdfda3b942b643c513e8702b17c7fb1725d1d4de5998d6575"
+    },
+    "scored": {
+     "test": {
+      "rows": 1343,
+      "tokens": 41356
+     },
+     "all": {
+      "rows": 6633,
+      "tokens": 206380
+     }
+    }
+   },
+   "bifonia-gold": {
+    "repo": "TigreGotico/bifonia-pt-homographs-gold",
+    "revision": "21704900bec6d8426a2a819a3e84638acbc43274",
+    "files": {
+     "gold.jsonl": "0ed70341f5167eef8bb0132f88f014768548708bc438dfd49190bcffb8b49b40"
+    },
+    "scored": {
+     "test": {
+      "rows": 462,
+      "tokens": 9734
+     },
+     "all": {
+      "rows": 2231,
+      "tokens": 48529
+     }
+    }
+   }
+  },
+  "tagger_package": {
+   "name": "onnxruntime",
+   "version": "1.32.0"
+  },
+  "model": {
+   "repo": "TigreGotico/tugatagger-models",
+   "revision": "d1f0aba2e4d9768f4ce200368f1f0ae8b88eacc1"
+  },
+  "tugatagger": "3.15.0a1"
+ },
+ "seconds": 35
 }
