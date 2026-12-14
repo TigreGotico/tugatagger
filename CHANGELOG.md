@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.17.0a1](https://github.com/TigreGotico/tugatagger/tree/3.17.0a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.16.0a1...3.17.0a1)
+
+**Merged pull requests:**
+
+- feat: static browser demo of the ONNX models \(space/\) [\#158](https://github.com/TigreGotico/tugatagger/pull/158) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.16.0a1](https://github.com/TigreGotico/tugatagger/tree/3.16.0a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.15.0a1...3.16.0a1)
