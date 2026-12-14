@@ -1,8 +1,16 @@
 {
- "tugatagger": "3.15.0a1",
+ "tugatagger": "3.17.1a2",
  "revision": "0f311a979872e01dc2256b3c29adec212789ccc3",
  "window_model": "linearsvc-window-v1-clean-2e16-int16",
  "bert_model": "bertimbau-base-ud-int8",
+ "python_models": [
+  "linearsvc-morph-v1-clean-2e16-int16",
+  "bilstm-morph-v1-clean-int8",
+  "nupyml-hashed-linear-morph-v1-clean-int8",
+  "nupyml-perceptron-morph-v1-clean-int8",
+  "nupyml-hmm-morph-v1-clean-int8",
+  "nupyml-memm-morph-v1-clean-int8"
+ ],
  "window_dim": 65536,
  "max_positions": 256,
  "sentences": [
@@ -351,7 +359,69 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Vi-o ontem no mercado.",
@@ -595,7 +665,51 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Dei-lho com muito gosto.",
@@ -838,7 +952,51 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "ADP",
+     "ADV",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "ADV",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "ADV",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "ADV",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Far-se-á o possível para ajudar.",
@@ -1069,7 +1227,57 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "DET",
+     "ADJ",
+     "ADP",
+     "VERB",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "ADJ",
+     "ADP",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "ADJ",
+     "ADP",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "ADJ",
+     "ADP",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PROPN",
+     "DET",
+     "ADJ",
+     "ADP",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "ADJ",
+     "ADP",
+     "VERB",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ele quer fazê-lo hoje e dá-lo amanhã.",
@@ -1415,7 +1623,69 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "VERB",
+     "ADV",
+     "CCONJ",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "VERB",
+     "ADV",
+     "CCONJ",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "VERB",
+     "ADV",
+     "CCONJ",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "VERB",
+     "ADV",
+     "CCONJ",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "VERB",
+     "ADV",
+     "CCONJ",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "VERB",
+     "ADV",
+     "CCONJ",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Pô-lo-ei na mesa.",
@@ -1605,7 +1875,45 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "A manga está madura, mas ele não quer manga.",
@@ -2005,7 +2313,87 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Eu vou ao banco levantar dinheiro e depois sento-me no banco do jardim.",
@@ -2605,7 +2993,105 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "CCONJ",
+     "ADV",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "CCONJ",
+     "ADV",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "CCONJ",
+     "ADV",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "CCONJ",
+     "ADV",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "CCONJ",
+     "ADV",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "CCONJ",
+     "ADV",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Os alunos do 3.º ano visitaram a fábrica da Renault em Lisboa.",
@@ -3190,7 +3676,111 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NUM",
+     "PUNCT",
+     "PUNCT",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "O Dr. Silva chegou às 10h30 com o Sr. Costa.",
@@ -3616,7 +4206,87 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "A empresa Aerospatiale S.A. vendeu 1.234,56 unidades.",
@@ -3922,7 +4592,69 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "NOUN",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Visite https://www.exemplo.pt/pagina?x=1, por favor.",
@@ -4168,7 +4900,57 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "SYM",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "SYM",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "NOUN",
+     "SYM",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "SYM",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "NUM",
+     "SYM",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "NOUN",
+     "SYM",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Escreva para info@exemplo.com.pt antes de sexta-feira.",
@@ -4441,7 +5223,63 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "ADP",
+     "PROPN",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "PROPN",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "PROPN",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "PROPN",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "PROPN",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ele disse: «Não sei!», e saiu...",
@@ -4874,7 +5712,93 @@
      "...",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Será que ela vem?! Não sei.",
@@ -5204,7 +6128,75 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "AUX",
+     "SCONJ",
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "PUNCT",
+     "ADV",
+     "VERB",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "COMIGO NÃO, CONTIGO TAMBÉM NÃO.",
@@ -5525,7 +6517,63 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "ADP",
+     "ADV",
+     "PUNCT",
+     "ADP",
+     "ADV",
+     "ADV",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "ADP",
+     "ADV",
+     "PUNCT",
+     "ADP",
+     "ADV",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "ADP",
+     "ADV",
+     "PUNCT",
+     "ADP",
+     "ADV",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "ADP",
+     "ADV",
+     "PUNCT",
+     "ADP",
+     "ADV",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "ADP",
+     "ADV",
+     "PUNCT",
+     "ADP",
+     "ADV",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "ADP",
+     "ADV",
+     "PUNCT",
+     "ADP",
+     "ADV",
+     "ADV",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Nunca me disseram nada daquilo.",
@@ -5777,7 +6825,57 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "ADV",
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADP",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "ADV",
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADP",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "ADV",
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADP",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "ADV",
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADP",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "ADV",
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADP",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "ADV",
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADP",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Pelo menos, nesta altura do ano, ninguém sai de casa.",
@@ -6317,7 +7415,99 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "ADP",
+     "ADV",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "O pessoal está a fazer o almoço para os convidados.",
@@ -6715,7 +7905,87 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "SCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ó pá, não me digas que perdeste o autocarro!",
@@ -7117,7 +8387,87 @@
      "!",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "INTJ",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "INTJ",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "INTJ",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "INTJ",
+     "INTJ",
+     "PUNCT",
+     "ADV",
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "INTJ",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "INTJ",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Fui ao supermercado comprar pão, leite e ovos.",
@@ -7507,7 +8857,81 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "AUX",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "AUX",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "A Maria e o João foram ao cinema ver um filme de terror.",
@@ -8031,7 +9455,105 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "PROPN",
+     "CCONJ",
+     "DET",
+     "PROPN",
+     "AUX",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "CCONJ",
+     "DET",
+     "PROPN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "CCONJ",
+     "DET",
+     "PROPN",
+     "AUX",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "CCONJ",
+     "DET",
+     "PROPN",
+     "AUX",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "CCONJ",
+     "DET",
+     "PROPN",
+     "AUX",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "CCONJ",
+     "DET",
+     "PROPN",
+     "AUX",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "O rapaz comeu a sandes e bebeu o sumo de laranja.",
@@ -8466,7 +9988,93 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "DET",
+     "PROPN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Estou a ver o comboio a chegar à estação.",
@@ -8855,7 +10463,81 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "SCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "AUX",
+     "ADP",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Vou-te contar uma história muito antiga.",
@@ -9142,7 +10824,63 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Eles disseram-nos que não havia bilhetes.",
@@ -9429,7 +11167,63 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADV",
+     "AUX",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "SCONJ",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADV",
+     "AUX",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "PRON",
+     "ADV",
+     "AUX",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Isto custa 25€ e aquilo custa 3,50 euros.",
@@ -9796,7 +11590,81 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "NUM",
+     "SYM",
+     "CCONJ",
+     "PRON",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "NUM",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "NUM",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "VERB",
+     "NUM",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "CCONJ",
+     "PRON",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "NUM",
+     "SYM",
+     "CCONJ",
+     "PRON",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "NUM",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Em 2024, a população era de 10.343.066 habitantes.",
@@ -10166,7 +12034,81 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "ADP",
+     "NUM",
+     "PUNCT",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "ADP",
+     "NUM",
+     "PUNCT",
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "ADP",
+     "NUM",
+     "PUNCT",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "ADP",
+     "NUM",
+     "PUNCT",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "ADP",
+     "NUM",
+     "PUNCT",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "ADP",
+     "NUM",
+     "PUNCT",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADP",
+     "NUM",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ele nasceu em São Paulo e mora no Rio de Janeiro.",
@@ -10622,7 +12564,93 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "PROPN",
+     "CCONJ",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "PROPN",
+     "CCONJ",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "PROPN",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "PROPN",
+     "CCONJ",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "PROPN",
+     "CCONJ",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "PROPN",
+     "CCONJ",
+     "VERB",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "PROPN",
+     "CCONJ",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "A gente vai pegar o ônibus às oito da manhã.",
@@ -11069,7 +13097,87 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "AUX",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Cadê o meu celular? Deixei aqui em cima da mesa.",
@@ -11527,7 +13635,93 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "ADV",
+     "DET",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "ADV",
+     "DET",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "ADP",
+     "ADP",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PROPN",
+     "DET",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "ADV",
+     "DET",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "ADV",
+     "DET",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Você viu o jogo ontem? Foi muito legal!",
@@ -11891,7 +14085,81 @@
      "!",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "PUNCT",
+     "AUX",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "PUNCT",
+     "AUX",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "PUNCT",
+     "AUX",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "PUNCT",
+     "AUX",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "PUNCT",
+     "AUX",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADV",
+     "PUNCT",
+     "AUX",
+     "ADV",
+     "ADJ",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "O time ganhou de dois a zero no estádio do Maracanã.",
@@ -12372,7 +14640,93 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NUM",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NUM",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "ADP",
+     "NUM",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Me dá um copo d'água, por favor.",
@@ -12704,7 +15058,75 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "X",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "AUX",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ela está falando com o chefe pelo telefone.",
@@ -13058,7 +15480,75 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "AUX",
+     "VERB",
+     "ADP",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "VERB",
+     "ADP",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "VERB",
+     "ADP",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "VERB",
+     "ADP",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "VERB",
+     "ADP",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "VERB",
+     "ADP",
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Eu moro no Brasil há dez anos e adoro a comida baiana.",
@@ -13551,7 +16041,99 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADP",
+     "PROPN",
+     "VERB",
+     "NUM",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "DET",
+     "NOUN",
+     "ADJ",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Para mim, isso não faz sentido nenhum.",
@@ -13880,7 +16462,75 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "ADP",
+     "PRON",
+     "PUNCT",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PRON",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "ADP",
+     "PRON",
+     "PUNCT",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "DET",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "ADP",
+     "PRON",
+     "PUNCT",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PRON",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "ADP",
+     "PRON",
+     "PUNCT",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PRON",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "ADP",
+     "PRON",
+     "PUNCT",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PRON",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "ADP",
+     "PRON",
+     "PUNCT",
+     "PRON",
+     "ADV",
+     "VERB",
+     "NOUN",
+     "PRON",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Os guarda-chuvas e os arranha-céus são úteis.",
@@ -14181,7 +16831,69 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "CCONJ",
+     "DET",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "O co-autor do livro, o Prof. Dr. J. Pereira, esteve lá.",
@@ -14743,7 +17455,111 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "DET",
+     "PROPN",
+     "PUNCT",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "DET",
+     "PROPN",
+     "PUNCT",
+     "PROPN",
+     "PROPN",
+     "PROPN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "DET",
+     "PROPN",
+     "PUNCT",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "PUNCT",
+     "AUX",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "DET",
+     "PROPN",
+     "PUNCT",
+     "PROPN",
+     "PROPN",
+     "PROPN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "PROPN",
+     "PROPN",
+     "PROPN",
+     "PUNCT",
+     "AUX",
+     "ADV",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "DET",
+     "PROPN",
+     "PUNCT",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "PUNCT",
+     "VERB",
+     "ADV",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Choveu tanto que a ponte caiu.",
@@ -15005,7 +17821,63 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "ADV",
+     "SCONJ",
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "ADV",
+     "SCONJ",
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "ADV",
+     "SCONJ",
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "ADV",
+     "SCONJ",
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "ADV",
+     "SCONJ",
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "ADV",
+     "SCONJ",
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ninguém sabia onde ele estava; talvez tivesse partido.",
@@ -15370,7 +18242,81 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "VERB",
+     "ADV",
+     "PRON",
+     "AUX",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADV",
+     "PRON",
+     "AUX",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADV",
+     "PRON",
+     "AUX",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADV",
+     "PRON",
+     "AUX",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADV",
+     "PRON",
+     "VERB",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "VERB",
+     "ADV",
+     "PRON",
+     "AUX",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "VERB",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "«Sim», respondeu ela, «mas só depois do jantar».",
@@ -15928,7 +18874,111 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PUNCT",
+     "ADV",
+     "PUNCT",
+     "PUNCT",
+     "VERB",
+     "PRON",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "ADV",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PUNCT",
+     "ADV",
+     "PUNCT",
+     "PUNCT",
+     "VERB",
+     "PRON",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "ADV",
+     "ADV",
+     "ADP",
+     "VERB",
+     "PUNCT",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PUNCT",
+     "ADV",
+     "PUNCT",
+     "PUNCT",
+     "VERB",
+     "PRON",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "ADV",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PUNCT",
+     "ADV",
+     "PUNCT",
+     "PUNCT",
+     "VERB",
+     "PRON",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "ADV",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PUNCT",
+     "ADV",
+     "PUNCT",
+     "PUNCT",
+     "VERB",
+     "PRON",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "ADV",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PUNCT",
+     "ADV",
+     "PUNCT",
+     "PUNCT",
+     "VERB",
+     "PRON",
+     "PUNCT",
+     "PUNCT",
+     "CCONJ",
+     "ADV",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "A água do rio é fria — mesmo no verão.",
@@ -16375,7 +19425,87 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PROPN",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "PUNCT",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "CCONJ",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "AUX",
+     "ADJ",
+     "DET",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "PROPN",
+     "AUX",
+     "ADJ",
+     "CCONJ",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "AUX",
+     "VERB",
+     "CCONJ",
+     "ADV",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Naquele café servem um bom café.",
@@ -16661,7 +19791,63 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "ADJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "ADJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "ADJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "ADJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "ADJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "ADP",
+     "NOUN",
+     "VERB",
+     "DET",
+     "ADJ",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Comprei-lhes uns livros, mas esqueci-me deles.",
@@ -17033,7 +20219,69 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "ADP",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "ADP",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "ADP",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "ADP",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "ADP",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "ADP",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ça ne marche pas: 日本語 e emoji 🔥 no texto.",
@@ -17493,7 +20741,93 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PROPN",
+     "X",
+     "X",
+     "X",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "SYM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "INTJ",
+     "X",
+     "X",
+     "X",
+     "PUNCT",
+     "X",
+     "CCONJ",
+     "VERB",
+     "X",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PROPN",
+     "X",
+     "NOUN",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "X",
+     "X",
+     "X",
+     "X",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "SYM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "X",
+     "X",
+     "X",
+     "X",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NUM",
+     "SYM",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PROPN",
+     "VERB",
+     "NOUN",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Isso é a_b e x_y, não é?",
@@ -17958,7 +21292,99 @@
      "?",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "AUX",
+     "DET",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT",
+     "X",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "PROPN",
+     "PROPN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT",
+     "PROPN",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "PUNCT",
+     "NOUN",
+     "CCONJ",
+     "NOUN",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADV",
+     "AUX",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "O número 2² é quatro.",
@@ -18185,7 +21611,57 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "NUM",
+     "AUX",
+     "NUM",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "NOUN",
+     "AUX",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "NUM",
+     "AUX",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "NUM",
+     "AUX",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "PUNCT",
+     "AUX",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "NUM",
+     "AUX",
+     "NUM",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "A ÉPOCA começou. Éramos poucos.",
@@ -18450,7 +21926,63 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT",
+     "VERB",
+     "PRON",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "VERB",
+     "PUNCT",
+     "VERB",
+     "PRON",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT",
+     "VERB",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT",
+     "AUX",
+     "PRON",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "DET",
+     "NOUN",
+     "VERB",
+     "PUNCT",
+     "NOUN",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "DET",
+     "PROPN",
+     "VERB",
+     "PUNCT",
+     "VERB",
+     "ADJ",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ele é o melhor do mundo, o que ninguém pode negar.",
@@ -18941,7 +22473,99 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "AUX",
+     "DET",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "PRON",
+     "PRON",
+     "VERB",
+     "VERB",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "PRON",
+     "PRON",
+     "VERB",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "PRON",
+     "PRON",
+     "VERB",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "PRON",
+     "PRON",
+     "VERB",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "DET",
+     "PRON",
+     "PRON",
+     "AUX",
+     "VERB",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "DET",
+     "ADJ",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "PRON",
+     "PRON",
+     "PRON",
+     "VERB",
+     "VERB",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Etc. e tal, vs. o resto.",
@@ -19273,7 +22897,75 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "X",
+     "PUNCT",
+     "CCONJ",
+     "ADJ",
+     "PUNCT",
+     "PROPN",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "X",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "PUNCT",
+     "AUX",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "X",
+     "PUNCT",
+     "CCONJ",
+     "ADJ",
+     "PUNCT",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "X",
+     "PUNCT",
+     "CCONJ",
+     "ADJ",
+     "PUNCT",
+     "NOUN",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "X",
+     "PUNCT",
+     "CCONJ",
+     "ADJ",
+     "PUNCT",
+     "PUNCT",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "X",
+     "PUNCT",
+     "CCONJ",
+     "ADJ",
+     "PUNCT",
+     "ADP",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ficou em 1º lugar e na 2ª vez em 16h, às 22h27.",
@@ -19825,7 +23517,105 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "CCONJ",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NUM",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "CCONJ",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "CCONJ",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "CCONJ",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NUM",
+     "NOUN",
+     "CCONJ",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "CCONJ",
+     "ADP",
+     "ADJ",
+     "NOUN",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "ADP",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Adorei o jogo #Benfica @amigo :) mas perdi 5 US$ e R$ 20.",
@@ -20331,7 +24121,105 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "VERB",
+     "PROPN",
+     "SYM",
+     "CCONJ",
+     "VERB",
+     "NUM",
+     "SYM",
+     "CCONJ",
+     "SYM",
+     "NUM",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "SYM",
+     "CCONJ",
+     "VERB",
+     "NUM",
+     "SYM",
+     "CCONJ",
+     "SYM",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "NUM",
+     "SYM",
+     "CCONJ",
+     "SYM",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "SYM",
+     "CCONJ",
+     "VERB",
+     "NUM",
+     "SYM",
+     "CCONJ",
+     "SYM",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "SYM",
+     "CCONJ",
+     "VERB",
+     "NUM",
+     "SYM",
+     "CCONJ",
+     "SYM",
+     "NUM",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "DET",
+     "NOUN",
+     "PROPN",
+     "PROPN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "NUM",
+     "SYM",
+     "CCONJ",
+     "SYM",
+     "NUM",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Pagou c/ cartão (...) e saiu; a) primeiro, b) segundo.",
@@ -20870,7 +24758,111 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT",
+     "DET",
+     "PUNCT",
+     "ADJ",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "NOUN",
+     "CCONJ",
+     "VERB",
+     "PUNCT",
+     "DET",
+     "PUNCT",
+     "ADV",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT",
+     "ADP",
+     "PUNCT",
+     "ADJ",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT",
+     "PRON",
+     "PUNCT",
+     "ADJ",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "VERB",
+     "CCONJ",
+     "VERB",
+     "PUNCT",
+     "DET",
+     "PUNCT",
+     "ADJ",
+     "PUNCT",
+     "PROPN",
+     "PUNCT",
+     "ADJ",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "VERB",
+     "ADP",
+     "NOUN",
+     "PUNCT",
+     "CCONJ",
+     "VERB",
+     "PUNCT",
+     "DET",
+     "PUNCT",
+     "ADJ",
+     "PUNCT",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Ele é ex-ministro, pós-graduado e vice-presidente.",
@@ -21172,7 +25164,69 @@
      ".",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "PRON",
+     "AUX",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "PRON",
+     "AUX",
+     "NOUN",
+     "PUNCT",
+     "ADJ",
+     "CCONJ",
+     "NOUN",
+     "PUNCT"
+    ]
+   }
   },
   {
    "text": "Foi-se embora sem dizer \"adeus\" — que pena!",
@@ -21595,7 +25649,87 @@
      "!",
      "PUNCT"
     ]
-   ]
+   ],
+   "python_tags": {
+    "linearsvc-morph-v1-clean-2e16-int16": [
+     "AUX",
+     "SCONJ",
+     "ADP",
+     "VERB",
+     "PUNCT",
+     "INTJ",
+     "PUNCT",
+     "CCONJ",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "bilstm-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "ADP",
+     "VERB",
+     "PUNCT",
+     "INTJ",
+     "PUNCT",
+     "PUNCT",
+     "DET",
+     "INTJ",
+     "PUNCT"
+    ],
+    "nupyml-hashed-linear-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "ADP",
+     "VERB",
+     "PUNCT",
+     "INTJ",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-perceptron-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "ADP",
+     "VERB",
+     "PUNCT",
+     "INTJ",
+     "PUNCT",
+     "CCONJ",
+     "DET",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-hmm-morph-v1-clean-int8": [
+     "AUX",
+     "ADV",
+     "ADP",
+     "VERB",
+     "PUNCT",
+     "INTJ",
+     "PUNCT",
+     "CCONJ",
+     "SCONJ",
+     "NOUN",
+     "PUNCT"
+    ],
+    "nupyml-memm-morph-v1-clean-int8": [
+     "AUX",
+     "SCONJ",
+     "ADP",
+     "VERB",
+     "PUNCT",
+     "INTJ",
+     "PUNCT",
+     "CCONJ",
+     "PRON",
+     "VERB",
+     "PUNCT"
+    ]
+   }
   }
  ]
 }

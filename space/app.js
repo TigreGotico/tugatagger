@@ -1,7 +1,10 @@
 import { makeTokenizer, makeSplitWords, tagSurface } from "./features.js";
-import { loadModel } from "./engine.js";
+import { loadModel, loadPythonModel } from "./engine.js";
 
 const ORT_URL = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.31.1/dist/";
+// Pyodide and the PyPI packages of the models that need Python. Pyodide has no onnxruntime: the page runs the model.
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+const PY_PACKAGES = ["silabificador==3.0.0a2", "tugamorph==1.4.0a1", "tugatagger==3.17.1a2"];
 
 const DEMOS = {
   "pt-PT": [
@@ -26,13 +29,16 @@ const MODELS = [
   { folder: "bertimbau-base-full-int8", label: "BERTimbau base, all corpora, int8", mb: 109 },
   { folder: "bertimbau-base-pt-br-int8", label: "BERTimbau base, pt-BR corpora, int8", mb: 109 },
   { folder: "bertimbau-base-pt-pt-int8", label: "BERTimbau base, pt-PT corpora, int8", mb: 179 },
+  { folder: "linearsvc-morph-v1-clean-2e16-int16", label: "Linear SVM, morphology features, 2^16 slots", mb: 2.2, py: true },
+  { folder: "bilstm-morph-v1-clean-int8", label: "Character BiLSTM, morphology features, int8", mb: 36.6, py: true },
+  { folder: "nupyml-hashed-linear-morph-v1-clean-int8", label: "nupyml hashed linear, morphology features, int8", mb: 4.5, py: true },
+  { folder: "nupyml-perceptron-morph-v1-clean-int8", label: "nupyml perceptron with Viterbi, morphology features, int8", mb: 4.5, py: true },
+  { folder: "nupyml-memm-morph-v1-clean-int8", label: "nupyml MEMM with Viterbi, morphology features, int8", mb: 4.5, py: true },
+  { folder: "nupyml-hmm-morph-v1-clean-int8", label: "nupyml HMM with Viterbi, morphology features, int8", mb: 9.2, py: true },
 ];
-const PYTHON_ONLY = [
-  "linearsvc-morph-v1-clean-2e16-int16 (tugamorph)",
-  "linearsvc-lex-v1-full-int16 (tugamorph, tugalex)",
-  "bilstm-morph-v1-clean-int8 (tugamorph)",
-  "nupyml-*-morph-v1-clean-int8 (tugamorph)",
-];
+// tugalex loads datasets from Hugging Face at run time, which the Python runtime of the page cannot do.
+const PYTHON_ONLY = ["linearsvc-lex-v1-full-int16 (tugamorph, tugalex)"];
+const PY_RUNTIME_MB = 10;
 
 // One hue for each UPOS tag.
 const HUES = { ADJ: 30, ADP: 200, ADV: 50, AUX: 280, CCONJ: 170, DET: 330, INTJ: 0, NOUN: 215, NUM: 100,
@@ -59,9 +65,10 @@ $("model").append(group);
 
 function showNote() {
   const m = MODELS.find((x) => x.folder === $("model").value);
-  $("model-note").textContent = m.mb > 20
+  const python = m.py ? ` It runs Python in the browser (Pyodide, ${PY_RUNTIME_MB} MB on the first load of any such model).` : "";
+  $("model-note").textContent = (m.mb > 20
     ? `Download of ${m.mb} MB on first use; the browser keeps it afterwards. The first tag is slower than the next ones.`
-    : `Download of ${m.mb} MB.`;
+    : `Download of ${m.mb} MB.`) + python;
 }
 $("model").addEventListener("change", showNote);
 showNote();
@@ -83,7 +90,24 @@ $("lang").addEventListener("change", fillDemos);
 fillDemos();
 
 let ort = null;
+let glue = null;
 const models = new Map();
+
+// Pyodide with numpy, the pinned packages and `space/pytagger.py`, loaded at the first model that needs Python.
+async function getPython() {
+  if (!glue) {
+    status("Loading Python runtime…");
+    const { loadPyodide } = await import(`${PYODIDE_URL}pyodide.mjs`);
+    const pyodide = await loadPyodide({ indexURL: PYODIDE_URL });
+    status("Installing numpy…");
+    await pyodide.loadPackage(["numpy", "micropip"]);
+    status("Installing tugatagger…");
+    await pyodide.pyimport("micropip").install(PY_PACKAGES);
+    pyodide.FS.writeFile("pytagger.py", await fetch("pytagger.py").then((r) => r.text()));
+    glue = pyodide.pyimport("pytagger");
+  }
+  return glue;
+}
 
 async function getModel(folder) {
   if (!models.has(folder)) {
@@ -93,7 +117,9 @@ async function getModel(folder) {
       ort.env.wasm.numThreads = 1;
     }
     const start = performance.now();
-    const model = await loadModel(ort, base, folder, (done, total) =>
+    const spec = MODELS.find((m) => m.folder === folder);
+    const load = spec.py ? (...args) => getPython().then((g) => loadPythonModel(ort, g, ...args)) : (...args) => loadModel(ort, ...args);
+    const model = await load(base, folder, (done, total) =>
       status(total ? `Downloading ${(done / 1e6).toFixed(1)} of ${(total / 1e6).toFixed(1)} MB` : `Downloading ${(done / 1e6).toFixed(1)} MB`));
     status("Starting the model");
     models.set(folder, { model, loadMs: performance.now() - start });
