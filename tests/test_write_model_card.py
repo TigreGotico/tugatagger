@@ -27,6 +27,7 @@ def make_folder(root, name, features, size, upos_dev_macro, tests, terms, init=N
 
 
 def test_card_rows_and_terms(tmp_path, monkeypatch):
+    monkeypatch.setenv("DOCS_FIGURES_DATA_ONLY", "1")
     snapshot = tmp_path / "snap"
     snapshot.mkdir()
     monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", PUBLISHED_DEFAULT_MODELS)
@@ -50,6 +51,7 @@ def test_card_rows_and_terms(tmp_path, monkeypatch):
 
 
 def test_every_default_model_row_is_marked(tmp_path, monkeypatch):
+    monkeypatch.setenv("DOCS_FIGURES_DATA_ONLY", "1")
     snapshot = tmp_path / "snap"
     snapshot.mkdir()
     monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", PUBLISHED_DEFAULT_MODELS)
@@ -68,6 +70,7 @@ def test_every_default_model_row_is_marked(tmp_path, monkeypatch):
 
 
 def test_flagged_folders_come_from_the_terms(tmp_path, monkeypatch):
+    monkeypatch.setenv("DOCS_FIGURES_DATA_ONLY", "1")
     snapshot = tmp_path / "snap"
     snapshot.mkdir()
     terms = {"bosque": "CC BY-SA 4.0", "porttinari": "CC BY 4.0"}
