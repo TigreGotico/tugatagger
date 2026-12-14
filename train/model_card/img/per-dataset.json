@@ -1,0 +1,268 @@
+{
+ "datasets": [
+  "portjur",
+  "petrogold",
+  "porttinari",
+  "floresta-bosque",
+  "dantestocks",
+  "alienista",
+  "pprincipe",
+  "bosque",
+  "gsd",
+  "tycho",
+  "macmorpho",
+  "cordial-sin",
+  "cintil",
+  "pud"
+ ],
+ "rows": [
+  {
+   "folder": "bertimbau-base-ud-bosque",
+   "family": "bertimbau",
+   "tests": {
+    "bosque": {
+     "accuracy": 98.02,
+     "in_domain": true
+    },
+    "gsd": {
+     "accuracy": 95.59,
+     "in_domain": false
+    },
+    "pud": {
+     "accuracy": 92.84,
+     "in_domain": false
+    },
+    "cintil": {
+     "accuracy": 94.47,
+     "in_domain": false
+    },
+    "petrogold": {
+     "accuracy": 98.83,
+     "in_domain": false
+    },
+    "porttinari": {
+     "accuracy": 97.53,
+     "in_domain": false
+    },
+    "dantestocks": {
+     "accuracy": 98.0,
+     "in_domain": false
+    },
+    "portjur": {
+     "accuracy": 99.08,
+     "in_domain": false
+    },
+    "pprincipe": {
+     "accuracy": 97.21,
+     "in_domain": false
+    },
+    "alienista": {
+     "accuracy": 97.99,
+     "in_domain": false
+    },
+    "floresta-bosque": {
+     "accuracy": 96.79,
+     "in_domain": true
+    },
+    "macmorpho": {
+     "accuracy": 92.9,
+     "in_domain": false
+    },
+    "tycho": {
+     "accuracy": 91.59,
+     "in_domain": false
+    },
+    "cordial-sin": {
+     "accuracy": 93.58,
+     "in_domain": false
+    }
+   }
+  },
+  {
+   "folder": "bilstm-morph-v1-clean",
+   "family": "bilstm",
+   "tests": {
+    "bosque": {
+     "accuracy": 95.44,
+     "in_domain": true
+    },
+    "gsd": {
+     "accuracy": 94.62,
+     "in_domain": true
+    },
+    "pud": {
+     "accuracy": 92.66,
+     "in_domain": false
+    },
+    "cintil": {
+     "accuracy": 91.51,
+     "in_domain": false
+    },
+    "petrogold": {
+     "accuracy": 97.85,
+     "in_domain": true
+    },
+    "porttinari": {
+     "accuracy": 97.08,
+     "in_domain": true
+    },
+    "dantestocks": {
+     "accuracy": 96.87,
+     "in_domain": true
+    },
+    "portjur": {
+     "accuracy": 98.17,
+     "in_domain": true
+    },
+    "pprincipe": {
+     "accuracy": 96.86,
+     "in_domain": false
+    },
+    "alienista": {
+     "accuracy": 97.23,
+     "in_domain": true
+    },
+    "floresta-bosque": {
+     "accuracy": 97.11,
+     "in_domain": true
+    },
+    "macmorpho": {
+     "accuracy": 96.39,
+     "in_domain": true
+    },
+    "tycho": {
+     "accuracy": 97.23,
+     "in_domain": true
+    },
+    "cordial-sin": {
+     "accuracy": 94.71,
+     "in_domain": false
+    }
+   }
+  },
+  {
+   "folder": "linearsvc-window-v1-clean-2e16-int16",
+   "family": "linearsvc",
+   "tests": {
+    "bosque": {
+     "accuracy": 93.85,
+     "in_domain": true
+    },
+    "gsd": {
+     "accuracy": 94.43,
+     "in_domain": true
+    },
+    "pud": {
+     "accuracy": 91.95,
+     "in_domain": false
+    },
+    "cintil": {
+     "accuracy": 94.37,
+     "in_domain": false
+    },
+    "petrogold": {
+     "accuracy": 96.66,
+     "in_domain": true
+    },
+    "porttinari": {
+     "accuracy": 96.28,
+     "in_domain": true
+    },
+    "dantestocks": {
+     "accuracy": 95.71,
+     "in_domain": true
+    },
+    "portjur": {
+     "accuracy": 97.35,
+     "in_domain": true
+    },
+    "pprincipe": {
+     "accuracy": 94.99,
+     "in_domain": false
+    },
+    "alienista": {
+     "accuracy": 94.63,
+     "in_domain": true
+    },
+    "floresta-bosque": {
+     "accuracy": 96.43,
+     "in_domain": true
+    },
+    "macmorpho": {
+     "accuracy": 94.07,
+     "in_domain": true
+    },
+    "tycho": {
+     "accuracy": 94.82,
+     "in_domain": true
+    },
+    "cordial-sin": {
+     "accuracy": 94.59,
+     "in_domain": false
+    }
+   }
+  },
+  {
+   "folder": "nupyml-perceptron-morph-v1-clean",
+   "family": "nupyml",
+   "tests": {
+    "bosque": {
+     "accuracy": 94.6,
+     "in_domain": true
+    },
+    "gsd": {
+     "accuracy": 94.84,
+     "in_domain": true
+    },
+    "pud": {
+     "accuracy": 92.43,
+     "in_domain": false
+    },
+    "cintil": {
+     "accuracy": 94.52,
+     "in_domain": false
+    },
+    "petrogold": {
+     "accuracy": 97.29,
+     "in_domain": true
+    },
+    "porttinari": {
+     "accuracy": 96.77,
+     "in_domain": true
+    },
+    "dantestocks": {
+     "accuracy": 96.28,
+     "in_domain": true
+    },
+    "portjur": {
+     "accuracy": 97.93,
+     "in_domain": true
+    },
+    "pprincipe": {
+     "accuracy": 95.46,
+     "in_domain": false
+    },
+    "alienista": {
+     "accuracy": 95.79,
+     "in_domain": true
+    },
+    "floresta-bosque": {
+     "accuracy": 96.93,
+     "in_domain": true
+    },
+    "macmorpho": {
+     "accuracy": 94.91,
+     "in_domain": true
+    },
+    "tycho": {
+     "accuracy": 95.57,
+     "in_domain": true
+    },
+    "cordial-sin": {
+     "accuracy": 95.22,
+     "in_domain": false
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,278 @@
+{
+ "x": "model.onnx size (MB)",
+ "y": "mean out-of-domain test UPOS accuracy (%)",
+ "points": [
+  {
+   "folder": "bertimbau-base-bosque",
+   "family": "bertimbau",
+   "size_mb": 413.52,
+   "out_of_domain_upos": 93.77,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-bosque-int8",
+   "family": "bertimbau",
+   "size_mb": 171.05,
+   "out_of_domain_upos": 93.77,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-full",
+   "family": "bertimbau",
+   "size_mb": 413.52,
+   "out_of_domain_upos": 94.76,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-full-int8",
+   "family": "bertimbau",
+   "size_mb": 104.46,
+   "out_of_domain_upos": 94.76,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-pt-br",
+   "family": "bertimbau",
+   "size_mb": 413.52,
+   "out_of_domain_upos": 94.04,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-pt-br-int8",
+   "family": "bertimbau",
+   "size_mb": 104.46,
+   "out_of_domain_upos": 94.04,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-pt-pt",
+   "family": "bertimbau",
+   "size_mb": 413.52,
+   "out_of_domain_upos": 93.65,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-pt-pt-int8",
+   "family": "bertimbau",
+   "size_mb": 171.05,
+   "out_of_domain_upos": 93.65,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-ud",
+   "family": "bertimbau",
+   "size_mb": 413.52,
+   "out_of_domain_upos": 94.27,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-ud-bosque",
+   "family": "bertimbau",
+   "size_mb": 413.52,
+   "out_of_domain_upos": 95.8,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-ud-bosque-int8",
+   "family": "bertimbau",
+   "size_mb": 171.05,
+   "out_of_domain_upos": 95.8,
+   "quantised": true,
+   "auto": true
+  },
+  {
+   "folder": "bertimbau-base-ud-equal",
+   "family": "bertimbau",
+   "size_mb": 413.52,
+   "out_of_domain_upos": 94.37,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-ud-equal-int8",
+   "family": "bertimbau",
+   "size_mb": 104.46,
+   "out_of_domain_upos": 94.37,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "bertimbau-base-ud-int8",
+   "family": "bertimbau",
+   "size_mb": 104.46,
+   "out_of_domain_upos": 94.27,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "bilstm-morph-v1-clean",
+   "family": "bilstm",
+   "size_mb": 139.33,
+   "out_of_domain_upos": 93.94,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bilstm-morph-v1-clean-int8",
+   "family": "bilstm",
+   "size_mb": 34.92,
+   "out_of_domain_upos": 93.94,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "bilstm-morph-v1-ud",
+   "family": "bilstm",
+   "size_mb": 139.33,
+   "out_of_domain_upos": 93.12,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bilstm-morph-v1-ud-int8",
+   "family": "bilstm",
+   "size_mb": 34.92,
+   "out_of_domain_upos": 93.12,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "bilstm-morph-v1-ud-wd",
+   "family": "bilstm",
+   "size_mb": 139.33,
+   "out_of_domain_upos": 93.41,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "bilstm-morph-v1-ud-wd-int8",
+   "family": "bilstm",
+   "size_mb": 34.92,
+   "out_of_domain_upos": 93.41,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "linearsvc-lex-v1-full-int16",
+   "family": "linearsvc",
+   "size_mb": 8.5,
+   "out_of_domain_upos": 93.85,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "linearsvc-morph-v1-clean",
+   "family": "linearsvc",
+   "size_mb": 17.0,
+   "out_of_domain_upos": 93.02,
+   "quantised": false,
+   "auto": true
+  },
+  {
+   "folder": "linearsvc-morph-v1-clean-2e16-int16",
+   "family": "linearsvc",
+   "size_mb": 2.13,
+   "out_of_domain_upos": 92.7,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "linearsvc-morph-v1-clean-int8",
+   "family": "linearsvc",
+   "size_mb": 4.25,
+   "out_of_domain_upos": 93.02,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "linearsvc-window-v1-clean-2e16-int16",
+   "family": "linearsvc",
+   "size_mb": 2.13,
+   "out_of_domain_upos": 93.97,
+   "quantised": true,
+   "auto": true
+  },
+  {
+   "folder": "linearsvc-window-v1-full-int16",
+   "family": "linearsvc",
+   "size_mb": 8.5,
+   "out_of_domain_upos": 93.62,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "nupyml-hashed-linear-morph-v1-clean",
+   "family": "nupyml",
+   "size_mb": 17.0,
+   "out_of_domain_upos": 93.5,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "nupyml-hashed-linear-morph-v1-clean-int8",
+   "family": "nupyml",
+   "size_mb": 4.25,
+   "out_of_domain_upos": 93.5,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "nupyml-hmm-morph-v1-clean",
+   "family": "nupyml",
+   "size_mb": 34.25,
+   "out_of_domain_upos": 91.52,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "nupyml-hmm-morph-v1-clean-int8",
+   "family": "nupyml",
+   "size_mb": 8.75,
+   "out_of_domain_upos": 91.52,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "nupyml-memm-morph-v1-clean",
+   "family": "nupyml",
+   "size_mb": 17.0,
+   "out_of_domain_upos": 93.59,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "nupyml-memm-morph-v1-clean-int8",
+   "family": "nupyml",
+   "size_mb": 4.25,
+   "out_of_domain_upos": 93.59,
+   "quantised": true,
+   "auto": false
+  },
+  {
+   "folder": "nupyml-perceptron-morph-v1-clean",
+   "family": "nupyml",
+   "size_mb": 17.0,
+   "out_of_domain_upos": 94.41,
+   "quantised": false,
+   "auto": false
+  },
+  {
+   "folder": "nupyml-perceptron-morph-v1-clean-int8",
+   "family": "nupyml",
+   "size_mb": 4.25,
+   "out_of_domain_upos": 94.41,
+   "quantised": true,
+   "auto": false
+  }
+ ]
+}

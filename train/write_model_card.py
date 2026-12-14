@@ -4,14 +4,20 @@
 
 Without `--snapshot` the script lists and downloads the folders of the repo at `--revision` (default: the
 commit that `tugatagger.DEFAULT_MODELS` pins). `--snapshot` is a local copy of the repo, one folder per model.
-Every number of the card comes from a tagger.json or a file size.
+Every number of the card comes from a tagger.json or a file size. The script also writes two figures and their
+data to `img/` next to the card (a PNG and a JSON each; the PNG needs matplotlib, and `DOCS_FIGURES_DATA_ONLY=1`
+writes the JSON only).
 """
 import argparse
 import json
 import os
 import re
+import sys
 
 from tugatagger import DEFAULT_MODELS
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "docs", "img"))
+from plot_style import save  # noqa: E402
 
 REPO = "TigreGotico/tugatagger-models"
 # A term that limits commercial use, derivatives or redistribution, or that is unverified.
@@ -52,15 +58,22 @@ commit of the repo. `auto` loads the first model of `tugatagger.DEFAULT_MODELS` 
 
 ## Models
 
-Revision of this table: `{revision}`. Dev is the macro UPOS accuracy over the dev parts. Test lists the UPOS
-accuracy on each test set, in two columns: out-of-domain sets, and in-domain sets (the model trained on that
-treebank, marked `*` in the header). "Auto" marks a folder of `tugatagger.DEFAULT_MODELS`.
+Revision of the figures and the table: `{revision}`. Dev is the macro UPOS accuracy over the dev parts. Out-of-domain
+is the mean UPOS accuracy over the test sets that the model did not train on. The folders differ in their
+out-of-domain sets, so compare the means with care; the second figure shows each test set. "Auto" marks a folder of
+`tugatagger.DEFAULT_MODELS`.
 
-| Folder | Features | Needs tugamorph | model.onnx | Dev macro UPOS | Test UPOS out-of-domain | Test UPOS in-domain (*) | Auto |
-| :--- | :--- | :---: | ---: | ---: | :--- | :--- | :---: |
+![Out-of-domain UPOS accuracy against model size](img/accuracy-vs-size.png)
+
+![UPOS accuracy per test set, best folder of each family](img/per-dataset.png)
+
+| Folder | Family | Features | Needs tugamorph | model.onnx | Dev macro UPOS | Out-of-domain UPOS | Auto |
+| :--- | :--- | :--- | :---: | ---: | ---: | ---: | :---: |
 """
 
 
+FAMILY_ORDER = ["bertimbau", "bilstm", "linearsvc", "nupyml"]
+FAMILY_LABEL = {"bertimbau": "BERTimbau", "bilstm": "BiLSTM", "linearsvc": "LinearSVC", "nupyml": "nupyml"}
 def load_snapshot(directory):
     folders = {}
     for name in sorted(os.listdir(directory)):
@@ -89,14 +102,103 @@ def megabytes(size):
     return f"{size / 2**20:.1f} MB"
 
 
+def family(name):
+    return name.split("-")[0]
+
+
+def out_of_domain(config):
+    """Mean UPOS accuracy over the test sets the model did not train on."""
+    accuracies = [v["accuracy"] for v in config["metrics"]["upos_test"].values() if not v["in_domain"]]
+    return sum(accuracies) / len(accuracies)
+
+
 def row(name, config, size, auto):
-    metrics = config["metrics"]
-    tests = metrics["upos_test"]
-    out = ", ".join(f"{k} {v['accuracy']:.2f}" for k, v in tests.items() if not v["in_domain"])
-    inside = ", ".join(f"{k} {v['accuracy']:.2f}" for k, v in tests.items() if v["in_domain"])
     features = config["features"]
-    return (f"| `{name}` | `{features['name']}` | {'yes' if 'tugamorph' in features else 'no'} | {megabytes(size)} "
-            f"| {metrics['upos_dev_macro']:.2f} | {out} | {inside} | {'yes' if auto else ''} |")
+    return (f"| `{name}` | {FAMILY_LABEL[family(name)]} | `{features['name']}` "
+            f"| {'yes' if 'tugamorph' in features else 'no'} | {megabytes(size)} "
+            f"| {config['metrics']['upos_dev_macro']:.2f} | {out_of_domain(config):.2f} | {'yes' if auto else ''} |")
+
+
+def size_data(folders, auto):
+    points = [{"folder": name, "family": family(name), "size_mb": round(size / 2**20, 2),
+               "out_of_domain_upos": round(out_of_domain(config), 2),
+               "quantised": name.endswith(("-int8", "-int16")), "auto": name in auto}
+              for name, (config, size) in folders.items()]
+    return {"x": "model.onnx size (MB)", "y": "mean out-of-domain test UPOS accuracy (%)", "points": points}
+
+
+def dataset_data(folders):
+    """The best folder of each family by out-of-domain mean, with its accuracy on every test set."""
+    best = {}
+    for name, (config, _) in folders.items():
+        if family(name) not in best or out_of_domain(config) > out_of_domain(folders[best[family(name)]][0]):
+            best[family(name)] = name
+    rows = [{"folder": best[f], "family": f,
+             "tests": {k: {"accuracy": v["accuracy"], "in_domain": v["in_domain"]}
+                       for k, v in folders[best[f]][0]["metrics"]["upos_test"].items()}}
+            for f in FAMILY_ORDER if f in best]
+    datasets = {k for r in rows for k in r["tests"]}
+    mean = {k: sum(r["tests"][k]["accuracy"] for r in rows if k in r["tests"]) / sum(k in r["tests"] for r in rows)
+            for k in datasets}
+    return {"datasets": sorted(datasets, key=lambda k: -mean[k]), "rows": rows}
+
+
+def draw_size(fig, theme, data):
+    from matplotlib.lines import Line2D
+
+    ax = fig.subplots()
+    for i, fam in enumerate(FAMILY_ORDER):
+        pts = [p for p in data["points"] if p["family"] == fam]
+        for quantised, marker in ((False, "o"), (True, "s")):
+            sel = [p for p in pts if p["quantised"] == quantised]
+            ax.scatter([p["size_mb"] for p in sel], [p["out_of_domain_upos"] for p in sel], marker=marker, s=34,
+                       color=theme["series"][i], alpha=0.85, edgecolor="white", linewidth=0.6)
+    offsets = {"linearsvc": (8, 70, "left")}
+    for p in data["points"]:
+        if p["auto"]:
+            dx, dy, align = offsets.get(p["family"], (-8, 10, "right"))
+            if p["folder"].startswith("linearsvc-morph"):
+                dx, dy, align = 12, -22, "left"
+            ax.annotate("auto: " + p["folder"], (p["size_mb"], p["out_of_domain_upos"]), xytext=(dx, dy),
+                        textcoords="offset points", ha=align, fontsize=7.5, color=theme["text"],
+                        arrowprops={"arrowstyle": "-", "color": theme["muted"], "linewidth": 0.7})
+    ax.set_ylim(top=96.2)
+    ax.set_xscale("log")
+    ax.set_xticks([2, 5, 10, 30, 100, 400], ["2", "5", "10", "30", "100", "400"])
+    ax.set_xlabel(data["x"])
+    ax.set_ylabel(data["y"])
+    handles = [Line2D([], [], marker="o", linestyle="", color=theme["series"][i], label=FAMILY_LABEL[f])
+               for i, f in enumerate(FAMILY_ORDER)]
+    handles += [Line2D([], [], marker="o", linestyle="", color=theme["muted"], label="full precision"),
+                Line2D([], [], marker="s", linestyle="", color=theme["muted"], label="int8 / int16")]
+    ax.legend(handles=handles, loc="lower right", fontsize=8, ncol=2)
+
+
+def draw_datasets(fig, theme, data):
+    import numpy as np
+
+    ax = fig.subplots()
+    datasets, rows = data["datasets"], data["rows"]
+    values = np.full((len(rows), len(datasets)), np.nan)
+    for i, r in enumerate(rows):
+        for j, d in enumerate(datasets):
+            if d in r["tests"]:
+                values[i, j] = r["tests"][d]["accuracy"]
+    ax.grid(False)
+    image = ax.imshow(values, cmap=theme["sequential"], vmin=84, vmax=100, aspect="auto")
+    for i, r in enumerate(rows):
+        for j, d in enumerate(datasets):
+            if d not in r["tests"]:
+                continue
+            cell = r["tests"][d]
+            ax.text(j, i, f"{cell['accuracy']:.1f}" + ("*" if cell["in_domain"] else ""), ha="center",
+                    va="center", fontsize=6.6, color="white" if cell["accuracy"] > 96 else theme["text"])
+    ax.set_xticks(range(len(datasets)), datasets, rotation=40, ha="right", fontsize=8)
+    ax.set_yticks(range(len(rows)), [r["folder"] for r in rows], fontsize=8)
+    for side in ax.spines.values():
+        side.set_visible(False)
+    ax.set_title("* the model trained on that treebank", fontsize=9, fontweight="normal")
+    fig.colorbar(image, ax=ax, label="UPOS accuracy (%)", shrink=0.8)
 
 
 def restricted_datasets(config):
@@ -142,6 +244,10 @@ def main():
     auto = {folder for folder, _ in DEFAULT_MODELS}
     lines = [row(name, config, size, name in auto) for name, (config, size) in folders.items()]
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    images = os.path.join(os.path.dirname(args.out), "img")
+    os.makedirs(images, exist_ok=True)
+    save(os.path.join(images, "accuracy-vs-size"), draw_size, size_data(folders, auto), width=7.5, height=4.6)
+    save(os.path.join(images, "per-dataset"), draw_datasets, dataset_data(folders), width=8.5, height=3.6)
     with open(args.out, "w", encoding="utf-8") as f:
         f.write(HEADER.replace("{repo}", REPO).replace("{revision}", args.revision) + "\n".join(lines) + "\n\n"
                 + data_terms(folders))
