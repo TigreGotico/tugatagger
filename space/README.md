@@ -28,5 +28,11 @@ which `make_fixture.py` writes from the Python code.
 node space/test_parity.mjs               # parity of the JavaScript port
 ```
 
-Copy the files of `space/` to the root of the Space. `build.py` takes the models revision from
-`_MODELS_COMMIT` in `tugatagger/__init__.py`.
+```bash
+.venv/bin/python space/bundle.py         # dist/index.html and dist/README.md
+```
+
+Upload `space/dist/index.html` and `space/dist/README.md` to the root of the Space. `bundle.py` puts the CSS,
+the scripts and the data into `index.html`, because a private static Space signs only the request for
+`index.html`, and the browser cannot fetch other files of the Space. `build.py` takes the models revision
+from `_MODELS_COMMIT` in `tugatagger/__init__.py`.
