@@ -3,7 +3,8 @@
     .venv/bin/python space/make_fixture.py
 
 `space/test_parity.mjs` checks the JavaScript port against the file, and tests/test_space_fixture.py checks
-that the file matches the Python code. The tags need the `onnx` extra and a download of two models.
+that the file matches the Python code. The tags need the `onnx` extra and a download of the models. The tags of the `PYTHON_MODELS` need `tugamorph`
+without `tugalex`, as in the Pyodide runtime of the page.
 """
 import json
 import sys
@@ -21,6 +22,10 @@ SPACE = Path(__file__).parent
 REPO = "TigreGotico/tugatagger-models"
 WINDOW_MODEL = "linearsvc-window-v1-clean-2e16-int16"
 BERT_MODEL = "bertimbau-base-ud-int8"
+# Models whose features need tugamorph: the page runs them with Pyodide (space/pytagger.py).
+PYTHON_MODELS = ["linearsvc-morph-v1-clean-2e16-int16", "bilstm-morph-v1-clean-int8",
+                 "nupyml-hashed-linear-morph-v1-clean-int8", "nupyml-perceptron-morph-v1-clean-int8",
+                 "nupyml-hmm-morph-v1-clean-int8", "nupyml-memm-morph-v1-clean-int8"]
 WINDOW_DIM = 65536
 MAX_POSITIONS = 256
 
@@ -110,15 +115,17 @@ def build(revision):
     tokenizer = load_tokenizer(revision)
     window = OnnxTagger.load(f"{REPO}/{WINDOW_MODEL}", revision)
     bert = OnnxTagger.load(f"{REPO}/{BERT_MODEL}", revision)
+    python = {m: OnnxTagger.load(f"{REPO}/{m}", revision) for m in PYTHON_MODELS}
     sentences = []
     for text in SENTENCES:
         entry = static_part(text)
         entry["wordpiece"] = wordpiece_part(entry, tokenizer)
         entry["window_tags"] = window.tag(text)
         entry["bert_tags"] = bert.tag(text)
+        entry["python_tags"] = {m: [tag for _, tag in tagger.tag(text)] for m, tagger in python.items()}
         sentences.append(entry)
     return {"tugatagger": VERSION_STR, "revision": revision, "window_model": WINDOW_MODEL,
-            "bert_model": BERT_MODEL, "window_dim": WINDOW_DIM, "max_positions": MAX_POSITIONS,
+            "bert_model": BERT_MODEL, "python_models": PYTHON_MODELS, "window_dim": WINDOW_DIM, "max_positions": MAX_POSITIONS,
             "sentences": sentences}
 
 

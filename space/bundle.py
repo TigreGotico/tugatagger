@@ -22,8 +22,12 @@ def main() -> None:
     app = module("app.js").replace(
         '["version.json", "data.json"].map((f) => fetch(f).then((r) => r.json()))',
         "[" + ", ".join(f"Promise.resolve({json.dumps(data[f], ensure_ascii=False)})" for f in ("version.json", "data.json")) + "]")
-    if "fetch(f)" in app:
-        raise SystemExit("app.js no longer loads version.json and data.json in the expected line")
+    glue = 'fetch("pytagger.py").then((r) => r.text())'
+    if glue not in app:
+        raise SystemExit("app.js no longer loads pytagger.py in the expected line")
+    app = app.replace(glue, "Promise.resolve(" + json.dumps((HERE / "pytagger.py").read_text(encoding="utf-8")) + ")")
+    if "fetch(f)" in app or 'fetch("pytagger.py")' in app:
+        raise SystemExit("app.js loads a file of the Space")
     script = "\n".join(module(f) for f in ("features.js", "engine.js")) + "\n" + app
     css = (HERE / "style.css").read_text(encoding="utf-8")
     html = html.replace('<link rel="stylesheet" href="style.css">', f"<style>\n{css}</style>")

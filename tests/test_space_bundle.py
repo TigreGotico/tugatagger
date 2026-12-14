@@ -15,3 +15,12 @@ def test_bundle_holds_every_script_style_and_data_file():
     assert '"version.json"' not in html and '"data.json"' not in html
     assert "function makeTokenizer" in html and "async function loadModel" in html
     assert "Vi-o ontem no mercado da Ribeira" in html
+
+
+def test_bundle_pins_pyodide_and_the_python_packages():
+    html = (SPACE / "dist" / "index.html").read_text(encoding="utf-8")
+    assert 'const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";' in html
+    assert ('const PY_PACKAGES = ["silabificador==3.0.0a2", "tugamorph==1.4.0a1", "tugatagger==3.17.1a2"];'
+            in html)
+    assert 'fetch("pytagger.py")' not in html
+    assert "class PyModel" in html

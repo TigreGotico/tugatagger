@@ -63,3 +63,28 @@ export async function loadModel(ort, base, folder, onProgress) {
 
   return { config, tagWords: name === "window-v1" ? tagWindow : tagWordpiece };
 }
+
+// Like loadModel for a spec that needs Python. `glue` is the pytagger module of Pyodide: it builds the
+// model inputs and decodes the logits; onnxruntime-web runs the model.
+export async function loadPythonModel(ort, glue, base, folder, onProgress) {
+  const taggerJson = new TextDecoder().decode(await fetchBytes(`${base}/${folder}/tagger.json`));
+  const model = glue.PyModel(taggerJson);
+  const bytes = await fetchBytes(`${base}/${folder}/model.onnx`, onProgress);
+  const session = await ort.InferenceSession.create(bytes, { executionProviders: ["wasm"] });
+
+  async function tagWords(words) {
+    const inputs = model.inputs(words, session.inputNames);
+    const feeds = {};
+    for (const [name, shape, raw] of inputs.toJs()) {
+      feeds[name] = new ort.Tensor("int64", new BigInt64Array(raw.slice().buffer), shape);
+    }
+    inputs.destroy();
+    const { logits } = await session.run(feeds);
+    const labels = model.labels_of(logits.data);
+    const tags = labels.toJs();
+    labels.destroy();
+    return tags;
+  }
+
+  return { config: JSON.parse(taggerJson), tagWords };
+}
