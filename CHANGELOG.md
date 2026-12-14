@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.18.1a1](https://github.com/TigreGotico/tugatagger/tree/3.18.1a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.18.0a1...3.18.1a1)
+
+**Merged pull requests:**
+
+- fix: make bertimbau-base-ud-bosque-int8 the first default again [\#167](https://github.com/TigreGotico/tugatagger/pull/167) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.18.0a1](https://github.com/TigreGotico/tugatagger/tree/3.18.0a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.17.1a2...3.18.0a1)
@@ -395,10 +403,6 @@
 ## [0.6.2a2](https://github.com/TigreGotico/tugatagger/tree/0.6.2a2) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.2a1...0.6.2a2)
-
-**Merged pull requests:**
-
-- refactor: read ambiguous-word UPOS from an own data file, not tugalex homographs [\#45](https://github.com/TigreGotico/tugatagger/pull/45) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.6.2a1](https://github.com/TigreGotico/tugatagger/tree/0.6.2a1) (2026-12-04)
 
