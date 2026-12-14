@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.18.0a1](https://github.com/TigreGotico/tugatagger/tree/3.18.0a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.17.1a2...3.18.0a1)
+
+**Merged pull requests:**
+
+- feat: make bertimbau-base-ud-equal-int8 the first default model [\#164](https://github.com/TigreGotico/tugatagger/pull/164) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.17.1a2](https://github.com/TigreGotico/tugatagger/tree/3.17.1a2) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.17.1a1...3.17.1a2)
@@ -396,17 +404,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.1a1...0.6.2a1)
 
-**Merged pull requests:**
-
-- fix: bare noun before a finite verb, benchmark tagset and status data [\#43](https://github.com/TigreGotico/tugatagger/pull/43) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.6.1a1](https://github.com/TigreGotico/tugatagger/tree/0.6.1a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.0a1...0.6.1a1)
-
-**Merged pull requests:**
-
-- fix\(rules\): noun after demonstrative or suffix verb, bare first-person verb [\#41](https://github.com/TigreGotico/tugatagger/pull/41) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.6.0a1](https://github.com/TigreGotico/tugatagger/tree/0.6.0a1) (2026-12-03)
 
