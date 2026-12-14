@@ -1,12 +1,16 @@
 {
  "x": "model.onnx size (MB)",
- "y": "mean out-of-domain test UPOS accuracy (%)",
+ "y": "mean UPOS accuracy on pprincipe and pud (%)",
+ "common_test_sets": [
+  "pprincipe",
+  "pud"
+ ],
  "points": [
   {
    "folder": "bertimbau-base-bosque",
    "family": "bertimbau",
    "size_mb": 413.52,
-   "out_of_domain_upos": 93.77,
+   "out_of_domain_upos": 93.99,
    "quantised": false,
    "auto": false
   },
@@ -14,7 +18,7 @@
    "folder": "bertimbau-base-bosque-int8",
    "family": "bertimbau",
    "size_mb": 171.05,
-   "out_of_domain_upos": 93.77,
+   "out_of_domain_upos": 93.99,
    "quantised": true,
    "auto": false
   },
@@ -38,7 +42,7 @@
    "folder": "bertimbau-base-pt-br",
    "family": "bertimbau",
    "size_mb": 413.52,
-   "out_of_domain_upos": 94.04,
+   "out_of_domain_upos": 94.69,
    "quantised": false,
    "auto": false
   },
@@ -46,7 +50,7 @@
    "folder": "bertimbau-base-pt-br-int8",
    "family": "bertimbau",
    "size_mb": 104.46,
-   "out_of_domain_upos": 94.04,
+   "out_of_domain_upos": 94.69,
    "quantised": true,
    "auto": false
   },
@@ -54,7 +58,7 @@
    "folder": "bertimbau-base-pt-pt",
    "family": "bertimbau",
    "size_mb": 413.52,
-   "out_of_domain_upos": 93.65,
+   "out_of_domain_upos": 93.63,
    "quantised": false,
    "auto": false
   },
@@ -62,7 +66,7 @@
    "folder": "bertimbau-base-pt-pt-int8",
    "family": "bertimbau",
    "size_mb": 171.05,
-   "out_of_domain_upos": 93.65,
+   "out_of_domain_upos": 93.63,
    "quantised": true,
    "auto": false
   },
@@ -70,7 +74,7 @@
    "folder": "bertimbau-base-ud",
    "family": "bertimbau",
    "size_mb": 413.52,
-   "out_of_domain_upos": 94.27,
+   "out_of_domain_upos": 95.63,
    "quantised": false,
    "auto": false
   },
@@ -78,7 +82,7 @@
    "folder": "bertimbau-base-ud-bosque",
    "family": "bertimbau",
    "size_mb": 413.52,
-   "out_of_domain_upos": 95.8,
+   "out_of_domain_upos": 95.03,
    "quantised": false,
    "auto": false
   },
@@ -86,7 +90,7 @@
    "folder": "bertimbau-base-ud-bosque-int8",
    "family": "bertimbau",
    "size_mb": 171.05,
-   "out_of_domain_upos": 95.8,
+   "out_of_domain_upos": 95.03,
    "quantised": true,
    "auto": true
   },
@@ -94,7 +98,7 @@
    "folder": "bertimbau-base-ud-equal",
    "family": "bertimbau",
    "size_mb": 413.52,
-   "out_of_domain_upos": 94.37,
+   "out_of_domain_upos": 95.72,
    "quantised": false,
    "auto": false
   },
@@ -102,7 +106,7 @@
    "folder": "bertimbau-base-ud-equal-int8",
    "family": "bertimbau",
    "size_mb": 104.46,
-   "out_of_domain_upos": 94.37,
+   "out_of_domain_upos": 95.72,
    "quantised": true,
    "auto": false
   },
@@ -110,7 +114,7 @@
    "folder": "bertimbau-base-ud-int8",
    "family": "bertimbau",
    "size_mb": 104.46,
-   "out_of_domain_upos": 94.27,
+   "out_of_domain_upos": 95.63,
    "quantised": true,
    "auto": false
   },
@@ -118,7 +122,7 @@
    "folder": "bilstm-morph-v1-clean",
    "family": "bilstm",
    "size_mb": 139.33,
-   "out_of_domain_upos": 93.94,
+   "out_of_domain_upos": 94.76,
    "quantised": false,
    "auto": false
   },
@@ -126,7 +130,7 @@
    "folder": "bilstm-morph-v1-clean-int8",
    "family": "bilstm",
    "size_mb": 34.92,
-   "out_of_domain_upos": 93.94,
+   "out_of_domain_upos": 94.76,
    "quantised": true,
    "auto": false
   },
@@ -134,7 +138,7 @@
    "folder": "bilstm-morph-v1-ud",
    "family": "bilstm",
    "size_mb": 139.33,
-   "out_of_domain_upos": 93.12,
+   "out_of_domain_upos": 94.06,
    "quantised": false,
    "auto": false
   },
@@ -142,7 +146,7 @@
    "folder": "bilstm-morph-v1-ud-int8",
    "family": "bilstm",
    "size_mb": 34.92,
-   "out_of_domain_upos": 93.12,
+   "out_of_domain_upos": 94.06,
    "quantised": true,
    "auto": false
   },
@@ -150,7 +154,7 @@
    "folder": "bilstm-morph-v1-ud-wd",
    "family": "bilstm",
    "size_mb": 139.33,
-   "out_of_domain_upos": 93.41,
+   "out_of_domain_upos": 94.35,
    "quantised": false,
    "auto": false
   },
@@ -158,7 +162,7 @@
    "folder": "bilstm-morph-v1-ud-wd-int8",
    "family": "bilstm",
    "size_mb": 34.92,
-   "out_of_domain_upos": 93.41,
+   "out_of_domain_upos": 94.35,
    "quantised": true,
    "auto": false
   },
@@ -174,7 +178,7 @@
    "folder": "linearsvc-morph-v1-clean",
    "family": "linearsvc",
    "size_mb": 17.0,
-   "out_of_domain_upos": 93.02,
+   "out_of_domain_upos": 93.78,
    "quantised": false,
    "auto": true
   },
@@ -182,7 +186,7 @@
    "folder": "linearsvc-morph-v1-clean-2e16-int16",
    "family": "linearsvc",
    "size_mb": 2.13,
-   "out_of_domain_upos": 92.7,
+   "out_of_domain_upos": 93.56,
    "quantised": true,
    "auto": false
   },
@@ -190,7 +194,7 @@
    "folder": "linearsvc-morph-v1-clean-int8",
    "family": "linearsvc",
    "size_mb": 4.25,
-   "out_of_domain_upos": 93.02,
+   "out_of_domain_upos": 93.78,
    "quantised": true,
    "auto": false
   },
@@ -198,7 +202,7 @@
    "folder": "linearsvc-window-v1-clean-2e16-int16",
    "family": "linearsvc",
    "size_mb": 2.13,
-   "out_of_domain_upos": 93.97,
+   "out_of_domain_upos": 93.47,
    "quantised": true,
    "auto": true
   },
@@ -214,7 +218,7 @@
    "folder": "nupyml-hashed-linear-morph-v1-clean",
    "family": "nupyml",
    "size_mb": 17.0,
-   "out_of_domain_upos": 93.5,
+   "out_of_domain_upos": 93.0,
    "quantised": false,
    "auto": false
   },
@@ -222,7 +226,7 @@
    "folder": "nupyml-hashed-linear-morph-v1-clean-int8",
    "family": "nupyml",
    "size_mb": 4.25,
-   "out_of_domain_upos": 93.5,
+   "out_of_domain_upos": 93.0,
    "quantised": true,
    "auto": false
   },
@@ -230,7 +234,7 @@
    "folder": "nupyml-hmm-morph-v1-clean",
    "family": "nupyml",
    "size_mb": 34.25,
-   "out_of_domain_upos": 91.52,
+   "out_of_domain_upos": 92.21,
    "quantised": false,
    "auto": false
   },
@@ -238,7 +242,7 @@
    "folder": "nupyml-hmm-morph-v1-clean-int8",
    "family": "nupyml",
    "size_mb": 8.75,
-   "out_of_domain_upos": 91.52,
+   "out_of_domain_upos": 92.21,
    "quantised": true,
    "auto": false
   },
@@ -246,7 +250,7 @@
    "folder": "nupyml-memm-morph-v1-clean",
    "family": "nupyml",
    "size_mb": 17.0,
-   "out_of_domain_upos": 93.59,
+   "out_of_domain_upos": 93.23,
    "quantised": false,
    "auto": false
   },
@@ -254,7 +258,7 @@
    "folder": "nupyml-memm-morph-v1-clean-int8",
    "family": "nupyml",
    "size_mb": 4.25,
-   "out_of_domain_upos": 93.59,
+   "out_of_domain_upos": 93.23,
    "quantised": true,
    "auto": false
   },
@@ -262,7 +266,7 @@
    "folder": "nupyml-perceptron-morph-v1-clean",
    "family": "nupyml",
    "size_mb": 17.0,
-   "out_of_domain_upos": 94.41,
+   "out_of_domain_upos": 93.94,
    "quantised": false,
    "auto": false
   },
@@ -270,7 +274,7 @@
    "folder": "nupyml-perceptron-morph-v1-clean-int8",
    "family": "nupyml",
    "size_mb": 4.25,
-   "out_of_domain_upos": 94.41,
+   "out_of_domain_upos": 93.94,
    "quantised": true,
    "auto": false
   }

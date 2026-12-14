@@ -12,13 +12,16 @@ from train import write_model_card
 FAMILY = {"bertimbau": "BERTimbau", "bilstm": "BiLSTM", "linearsvc": "LinearSVC", "nupyml": "nupyml"}
 
 
-def make_folder(root, name, features, size, upos_dev_macro, tests, terms):
+def make_folder(root, name, features, size, upos_dev_macro, tests, terms, init=None):
     folder = os.path.join(root, name)
     os.makedirs(folder)
     with open(os.path.join(folder, "model.onnx"), "wb") as f:
         f.write(b"0" * size)
+    trained_on = {"treebanks": [k for k in terms if k != "base_model"]}
+    if init:
+        trained_on["init"] = init
     config = {"features": features, "metrics": {"upos_dev_macro": upos_dev_macro, "upos_test": tests},
-              "data_terms": terms}
+              "data_terms": terms, "trained_on": trained_on}
     with open(os.path.join(folder, "tagger.json"), "w", encoding="utf-8") as f:
         json.dump(config, f)
 
@@ -32,7 +35,7 @@ def test_card_rows_and_terms(tmp_path, monkeypatch):
                 {"pud": {"accuracy": 92.25, "in_domain": False}, "bosque": {"accuracy": 94.5, "in_domain": True}},
                 {"bosque": "CC BY-SA 4.0", "tycho": "no commercial use"})
     make_folder(snapshot, "linearsvc-other", {"name": "window-v1", "params": {}}, 2**20, 90.0,
-                {"gsd": {"accuracy": 91.0, "in_domain": False}}, {"bosque": "CC BY-SA 4.0"})
+                {"pud": {"accuracy": 91.0, "in_domain": False}}, {"bosque": "CC BY-SA 4.0"})
     out = tmp_path / "card" / "README.md"
     monkeypatch.setattr("sys.argv", ["write_model_card", "--snapshot", str(snapshot), "--out", str(out)])
     write_model_card.main()
@@ -106,9 +109,9 @@ def test_figure_data_comes_from_the_tagger_json(tmp_path, monkeypatch):
     write_model_card.main()
     size = json.loads((tmp_path / "card" / "img" / "accuracy-vs-size.json").read_text(encoding="utf-8"))
     assert size["points"] == [
-        {"folder": "bilstm-a", "family": "bilstm", "size_mb": 4.0, "out_of_domain_upos": 91.0, "quantised": False,
+        {"folder": "bilstm-a", "family": "bilstm", "size_mb": 4.0, "out_of_domain_upos": 92.0, "quantised": False,
          "auto": True},
-        {"folder": "bilstm-a-int8", "family": "bilstm", "size_mb": 1.0, "out_of_domain_upos": 91.0,
+        {"folder": "bilstm-a-int8", "family": "bilstm", "size_mb": 1.0, "out_of_domain_upos": 92.0,
          "quantised": True, "auto": False},
         {"folder": "nupyml-b", "family": "nupyml", "size_mb": 1.0, "out_of_domain_upos": 93.0, "quantised": False,
          "auto": False}]
@@ -117,6 +120,50 @@ def test_figure_data_comes_from_the_tagger_json(tmp_path, monkeypatch):
     assert per_dataset["rows"][0]["tests"]["gsd"] == {"accuracy": 96.0, "in_domain": True}
     assert per_dataset["datasets"] == ["gsd", "pud", "cintil"]
     assert "![" in out.read_text(encoding="utf-8") and "(img/accuracy-vs-size.png)" in out.read_text(encoding="utf-8")
+
+
+def init_snapshot(tmp_path):
+    snapshot = tmp_path / "snap"
+    snapshot.mkdir()
+    tests = {k: {"accuracy": 90.0 + i, "in_domain": k == "bosque"}
+             for i, k in enumerate(["bosque", "floresta-bosque", "gsd", "petrogold", "alienista", "pud"])}
+    first_stage = {"treebanks": ["gsd", "petrogold"], "init": {"treebanks": ["alienista"]}}
+    make_folder(snapshot, "bertimbau-ft", {"name": "wordpiece-v1", "params": {}}, 2**20, 97.0, tests,
+                {"bosque": "CC BY-SA 4.0", "base_model": "MIT (x)"}, init=first_stage)
+    make_folder(snapshot, "bilstm-all", {"name": "morph-v1", "params": {}}, 2**20, 97.0,
+                {"pud": {"accuracy": 92.0, "in_domain": False}},
+                {"gsd": "CC BY-SA 4.0", "petrogold": "CC BY-NC-ND 4.0", "alienista": "CC BY-SA 4.0"})
+    return snapshot
+
+
+def test_initial_model_treebanks_are_in_domain(tmp_path, monkeypatch):
+    monkeypatch.setenv("DOCS_FIGURES_DATA_ONLY", "1")
+    monkeypatch.setattr("sys.argv", ["write_model_card", "--snapshot", str(init_snapshot(tmp_path)), "--out",
+                                     str(tmp_path / "card" / "README.md")])
+    write_model_card.main()
+    data = json.loads((tmp_path / "card" / "img" / "per-dataset.json").read_text(encoding="utf-8"))
+    bert = next(r for r in data["rows"] if r["folder"] == "bertimbau-ft")
+    assert {k for k, v in bert["tests"].items() if v["in_domain"]} == {
+        "bosque", "floresta-bosque", "gsd", "petrogold", "alienista"}
+    card = (tmp_path / "card" / "README.md").read_text(encoding="utf-8")
+    assert "- petrogold: CC BY-NC-ND 4.0" in card
+    assert "- petrogold: `bertimbau-ft`, `bilstm-all`" in card
+    size = json.loads((tmp_path / "card" / "img" / "accuracy-vs-size.json").read_text(encoding="utf-8"))
+    assert size["common_test_sets"] == ["pud"]
+    assert [p["out_of_domain_upos"] for p in size["points"]] == [95.0, 92.0]
+
+
+def test_unknown_initial_terms_stop_the_card(tmp_path, monkeypatch):
+    monkeypatch.setenv("DOCS_FIGURES_DATA_ONLY", "1")
+    snapshot = tmp_path / "snap"
+    snapshot.mkdir()
+    make_folder(snapshot, "bertimbau-ft", {"name": "wordpiece-v1", "params": {}}, 2**20, 97.0,
+                {"pud": {"accuracy": 92.0, "in_domain": False}}, {"bosque": "CC BY-SA 4.0"},
+                init={"treebanks": ["gsd"]})
+    monkeypatch.setattr("sys.argv", ["write_model_card", "--snapshot", str(snapshot), "--out",
+                                     str(tmp_path / "README.md")])
+    with pytest.raises(SystemExit, match="gsd"):
+        write_model_card.main()
 
 
 def test_figures_are_written_as_png(tmp_path, monkeypatch):

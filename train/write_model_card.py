@@ -59,9 +59,9 @@ commit of the repo. `auto` loads the first model of `tugatagger.DEFAULT_MODELS` 
 ## Models
 
 Revision of the figures and the table: `{revision}`. Dev is the macro UPOS accuracy over the dev parts. Out-of-domain
-is the mean UPOS accuracy over the test sets that the model did not train on. The folders differ in their
-out-of-domain sets, so compare the means with care; the second figure shows each test set. "Auto" marks a folder of
-`tugatagger.DEFAULT_MODELS`.
+is the mean UPOS accuracy over {common}, the test sets that no folder trained on, directly or through its initial
+model, so every folder has the same test sets. The second figure shows each test set, and `*` marks the sets that a
+folder trained on. "Auto" marks a folder of `tugatagger.DEFAULT_MODELS`.
 
 ![Out-of-domain UPOS accuracy against model size](img/accuracy-vs-size.png)
 
@@ -106,35 +106,64 @@ def family(name):
     return name.split("-")[0]
 
 
-def out_of_domain(config):
-    """Mean UPOS accuracy over the test sets the model did not train on."""
-    accuracies = [v["accuracy"] for v in config["metrics"]["upos_test"].values() if not v["in_domain"]]
-    return sum(accuracies) / len(accuracies)
+def training_sets(trained_on):
+    """The treebanks of a stage plus those of every stage it started from."""
+    sets = set(trained_on["treebanks"])
+    if "init" in trained_on:
+        sets |= training_sets(trained_on["init"])
+    return sets
 
 
-def row(name, config, size, auto):
+def in_domain_sets(config):
+    """The test sets the folder trained on, directly or through its initial model, or that the folder marks."""
+    trained = training_sets(config["trained_on"])
+    marked = {k for k, v in config["metrics"]["upos_test"].items() if v["in_domain"]}
+    sets = trained | marked
+    if "bosque" in sets:
+        sets.add("floresta-bosque")
+    return sets & set(config["metrics"]["upos_test"])
+
+
+def common_out_of_domain(folders):
+    """The test sets that are out-of-domain for every folder."""
+    common = None
+    for config, _ in folders.values():
+        sets = set(config["metrics"]["upos_test"]) - in_domain_sets(config)
+        common = sets if common is None else common & sets
+    if not common:
+        sys.exit("no test set is out-of-domain for every folder")
+    return sorted(common)
+
+
+def out_of_domain(config, common):
+    tests = config["metrics"]["upos_test"]
+    return sum(tests[k]["accuracy"] for k in common) / len(common)
+
+
+def row(name, config, size, auto, common):
     features = config["features"]
     return (f"| `{name}` | {FAMILY_LABEL[family(name)]} | `{features['name']}` "
             f"| {'yes' if 'tugamorph' in features else 'no'} | {megabytes(size)} "
-            f"| {config['metrics']['upos_dev_macro']:.2f} | {out_of_domain(config):.2f} | {'yes' if auto else ''} |")
+            f"| {config['metrics']['upos_dev_macro']:.2f} | {out_of_domain(config, common):.2f} | {'yes' if auto else ''} |")
 
 
-def size_data(folders, auto):
+def size_data(folders, auto, common):
     points = [{"folder": name, "family": family(name), "size_mb": round(size / 2**20, 2),
-               "out_of_domain_upos": round(out_of_domain(config), 2),
+               "out_of_domain_upos": round(out_of_domain(config, common), 2),
                "quantised": name.endswith(("-int8", "-int16")), "auto": name in auto}
               for name, (config, size) in folders.items()]
-    return {"x": "model.onnx size (MB)", "y": "mean out-of-domain test UPOS accuracy (%)", "points": points}
+    return {"x": "model.onnx size (MB)", "y": f"mean UPOS accuracy on {' and '.join(common)} (%)", "common_test_sets": common,
+            "points": points}
 
 
-def dataset_data(folders):
+def dataset_data(folders, common):
     """The best folder of each family by out-of-domain mean, with its accuracy on every test set."""
     best = {}
     for name, (config, _) in folders.items():
-        if family(name) not in best or out_of_domain(config) > out_of_domain(folders[best[family(name)]][0]):
+        if family(name) not in best or out_of_domain(config, common) > out_of_domain(folders[best[family(name)]][0], common):
             best[family(name)] = name
     rows = [{"folder": best[f], "family": f,
-             "tests": {k: {"accuracy": v["accuracy"], "in_domain": v["in_domain"]}
+             "tests": {k: {"accuracy": v["accuracy"], "in_domain": k in in_domain_sets(folders[best[f]][0])}
                        for k, v in folders[best[f]][0]["metrics"]["upos_test"].items()}}
             for f in FAMILY_ORDER if f in best]
     datasets = {k for r in rows for k in r["tests"]}
@@ -201,10 +230,25 @@ def draw_datasets(fig, theme, data):
     fig.colorbar(image, ax=ax, label="UPOS accuracy (%)", shrink=0.8)
 
 
-def restricted_datasets(config):
+def folder_terms(config, folders):
+    """The terms of every training dataset of a folder, including those of its initial models."""
+    terms = {}
+    for dataset in sorted(training_sets(config["trained_on"])):
+        if dataset in config["data_terms"]:
+            terms[dataset] = config["data_terms"][dataset]
+            continue
+        known = [c["data_terms"][dataset] for c, _ in folders.values() if dataset in c["data_terms"]]
+        if not known:
+            sys.exit(f"no folder records the data terms of {dataset}")
+        terms[dataset] = known[0]
+    if "base_model" in config["data_terms"]:
+        terms["base_model"] = config["data_terms"]["base_model"]
+    return terms
+
+
+def restricted_datasets(terms):
     """The trained datasets of a folder whose terms limit commercial use, derivatives or redistribution."""
-    return {dataset: term for dataset, term in config["data_terms"].items()
-            if dataset != "base_model" and RESTRICTED.search(term)}
+    return {dataset: term for dataset, term in terms.items() if dataset != "base_model" and RESTRICTED.search(term)}
 
 
 def data_terms(folders):
@@ -213,12 +257,13 @@ def data_terms(folders):
     base_models = {}
     groups = {}
     for name, (config, _) in folders.items():
-        for dataset, term in config["data_terms"].items():
+        folder = folder_terms(config, folders)
+        for dataset, term in folder.items():
             if dataset == "base_model":
                 base_models.setdefault(term, []).append(name)
             else:
                 terms.setdefault(dataset, term)
-        restricted = tuple(restricted_datasets(config))
+        restricted = tuple(restricted_datasets(folder))
         if restricted:
             groups.setdefault(restricted, []).append(name)
     lines = ["## Data terms", "",
@@ -242,14 +287,15 @@ def main():
     args = parser.parse_args()
     folders = load_snapshot(args.snapshot) if args.snapshot else load_hub(args.revision)
     auto = {folder for folder, _ in DEFAULT_MODELS}
-    lines = [row(name, config, size, name in auto) for name, (config, size) in folders.items()]
+    common = common_out_of_domain(folders)
+    lines = [row(name, config, size, name in auto, common) for name, (config, size) in folders.items()]
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     images = os.path.join(os.path.dirname(args.out), "img")
     os.makedirs(images, exist_ok=True)
-    save(os.path.join(images, "accuracy-vs-size"), draw_size, size_data(folders, auto), width=7.5, height=4.6)
-    save(os.path.join(images, "per-dataset"), draw_datasets, dataset_data(folders), width=8.5, height=3.6)
+    save(os.path.join(images, "accuracy-vs-size"), draw_size, size_data(folders, auto, common), width=7.5, height=4.6)
+    save(os.path.join(images, "per-dataset"), draw_datasets, dataset_data(folders, common), width=8.5, height=3.6)
     with open(args.out, "w", encoding="utf-8") as f:
-        f.write(HEADER.replace("{repo}", REPO).replace("{revision}", args.revision) + "\n".join(lines) + "\n\n"
+        f.write(HEADER.replace("{repo}", REPO).replace("{revision}", args.revision).replace("{common}", " and ".join(f"`{k}`" for k in common)) + "\n".join(lines) + "\n\n"
                 + data_terms(folders))
     print(f"{len(folders)} folders in, {len(lines)} rows out, {args.out}")
 
