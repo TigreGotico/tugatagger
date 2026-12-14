@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.17.1a2](https://github.com/TigreGotico/tugatagger/tree/3.17.1a2) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.17.1a1...3.17.1a2)
+
+**Merged pull requests:**
+
+- docs: model card with two figures and a compact table [\#161](https://github.com/TigreGotico/tugatagger/pull/161) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.17.1a1](https://github.com/TigreGotico/tugatagger/tree/3.17.1a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.17.0a1...3.17.1a1)
@@ -403,10 +411,6 @@
 ## [0.6.0a1](https://github.com/TigreGotico/tugatagger/tree/0.6.0a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.5.0a1...0.6.0a1)
-
-**Merged pull requests:**
-
-- feat: readers for the gated Portuguese POS corpora, CORDIAL-SIN score, verb-only FEATS tables [\#37](https://github.com/TigreGotico/tugatagger/pull/37) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.5.0a1](https://github.com/TigreGotico/tugatagger/tree/0.5.0a1) (2026-12-03)
 
