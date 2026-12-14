@@ -98,10 +98,13 @@ def row(name, config, size, auto):
 def data_terms(folders):
     """One line for each distinct data term, then each distinct non-commercial note."""
     terms = {}
+    base_models = {}
     notes = {}
     for name, (config, _) in folders.items():
         for dataset, term in config["data_terms"].items():
-            if dataset != "non_commercial_note":
+            if dataset == "base_model":
+                base_models.setdefault(term, []).append(name)
+            elif dataset != "non_commercial_note":
                 terms.setdefault(dataset, term)
         note = config["data_terms"].get("non_commercial_note")
         if note:
@@ -109,6 +112,8 @@ def data_terms(folders):
     lines = ["## Data terms", "",
              "The terms of each training corpus, as the `data_terms` of each `tagger.json` records them:", ""]
     lines += [f"- {dataset}: {term}" for dataset, term in terms.items()]
+    lines += ["", "The licence of the base model of each fine-tuned folder:", ""]
+    lines += [f"- {term}: {len(names)} folders" for term, names in base_models.items()]
     lines += ["", "A model that trained on a corpus with non-commercial or unverified commercial terms carries a "
               "`non_commercial_note`. The folders of each note:", ""]
     for note, names in notes.items():

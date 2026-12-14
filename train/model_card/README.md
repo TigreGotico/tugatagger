@@ -79,7 +79,6 @@ treebank, marked `*` in the header). "Auto" marks a folder of `tugatagger.DEFAUL
 The terms of each training corpus, as the `data_terms` of each `tagger.json` records them:
 
 - bosque: CC BY-SA 4.0
-- base_model: MIT (neuralmind/bert-base-portuguese-cased)
 - gsd: CC BY-SA 4.0
 - cintil: CC BY-NC-ND 4.0
 - petrogold: CC BY-SA 4.0
@@ -90,6 +89,10 @@ The terms of each training corpus, as the `data_terms` of each `tagger.json` rec
 - macmorpho: Distributed with permission of NILC through the NLTK package. Commercial terms unverified
 - tycho: Academic and pedagogic use only, no commercial use, no redistribution (Tycho Brahe terms of use)
 - cordial-sin: CC BY-NC-ND 4.0 (stated in the XML of the corpus). Evaluate only, never redistribute
+
+The licence of the base model of each fine-tuned folder:
+
+- MIT (neuralmind/bert-base-portuguese-cased): 14 folders
 
 A model that trained on a corpus with non-commercial or unverified commercial terms carries a `non_commercial_note`. The folders of each note:
 

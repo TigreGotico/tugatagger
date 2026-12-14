@@ -38,3 +38,21 @@ def test_card_rows_and_terms(tmp_path, monkeypatch):
     assert "| `other` | `window-v1` | no | 1.0 MB | 90.00 | gsd 91.00 |  |  |" in card
     assert "- tycho: no commercial use" in card
     assert f"- Check tycho before commercial use.\n  `{default}`" in card
+
+
+def test_every_default_model_row_is_marked(tmp_path, monkeypatch):
+    snapshot = tmp_path / "snap"
+    snapshot.mkdir()
+    monkeypatch.setattr(tugatagger, "DEFAULT_MODELS", PUBLISHED_DEFAULT_MODELS)
+    for folder, _ in PUBLISHED_DEFAULT_MODELS:
+        make_folder(snapshot, folder, {"name": "window-v1", "params": {}}, 1_000_000, 90.0,
+                    {"gsd": {"accuracy": 91.0, "in_domain": False}},
+                    {"bosque": "CC BY-SA 4.0", "base_model": "MIT (some/base-model)"})
+    out = tmp_path / "README.md"
+    monkeypatch.setattr("sys.argv", ["write_model_card", "--snapshot", str(snapshot), "--out", str(out)])
+    write_model_card.main()
+    card = out.read_text(encoding="utf-8")
+    rows = [line for line in card.splitlines() if line.startswith("| `")]
+    assert len(rows) == 3 and all(line.endswith("| yes |") for line in rows)
+    assert "- base_model:" not in card
+    assert "- MIT (some/base-model): 3 folders" in card
