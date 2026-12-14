@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.19.0a1](https://github.com/TigreGotico/tugatagger/tree/3.19.0a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.18.1a1...3.19.0a1)
+
+**Merged pull requests:**
+
+- feat\(space\): run the tugamorph models in the browser with Pyodide [\#166](https://github.com/TigreGotico/tugatagger/pull/166) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.18.1a1](https://github.com/TigreGotico/tugatagger/tree/3.18.1a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.18.0a1...3.18.1a1)
