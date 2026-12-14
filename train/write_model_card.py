@@ -9,12 +9,16 @@ Every number of the card comes from a tagger.json or a file size.
 import argparse
 import json
 import os
+import re
 
 from tugatagger import DEFAULT_MODELS
 
 REPO = "TigreGotico/tugatagger-models"
+# A term that limits commercial use, derivatives or redistribution, or that is unverified.
+RESTRICTED = re.compile(r"-NC|-ND|no commercial|no redistribution|never redistribute|academic|unverified", re.I)
 HEADER = """---
-license: cc-by-sa-4.0
+license: other
+license_name: per-folder-data-terms
 language: pt
 library_name: onnx
 pipeline_tag: token-classification
@@ -82,7 +86,7 @@ def load_hub(revision):
 
 
 def megabytes(size):
-    return f"{size / 1e6:.1f} MB"
+    return f"{size / 2**20:.1f} MB"
 
 
 def row(name, config, size, auto):
@@ -95,29 +99,36 @@ def row(name, config, size, auto):
             f"| {metrics['upos_dev_macro']:.2f} | {out} | {inside} | {'yes' if auto else ''} |")
 
 
+def restricted_datasets(config):
+    """The trained datasets of a folder whose terms limit commercial use, derivatives or redistribution."""
+    return {dataset: term for dataset, term in config["data_terms"].items()
+            if dataset != "base_model" and RESTRICTED.search(term)}
+
+
 def data_terms(folders):
-    """One line for each distinct data term, then each distinct non-commercial note."""
+    """Every corpus term, the base model licence, and the folders that trained on a restricted corpus."""
     terms = {}
     base_models = {}
-    notes = {}
+    groups = {}
     for name, (config, _) in folders.items():
         for dataset, term in config["data_terms"].items():
             if dataset == "base_model":
                 base_models.setdefault(term, []).append(name)
-            elif dataset != "non_commercial_note":
+            else:
                 terms.setdefault(dataset, term)
-        note = config["data_terms"].get("non_commercial_note")
-        if note:
-            notes.setdefault(note, []).append(name)
+        restricted = tuple(restricted_datasets(config))
+        if restricted:
+            groups.setdefault(restricted, []).append(name)
     lines = ["## Data terms", "",
+             "The licence of a folder is the terms of its training data, so the card names no single licence. "
              "The terms of each training corpus, as the `data_terms` of each `tagger.json` records them:", ""]
     lines += [f"- {dataset}: {term}" for dataset, term in terms.items()]
     lines += ["", "The licence of the base model of each fine-tuned folder:", ""]
     lines += [f"- {term}: {len(names)} folders" for term, names in base_models.items()]
-    lines += ["", "A model that trained on a corpus with non-commercial or unverified commercial terms carries a "
-              "`non_commercial_note`. The folders of each note:", ""]
-    for note, names in notes.items():
-        lines += [f"- {note}", "  " + ", ".join(f"`{n}`" for n in names)]
+    lines += ["", "A folder that trained on a corpus with a non-commercial, no-derivatives, no-redistribution, "
+              "academic-only or unverified term, with that corpus:", ""]
+    for datasets, names in groups.items():
+        lines += [f"- {', '.join(datasets)}: " + ", ".join(f"`{n}`" for n in names)]
     return "\n".join(lines) + "\n"
 
 
