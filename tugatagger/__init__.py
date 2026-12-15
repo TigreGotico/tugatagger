@@ -20,7 +20,7 @@ __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 LOG = logging.getLogger("tugatagger")
 
 # The models that `auto` tries in order, as (folder of TigreGotico/tugatagger-models, pinned commit of its main
-# branch): a BERTimbau int8 model (104 MB), a morph-v1 model (needs tugamorph), then a window-v1 model.
+# branch): two BERTimbau int8 models (104 MB, then 171 MB), a morph-v1 model (needs tugamorph), then a window-v1 model.
 _MODELS_COMMIT = "a1f5c845e91182a577bad405d61fe810307c4055"
 DEFAULT_MODELS: List[Tuple[str, str]] = [
     ("bertimbau-base-ud-equal-int8", _MODELS_COMMIT),
