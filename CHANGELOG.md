@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.19.1a1](https://github.com/TigreGotico/tugatagger/tree/3.19.1a1) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.19.0a1...3.19.1a1)
+
+**Merged pull requests:**
+
+- fix: make bertimbau-base-ud-equal-int8 the first default again \(reduce\_range pin\) [\#170](https://github.com/TigreGotico/tugatagger/pull/170) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.19.0a1](https://github.com/TigreGotico/tugatagger/tree/3.19.0a1) (2026-12-14)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.18.1a1...3.19.0a1)
@@ -403,10 +411,6 @@
 ## [0.6.3a1](https://github.com/TigreGotico/tugatagger/tree/0.6.3a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.2a2...0.6.3a1)
-
-**Merged pull requests:**
-
-- fix: a capitalised ambiguous word keeps PROPN [\#49](https://github.com/TigreGotico/tugatagger/pull/49) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.6.2a2](https://github.com/TigreGotico/tugatagger/tree/0.6.2a2) (2026-12-04)
 
