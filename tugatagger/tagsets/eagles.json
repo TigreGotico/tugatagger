@@ -1,0 +1,103 @@
+{
+  "tagset": "eagles",
+  "name": "EAGLES-style positional tags as used by the FreeLing Portuguese tagset",
+  "sources": {
+    "positions": "freeling_tagset_pt.html: the attribute tables of each part of speech",
+    "ud_features": "ud_u/feat_<Feature>.html and ud_pt/feat_Degree.html"
+  },
+  "length": {"A": 7, "C": 2, "D": 6, "I": 1, "N": 7, "P": 7, "R": 2, "S": 2, "V": 7, "W": 1, "Z": 2},
+  "categories": {
+    "A": {"upos": "ADJ", "positions": [
+      {"name": "type", "values": {
+        "Q": {"feats": {}},
+        "O": {"feats": {"NumType": "Ord"}},
+        "P": {"feats": {"Poss": "Yes"}}}},
+      {"name": "degree", "values": {"S": {"feats": {"Degree": "Abs"}}}},
+      {"name": "gen", "values": {"F": {"feats": {"Gender": "Fem"}}, "M": {"feats": {"Gender": "Masc"}}}},
+      {"name": "num", "values": {"S": {"feats": {"Number": "Sing"}}, "P": {"feats": {"Number": "Plur"}}}},
+      {"name": "possessorpers", "values": {"1": {"feats": {"Person[psor]": "1"}}, "2": {"feats": {"Person[psor]": "2"}}, "3": {"feats": {"Person[psor]": "3"}}}},
+      {"name": "possessornum", "values": {"S": {"feats": {"Number[psor]": "Sing"}}, "P": {"feats": {"Number[psor]": "Plur"}}}}]},
+    "C": {"positions": [
+      {"name": "type", "values": {
+        "C": {"upos": "CCONJ", "feats": {}},
+        "S": {"upos": "SCONJ", "feats": {}}}}]},
+    "D": {"upos": "DET", "positions": [
+      {"name": "type", "values": {
+        "A": {"feats": {"PronType": "Art"}},
+        "D": {"feats": {"PronType": "Dem"}},
+        "E": {"feats": {"PronType": "Exc"}},
+        "I": {"feats": {"PronType": "Ind"}},
+        "T": {"feats": {"PronType": "Int"}},
+        "N": {"feats": {"NumType": "Card"}},
+        "P": {"feats": {"PronType": "Prs", "Poss": "Yes"}}}},
+      {"name": "person", "values": {"1": {"feats": {"Person": "1"}}, "2": {"feats": {"Person": "2"}}, "3": {"feats": {"Person": "3"}}}},
+      {"name": "gen", "values": {"F": {"feats": {"Gender": "Fem"}}, "M": {"feats": {"Gender": "Masc"}}}},
+      {"name": "num", "values": {"S": {"feats": {"Number": "Sing"}}, "P": {"feats": {"Number": "Plur"}}}},
+      {"name": "possessornum", "values": {"S": {"feats": {"Number[psor]": "Sing"}}, "P": {"feats": {"Number[psor]": "Plur"}}}}]},
+    "I": {"upos": "INTJ", "positions": []},
+    "N": {"positions": [
+      {"name": "type", "values": {
+        "C": {"upos": "NOUN", "feats": {}},
+        "P": {"upos": "PROPN", "feats": {}}}},
+      {"name": "gen", "values": {"F": {"feats": {"Gender": "Fem"}}, "M": {"feats": {"Gender": "Masc"}}}},
+      {"name": "num", "values": {"S": {"feats": {"Number": "Sing"}}, "P": {"feats": {"Number": "Plur"}}}},
+      {"name": "neclass", "values": {}},
+      {"name": "nesubclass", "values": {}},
+      {"name": "degree", "values": {"A": {"feats": {"Degree": "Aug"}}, "D": {"feats": {"Degree": "Dim"}}}}]},
+    "P": {"upos": "PRON", "positions": [
+      {"name": "type", "values": {
+        "P": {"feats": {"PronType": "Prs"}},
+        "D": {"feats": {"PronType": "Dem"}},
+        "E": {"feats": {"PronType": "Exc"}},
+        "I": {"feats": {"PronType": "Ind"}},
+        "T": {"feats": {"PronType": "Int"}},
+        "R": {"feats": {"PronType": "Rel"}},
+        "N": {"feats": {"NumType": "Card"}}}},
+      {"name": "person", "values": {"1": {"feats": {"Person": "1"}}, "2": {"feats": {"Person": "2"}}, "3": {"feats": {"Person": "3"}}}},
+      {"name": "gen", "values": {"F": {"feats": {"Gender": "Fem"}}, "M": {"feats": {"Gender": "Masc"}}}},
+      {"name": "num", "values": {"S": {"feats": {"Number": "Sing"}}, "P": {"feats": {"Number": "Plur"}}}},
+      {"name": "case", "values": {
+        "N": {"feats": {"Case": "Nom"}},
+        "A": {"feats": {"Case": "Acc"}},
+        "D": {"feats": {"Case": "Dat"}}}}]},
+    "R": {"upos": "ADV", "positions": [
+      {"name": "type", "values": {"G": {"feats": {}}, "N": {"feats": {"Polarity": "Neg"}}}}]},
+    "S": {"upos": "ADP", "positions": [
+      {"name": "type", "values": {"P": {"feats": {}}}}]},
+    "V": {"positions": [
+      {"name": "type", "values": {
+        "M": {"upos": "VERB", "feats": {}},
+        "A": {"upos": "AUX", "feats": {}}}},
+      {"name": "mood", "values": {
+        "I": {"feats": {"VerbForm": "Fin", "Mood": "Ind"}},
+        "S": {"feats": {"VerbForm": "Fin", "Mood": "Sub"}},
+        "M": {"feats": {"VerbForm": "Fin", "Mood": "Imp"}},
+        "P": {"feats": {"VerbForm": "Part"}},
+        "G": {"feats": {"VerbForm": "Ger"}},
+        "N": {"feats": {"VerbForm": "Inf"}}}},
+      {"name": "tense", "values": {
+        "P": {"feats": {"Tense": "Pres"}},
+        "I": {"feats": {"Tense": "Imp"}},
+        "F": {"feats": {"Tense": "Fut"}},
+        "S": {"feats": {"Tense": "Past"}},
+        "C": {"feats": {"Mood": "Cnd"}},
+        "M": {"feats": {"Tense": "Pqp"}}}},
+      {"name": "person", "values": {"1": {"feats": {"Person": "1"}}, "2": {"feats": {"Person": "2"}}, "3": {"feats": {"Person": "3"}}}},
+      {"name": "num", "values": {"S": {"feats": {"Number": "Sing"}}, "P": {"feats": {"Number": "Plur"}}}},
+      {"name": "gen", "values": {"F": {"feats": {"Gender": "Fem"}}, "M": {"feats": {"Gender": "Masc"}}}}]},
+    "Z": {"upos": "NUM", "positions": [
+      {"name": "type", "values": {}}], "feats": {"NumType": "Card"}}
+  },
+  "punctuation": {
+    "source": "freeling_tagset_pt.html: Non-positional tags, punctuation",
+    "tags": ["Fd", "Fc", "Flt", "Fla", "Fs", "Fat", "Faa", "Fg", "Fz", "Fpt", "Fpa", "Ft", "Fp", "Fit", "Fia", "Fe", "Frc", "Fra", "Fx", "Fh", "Fct", "Fca"]
+  },
+  "lossy": [
+    "Adjective type Q, degree V (evaluative), gender C (common) and number N (invariable) have no UD value in the saved pages, so they convert to no feature and cannot be rebuilt.",
+    "Verb type S (semiauxiliary) has no UPOS in the saved pages and converts to VERB.",
+    "Verb tense C (conditional) becomes Mood=Cnd, which replaces Mood=Ind or Mood=Sub: the mood position is lost on the way back.",
+    "Pronoun case O (oblique), pronoun polite, noun neclass and date tags (W) have no UD value in the saved pages and convert to no feature.",
+    "Numeral determiner and numeral pronoun type N convert to NumType=Card, and Z (number) is Card without type: the partitive, currency, ratio and unit types are lost.",
+    "Punctuation tags all convert to PUNCT, and the punctuation kind is lost."
+  ]
+}

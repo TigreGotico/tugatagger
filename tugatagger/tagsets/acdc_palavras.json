@@ -1,0 +1,109 @@
+{
+ "tagset": "acdc_palavras",
+ "name": "AC/DC pos attribute (PALAVRAS word classes) to UD UPOS",
+ "sources": {
+  "word_classes": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+ },
+ "split": "The pos value is the word class, then sub-class marks joined by '_' (ADJ_n_NUMord, DET_arti). The base is the part before the first '_'. A value with '+' joins a contraction or a verb with clitics",
+ "punctuation": {
+  "rule": "A token with no letter or digit is PUNCT. The saved page names no pos value for punctuation, and VISL (visl/portsymbol.html) marks non-word items with '$'"
+ },
+ "rows": [
+  {
+   "tag": "N",
+   "upos": "NOUN",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "PROP",
+   "upos": "PROPN",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "SPEC",
+   "upos": [
+    "PRON",
+    "DET"
+   ],
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)",
+   "note": "Specifier: pronoun or adjective, form dependent"
+  },
+  {
+   "tag": "DET",
+   "upos": [
+    "DET",
+    "PRON"
+   ],
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)",
+   "note": "Determiner: article, pronoun or adjective, form dependent"
+  },
+  {
+   "tag": "PERS",
+   "upos": "PRON",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "ADJ",
+   "upos": "ADJ",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "ADV",
+   "upos": "ADV",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "V",
+   "upos": [
+    "VERB",
+    "AUX"
+   ],
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)",
+   "note": "The page does not mark auxiliaries"
+  },
+  {
+   "tag": "NUM",
+   "upos": "NUM",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "KS",
+   "upos": "SCONJ",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "KC",
+   "upos": "CCONJ",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "PRP",
+   "upos": "ADP",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  },
+  {
+   "tag": "IN",
+   "upos": "INTJ",
+   "source": "acdc_palavras/acdc_anotacao.html, 'Informacao presente no atributo pos' (table of word classes)"
+  }
+ ],
+ "gaps": [
+  {
+   "tag": "EC",
+   "reason": "Prefix: no UD class"
+  },
+  {
+   "tag": "values with +",
+   "reason": "The page joins contractions and verbs with clitics in the lemma and tense attributes. One token holds two UD words, so no single UPOS fits"
+  },
+  {
+   "tag": "punctuation",
+   "reason": "The saved page names no pos value for punctuation: the reader uses the token text"
+  }
+ ],
+ "lossy": [
+  "UPOS only: temcagr, pessnum and gen are not converted.",
+  "SPEC, DET and V convert to a set of accepted UPOS values and the first value is the default on conversion to UD.",
+  "Many UD classes have one class here only through sub-class marks, so UD to AC/DC returns the word class only."
+ ]
+}

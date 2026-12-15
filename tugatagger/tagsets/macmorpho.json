@@ -1,0 +1,155 @@
+{
+ "tagset": "macmorpho",
+ "name": "Mac-Morpho to UD UPOS",
+ "sources": {
+  "upos": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+ },
+ "strip": {
+  "after": "|",
+  "note": "A sub-tag after | (N|AP, PREP|+) is not defined in the saved documentation, so the base tag is used"
+ },
+ "punctuation": {
+  "rule": "A token that has no letter or digit and whose tag equals the token is PUNCT",
+  "source": "fonseca2015_jbcs.pdf p. 3: 'there are also 19 punctuation tags, not displayed in the table'"
+ },
+ "rows": [
+  {
+   "tag": "ADJ",
+   "upos": "ADJ",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "ADV",
+   "upos": "ADV",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "ADV-KS-REL",
+   "upos": "ADV",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "ART",
+   "upos": "DET",
+   "source": "judgement",
+   "note": "Table 1 says only \"Article\". UD uses DET for articles"
+  },
+  {
+   "tag": "CUR",
+   "upos": "SYM",
+   "source": "judgement",
+   "note": "Table 1 says only \"Currency\". Currency signs are SYM in UD"
+  },
+  {
+   "tag": "IN",
+   "upos": "INTJ",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "KC",
+   "upos": "CCONJ",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "KS",
+   "upos": "SCONJ",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "N",
+   "upos": "NOUN",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "NPROP",
+   "upos": "PROPN",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "NUM",
+   "upos": "NUM",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "PREP",
+   "upos": "ADP",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "PROPESS",
+   "upos": "PRON",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "PROSUB",
+   "upos": "PRON",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "PRO-KS-REL",
+   "upos": "PRON",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "VAUX",
+   "upos": "AUX",
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)"
+  },
+  {
+   "tag": "PROADJ",
+   "upos": [
+    "DET",
+    "PRON"
+   ],
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)",
+   "note": "Table 1 defines it as an adjective pronoun: a pronoun used before a noun"
+  },
+  {
+   "tag": "ADV-KS",
+   "upos": [
+    "ADV",
+    "SCONJ"
+   ],
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)",
+   "note": "Table 1 defines it as a subordinating connective adverb"
+  },
+  {
+   "tag": "PRO-KS",
+   "upos": [
+    "PRON",
+    "SCONJ"
+   ],
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)",
+   "note": "Table 1 defines it as a subordinating connective pronoun"
+  },
+  {
+   "tag": "PCP",
+   "upos": [
+    "VERB",
+    "ADJ"
+   ],
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)",
+   "note": "Table 1 defines it as participle"
+  },
+  {
+   "tag": "V",
+   "upos": [
+    "VERB",
+    "AUX"
+   ],
+   "source": "macmorpho/fonseca2015_jbcs.pdf, Table 1 (p. 3)",
+   "note": "The paper states that V also marks auxiliary uses (page 4)"
+  }
+ ],
+ "gaps": [
+  {
+   "tag": "PDEN",
+   "reason": "Table 1 defines it as denotative word, with no UD class in the saved pages"
+  }
+ ],
+ "lossy": [
+  "UPOS only: Mac-Morpho has no morphological features.",
+  "ADV-KS, PRO-KS, PROADJ, PCP and V convert to a set of accepted UPOS values and the first value is the default on conversion to UD.",
+  "The revised corpus merges tags (fonseca2015_jbcs.pdf); this table covers the 22 original tags."
+ ]
+}

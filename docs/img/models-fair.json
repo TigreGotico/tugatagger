@@ -1,0 +1,88 @@
+{
+ "models": [
+  "rules+tugamorph+lexicon",
+  "brill",
+  "onnx:linearsvc-morph-v1-clean",
+  "onnx:nupyml-perceptron-morph-v1-clean",
+  "onnx:bilstm-morph-v1-clean",
+  "onnx:bertimbau-base-ud-equal",
+  "spacy",
+  "stanza"
+ ],
+ "family": {
+  "rules+tugamorph+lexicon": "rules",
+  "brill": "brill",
+  "onnx:linearsvc-morph-v1-clean": "linearsvc",
+  "onnx:nupyml-perceptron-morph-v1-clean": "nupyml",
+  "onnx:bilstm-morph-v1-clean": "bilstm",
+  "onnx:bertimbau-base-ud-equal": "bertimbau",
+  "spacy": "spacy",
+  "stanza": "stanza"
+ },
+ "datasets": [
+  "pud",
+  "pprincipe",
+  "cintil",
+  "cordial-sin"
+ ],
+ "accuracy": {
+  "rules+tugamorph+lexicon": [
+   81.7,
+   83.45,
+   83.12,
+   82.8
+  ],
+  "brill": [
+   85.47,
+   86.66,
+   88.93,
+   80.69
+  ],
+  "onnx:linearsvc-morph-v1-clean": [
+   92.27,
+   95.29,
+   94.63,
+   89.9
+  ],
+  "onnx:nupyml-perceptron-morph-v1-clean": [
+   92.43,
+   95.45,
+   94.5,
+   89.96
+  ],
+  "onnx:bilstm-morph-v1-clean": [
+   92.66,
+   96.89,
+   94.34,
+   89.5
+  ],
+  "onnx:bertimbau-base-ud-equal": [
+   93.21,
+   98.23,
+   94.52,
+   89.49
+  ],
+  "spacy": [
+   91.42,
+   92.02,
+   93.4,
+   86.75
+  ],
+  "stanza": [
+   92.04,
+   95.15,
+   94.18,
+   87.85
+  ]
+ },
+ "macro": {
+  "rules+tugamorph+lexicon": 82.77,
+  "brill": 85.44,
+  "onnx:linearsvc-morph-v1-clean": 93.02,
+  "onnx:nupyml-perceptron-morph-v1-clean": 93.09,
+  "onnx:bilstm-morph-v1-clean": 93.35,
+  "onnx:bertimbau-base-ud-equal": 93.86,
+  "spacy": 90.9,
+  "stanza": 92.31
+ }
+}

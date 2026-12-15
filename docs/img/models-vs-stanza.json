@@ -1,0 +1,77 @@
+{
+ "model": "onnx:bertimbau-base-ud-equal",
+ "reference": "stanza",
+ "datasets": [
+  "pud",
+  "pprincipe",
+  "cintil"
+ ],
+ "tags": [
+  "NOUN",
+  "DET",
+  "ADP",
+  "PUNCT",
+  "VERB",
+  "PROPN",
+  "ADJ",
+  "ADV",
+  "PRON",
+  "AUX",
+  "CCONJ",
+  "NUM",
+  "SCONJ",
+  "INTJ"
+ ],
+ "family": {
+  "onnx:bertimbau-base-ud-equal": "bertimbau",
+  "stanza": "stanza"
+ },
+ "tokens": {
+  "NOUN": 21907,
+  "DET": 18719,
+  "ADP": 18277,
+  "PUNCT": 16251,
+  "VERB": 12095,
+  "PROPN": 7742,
+  "ADJ": 6586,
+  "ADV": 5461,
+  "PRON": 5202,
+  "AUX": 3410,
+  "CCONJ": 2772,
+  "NUM": 2118,
+  "SCONJ": 1773,
+  "INTJ": 125
+ },
+ "model_recall": {
+  "NOUN": 95.88,
+  "DET": 95.41,
+  "ADP": 94.99,
+  "PUNCT": 99.94,
+  "VERB": 94.54,
+  "PROPN": 96.9,
+  "ADJ": 90.72,
+  "ADV": 93.04,
+  "PRON": 80.64,
+  "AUX": 90.23,
+  "CCONJ": 99.31,
+  "NUM": 97.21,
+  "SCONJ": 83.76,
+  "INTJ": 35.2
+ },
+ "stanza_recall": {
+  "NOUN": 95.68,
+  "DET": 95.52,
+  "ADP": 91.81,
+  "PUNCT": 99.95,
+  "VERB": 94.52,
+  "PROPN": 96.9,
+  "ADJ": 88.4,
+  "ADV": 91.05,
+  "PRON": 78.99,
+  "AUX": 90.23,
+  "CCONJ": 98.27,
+  "NUM": 94.95,
+  "SCONJ": 81.44,
+  "INTJ": 34.4
+ }
+}

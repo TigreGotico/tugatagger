@@ -1,0 +1,243 @@
+{
+ "tagset": "cintil",
+ "name": "CINTIL POS tagset to UD UPOS",
+ "sources": {
+  "upos": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)",
+  "tags": "cintil/cintil-concordancer.html (POS tables)"
+ },
+ "strip": {
+  "pattern": "^L([A-Z]+)\\d+$",
+  "note": "A token of a multiword expression LPOSn converts as POS (ud-portuguese.pdf, after Table 3)"
+ },
+ "rows": [
+  {
+   "tag": "ADJ",
+   "upos": "ADJ",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "ORD",
+   "upos": "ADJ",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "PREP",
+   "upos": "ADP",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "ADV",
+   "upos": "ADV",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "VAUX",
+   "upos": "AUX",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "VAUXGER",
+   "upos": "AUX",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "VAUXINF",
+   "upos": "AUX",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "CJ",
+   "upos": [
+    "CCONJ",
+    "SCONJ"
+   ],
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)",
+   "note": "The table marks CJ as depending on the word form; CCONJ for coordinating words, SCONJ for subordinating words"
+  },
+  {
+   "tag": "DA",
+   "upos": "DET",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "DEM",
+   "upos": "DET",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "IA",
+   "upos": "DET",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "QNT",
+   "upos": "DET",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "UM",
+   "upos": [
+    "DET",
+    "NUM"
+   ],
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)",
+   "note": "The table lists UM under DET; the CINTIL-UD paper notes UM needed manual resolution, so both values are accepted"
+  },
+  {
+   "tag": "DM",
+   "upos": "INTJ",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "ITJ",
+   "upos": "INTJ",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "CN",
+   "upos": "NOUN",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "EOE",
+   "upos": "NOUN",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "MGT",
+   "upos": "NOUN",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "MTH",
+   "upos": "NOUN",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "PADR",
+   "upos": "NOUN",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "STT",
+   "upos": "NOUN",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "WD",
+   "upos": "NOUN",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "CARD",
+   "upos": "NUM",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "DFR",
+   "upos": "NUM",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "DGT",
+   "upos": "NUM",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "DGTR",
+   "upos": "NUM",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "CL",
+   "upos": "PRON",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "IND",
+   "upos": "PRON",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "INT",
+   "upos": "PRON",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "POSS",
+   "upos": "PRON",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "PRS",
+   "upos": "PRON",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "REL",
+   "upos": "PRON",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "PNM",
+   "upos": "PROPN",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "PNT",
+   "upos": "PUNCT",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "LTR",
+   "upos": "SYM",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "SYB",
+   "upos": "SYM",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "TERMN",
+   "upos": "SYM",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "GER",
+   "upos": "VERB",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "INF",
+   "upos": "VERB",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "PPA",
+   "upos": "VERB",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "PPT",
+   "upos": "VERB",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  },
+  {
+   "tag": "V",
+   "upos": "VERB",
+   "source": "cintil/ud-portuguese.pdf, Table 3 (Appendix: POS mappings, PDF page 7)"
+  }
+ ],
+ "gaps": [
+  {
+   "tag": "inflection tags",
+   "reason": "The inflection tables of cintil-concordancer.html are not mapped to UD features in this version"
+  }
+ ],
+ "lossy": [
+  "UPOS only: CINTIL inflection is not converted.",
+  "CJ and UM convert to a set of accepted UPOS values and the first value is the default on conversion to UD.",
+  "Many CINTIL tags share one UPOS (for example CN, EOE, MGT, MTH, PADR, STT and WD are all NOUN), so UD to CINTIL cannot be rebuilt."
+ ]
+}

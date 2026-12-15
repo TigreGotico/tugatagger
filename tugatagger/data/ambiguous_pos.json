@@ -1,0 +1,192 @@
+{
+ "para": {
+  "upos": [
+   "ADP",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "pelo": {
+  "upos": [
+   "ADP",
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "tola": {
+  "upos": [
+   "NOUN",
+   "ADJ"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "seco": {
+  "upos": [
+   "ADJ",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "acordo": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "acerto": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "cerro": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "choro": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "colher": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "começo": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "conserto": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "coro": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "corte": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "forma": {
+  "upos": [
+   "VERB",
+   "NOUN"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "gozo": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "gosto": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "jogo": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "molho": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "olho": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "rego": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "sede": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "sobre": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "torre": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "transtorno": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "peso": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "porto": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ },
+ "posto": {
+  "upos": [
+   "NOUN",
+   "VERB"
+  ],
+  "source": "tugalex heterophonic_homographs.csv at commit 0062cf462aee9cd412e68039cc069c77fa6ac069 (TigreGotico/tugalex); no upstream source column"
+ }
+}

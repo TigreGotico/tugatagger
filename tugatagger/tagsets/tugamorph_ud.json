@@ -1,0 +1,60 @@
+{
+ "tagset": "tugamorph_ud",
+ "name": "tugamorph verbal analysis (tense_mood, person, number) to UD FEATS",
+ "sources": {
+  "Tense": "ud_u/feat_Tense.html",
+  "Mood": "ud_u/feat_Mood.html",
+  "VerbForm": "ud_u/feat_VerbForm.html",
+  "Person": "ud_u/feat_Person.html",
+  "Number": "ud_u/feat_Number.html",
+  "Gender": "ud_u/feat_Gender.html"
+ },
+ "tense_mood": [
+  {"tense_mood": "pres_ind", "feats": {"Mood": "Ind", "Tense": "Pres", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Mood.html Ind; feat_Tense.html Pres; feat_VerbForm.html Fin"},
+  {"tense_mood": "pret_perf", "feats": {"Mood": "Ind", "Tense": "Past", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Tense.html Past (preterite); feat_Mood.html Ind; feat_VerbForm.html Fin"},
+  {"tense_mood": "imperf", "feats": {"Mood": "Ind", "Tense": "Imp", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Tense.html Imp (imperfect); feat_Mood.html Ind; feat_VerbForm.html Fin"},
+  {"tense_mood": "fut_ind", "feats": {"Mood": "Ind", "Tense": "Fut", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Tense.html Fut; feat_Mood.html Ind; feat_VerbForm.html Fin"},
+  {"tense_mood": "conditional", "feats": {"Mood": "Cnd", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Mood.html Cnd; feat_VerbForm.html Fin"},
+  {"tense_mood": "subj_pres", "feats": {"Mood": "Sub", "Tense": "Pres", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Mood.html Sub; feat_Tense.html Pres; feat_VerbForm.html Fin"},
+  {"tense_mood": "subj_imperf", "feats": {"Mood": "Sub", "Tense": "Imp", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Mood.html Sub; feat_Tense.html Imp; feat_VerbForm.html Fin"},
+  {"tense_mood": "subj_fut", "feats": {"Mood": "Sub", "Tense": "Fut", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Mood.html Sub; feat_Tense.html Fut; feat_VerbForm.html Fin"},
+  {"tense_mood": "imperf_subj_fut", "feats": {"Mood": "Ind", "Tense": "Pqp", "VerbForm": "Fin"},
+   "source": "ud_u/feat_Tense.html Pqp (pluperfect); feat_Mood.html Ind; feat_VerbForm.html Fin",
+   "note": "The one-word Portuguese pluperfect (quisera). It is the only tugamorph value that reads as a pluperfect"},
+  {"tense_mood": "infinitive", "feats": {"VerbForm": "Inf"},
+   "source": "ud_u/feat_VerbForm.html Inf"},
+  {"tense_mood": "inf_pessoal", "feats": {"VerbForm": "Inf"},
+   "source": "ud_u/feat_VerbForm.html Inf"},
+  {"tense_mood": "gerund", "feats": {"VerbForm": "Ger"},
+   "source": "ud_u/feat_VerbForm.html Ger"},
+  {"tense_mood": "participle", "feats": {"VerbForm": "Part"},
+   "source": "ud_u/feat_VerbForm.html Part",
+   "note": "The Portuguese treebanks give a past participle VerbForm=Part and no Tense"}
+ ],
+ "person": [
+  {"person": 1, "feats": {"Person": "1"}, "source": "ud_u/feat_Person.html 1"},
+  {"person": 2, "feats": {"Person": "2"}, "source": "ud_u/feat_Person.html 2"},
+  {"person": 3, "feats": {"Person": "3"}, "source": "ud_u/feat_Person.html 3"}
+ ],
+ "number": [
+  {"number": "sg", "feats": {"Number": "Sing"}, "source": "ud_u/feat_Number.html Sing"},
+  {"number": "pl", "feats": {"Number": "Plur"}, "source": "ud_u/feat_Number.html Plur"},
+  {"number": "msg", "feats": {"Gender": "Masc", "Number": "Sing"}, "source": "ud_u/feat_Gender.html Masc; feat_Number.html Sing"},
+  {"number": "mpl", "feats": {"Gender": "Masc", "Number": "Plur"}, "source": "ud_u/feat_Gender.html Masc; feat_Number.html Plur"},
+  {"number": "fsg", "feats": {"Gender": "Fem", "Number": "Sing"}, "source": "ud_u/feat_Gender.html Fem; feat_Number.html Sing"},
+  {"number": "fpl", "feats": {"Gender": "Fem", "Number": "Plur"}, "source": "ud_u/feat_Gender.html Fem; feat_Number.html Plur"}
+ ],
+ "lossy": [
+  "tugamorph reads no imperative, so Mood=Imp is never produced",
+  "tugamorph gives gender only through the number of a participle (msg, fsg, mpl, fpl), so nouns and adjectives get no Gender or Number",
+  "Aspect, Voice, Polarity and PronType are not produced"
+ ]
+}
