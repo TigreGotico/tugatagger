@@ -1,6 +1,6 @@
 {
- "tugatagger": "3.17.1a2",
- "revision": "0f311a979872e01dc2256b3c29adec212789ccc3",
+ "tugatagger": "3.19.0a1",
+ "revision": "a1f5c845e91182a577bad405d61fe810307c4055",
  "window_model": "linearsvc-window-v1-clean-2e16-int16",
  "bert_model": "bertimbau-base-ud-int8",
  "python_models": [
@@ -5238,7 +5238,7 @@
      "VERB",
      "ADP",
      "PROPN",
-     "ADP",
+     "ADV",
      "ADP",
      "NOUN",
      "PUNCT"
@@ -20707,7 +20707,7 @@
     ],
     [
      "pas",
-     "PROPN"
+     "X"
     ],
     [
      ":",
@@ -21934,7 +21934,7 @@
      "VERB",
      "PUNCT",
      "VERB",
-     "PRON",
+     "ADJ",
      "PUNCT"
     ],
     "bilstm-morph-v1-clean-int8": [

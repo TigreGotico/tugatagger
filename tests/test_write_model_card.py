@@ -64,9 +64,9 @@ def test_every_default_model_row_is_marked(tmp_path, monkeypatch):
     write_model_card.main()
     card = out.read_text(encoding="utf-8")
     rows = [line for line in card.splitlines() if line.startswith("| `")]
-    assert len(rows) == 3 and all(line.endswith("| yes |") for line in rows)
+    assert len(rows) == 4 and all(line.endswith("| yes |") for line in rows)
     assert "- base_model:" not in card
-    assert "- MIT (some/base-model): 3 folders" in card
+    assert "- MIT (some/base-model): 4 folders" in card
 
 
 def test_flagged_folders_come_from_the_terms(tmp_path, monkeypatch):
