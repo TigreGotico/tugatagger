@@ -10,6 +10,10 @@ Each dataset gives a train, a dev and a test part:
 - A corpus that `benchmarks/run.py` scores on every n-th sentence uses the same rule for
   test (sentence index % n == 0), index % n == n // 2 for dev, and the rest for train.
 - A corpus that the benchmark scores whole (split "all") is test only.
+- The three bifonia sets group their rows by (word, sense). `bifonia-synth` has a train and a test
+  file: dev is every 10th row of each group of the train file. `bifonia-wild` and `bifonia-gold`
+  have one file: each group, ordered by `sentence_hash`, gives 20 % to test, 10 % to dev and the rest
+  to train (see `bifonia_split`).
 
 The leak guard drops from train and dev every sentence whose `sentence_key` is in the test
 part of any dataset, and an assertion checks that none is left. Train also drops each
@@ -21,7 +25,7 @@ import random
 from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional, Set, Tuple
 
-from benchmarks.datasets import DATASETS, UD_RELEASE, Dataset, load
+from benchmarks.datasets import DATASETS, UD_RELEASE, Dataset, bifonia_rows, load
 
 SEED = 13
 # The official CoNLL-U files of each UD treebank at UD_RELEASE.
@@ -73,6 +77,42 @@ def sentence_hash(words: List[str]) -> str:
     return hashlib.sha1(sentence_key(words).encode("utf-8")).hexdigest()
 
 
+BIFONIA = ("bifonia-synth", "bifonia-wild", "bifonia-gold")
+
+
+def bifonia_split(name: str, sentences: list) -> Dict[str, list]:
+    """Split the rows of a bifonia set by (word, sense) group. Equal input gives equal output.
+
+    synth: the rows of `test-*` ids are test, the 10th, 20th, ... row of each group of the rest is dev.
+    wild and gold: a group of n rows, ordered by sentence hash, gives the first (2n+5)//10 rows to test,
+    the next (n+5)//10 to dev and the rest to train. A group of one row is test, a group of two is test and train.
+    """
+    groups: Dict[Tuple[str, str], list] = {}
+    for s in sentences:
+        groups.setdefault(s.group, []).append(s)
+    out = {"train": [], "dev": [], "test": []}
+    for rows in groups.values():
+        if name == "bifonia-synth":
+            train = [s for s in rows if not s.sent_id.startswith("test-")]
+            out["test"] += [s for s in rows if s.sent_id.startswith("test-")]
+            out["dev"] += train[9::DEV_EVERY]
+            out["train"] += [s for i, s in enumerate(train) if i % DEV_EVERY != 9]
+            continue
+        n = len(rows)
+        tests = 1 if n == 1 else (2 * n + 5) // 10 or (1 if n == 2 else 0)
+        devs = 0 if n < 3 else (n + 5) // 10
+        rows = sorted(rows, key=lambda s: sentence_hash([t[0] for t in s.tokens]))
+        out["test"] += rows[:tests]
+        out["dev"] += rows[tests:tests + devs]
+        out["train"] += rows[tests + devs:]
+    return out
+
+
+def bifonia_sentences(ds: Dataset) -> Dict[str, list]:
+    """The train, dev and test `Sentence` objects of one bifonia set."""
+    return bifonia_split(ds.name, bifonia_rows(ds))
+
+
 def in_domain(dataset: str, treebanks) -> bool:
     return dataset in treebanks or SAME_CORPUS.get(dataset) in treebanks
 
@@ -104,6 +144,8 @@ def parts(ds: Dataset) -> Dict[str, List[Example]]:
             carved = slice_every(out["train"], DEV_EVERY)
             out["train"], out["dev"] = carved["train"] + carved["test"], carved["dev"]
         return {"train": [], "dev": [], **out}
+    if ds.name in BIFONIA:
+        return {part: examples(rows) for part, rows in bifonia_sentences(ds).items()}
     sentences = examples(ds.reader(ds))
     if ds.every == 1:
         return {"train": [], "dev": [], "test": sentences}

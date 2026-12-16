@@ -8,9 +8,11 @@ A corpus behind a registration or a click-through licence is never downloaded. I
 takes the directory from `TUGATAGGER_BENCH_<NAME>_DIR`, and the dataset is "data not
 available" while that variable is unset.
 """
+import functools
 import gzip
 import html
 import io
+import json
 import os
 import re
 import urllib.request
@@ -32,6 +34,9 @@ class Sentence:
     sent_id: str
     tokens: List[Token]
     tags: Tuple[str, ...] = ()  # native tag of each token, for corpora with a tagset
+    homograph: int = -1  # index of the homograph in `tokens` (bifonia sets), -1 when the row has none
+    pos: str = ""  # the UPOS of the homograph by the dataset; `A|B` accepts both
+    group: Tuple[str, str] = ("", "")  # (word, sense) of a bifonia row
 
 
 @dataclass(frozen=True)
@@ -364,6 +369,67 @@ def read_cordial_sin(ds: Dataset) -> List[Sentence]:
     return sentences
 
 
+BIFONIA = "https://huggingface.co/datasets/TigreGotico/{repo}/resolve/{revision}/upos/{file}"
+BIFONIA_FILES = {"bifonia-synth": ("bifonia-pt-homographs", "c7dd294c6f6f26645044844df3173e9d812f9f8b", ("train", "test")),
+                 "bifonia-wild": ("bifonia-pt-homographs-wild", "4ce2b845620a707fe3c6ffd540d431e0ea2f455e", ("test",)),
+                 "bifonia-gold": ("bifonia-pt-homographs-gold", "21704900bec6d8426a2a819a3e84638acbc43274", ("gold",))}
+
+
+def bifonia_urls(name: str) -> Tuple[str, ...]:
+    repo, revision, files = BIFONIA_FILES[name]
+    return tuple(BIFONIA.format(repo=repo, revision=revision, file=f"{f}.jsonl") for f in files)
+
+
+@functools.lru_cache(maxsize=None)
+def _uncontract() -> Dict[str, Tuple[str, str]]:
+    """Surface contraction -> its two syntactic words: the inverse of `train.data.CONTRACTIONS`."""
+    from train.data import CONTRACTIONS
+
+    return {surface: pair for pair, surface in CONTRACTIONS.items()}
+
+
+def bifonia_words(token: str, joined: str) -> List[Tuple[str, Optional[str]]]:
+    """The syntactic words of one surface token with a joined tag (`do`, `ADP+DET` -> `de` ADP, `o` DET).
+
+    A token that the contraction table cannot split into one word for each tag (a verb with a clitic) stays whole with no UPOS.
+    """
+    tags = joined.split("+")
+    if len(tags) == 1:
+        return [(token, joined)]
+    pair = _uncontract().get(token.lower())
+    if pair is None or len(pair) != len(tags):
+        return [(token, None)]
+    words = list(pair)
+    if token.isupper():
+        words = [w.upper() for w in words]
+    elif token[0].isupper():
+        words[0] = words[0].capitalize()
+    return list(zip(words, tags))
+
+
+def bifonia_rows(ds: Dataset) -> List[Sentence]:
+    """Every row of the files of the set, in file order. `sent_id` is `<file>-<line>`."""
+    out = []
+    for url in ds.urls:
+        stem = url.rsplit("/", 1)[1].removesuffix(".jsonl")
+        for n, line in enumerate(_download(ds, url).decode("utf-8").splitlines()):
+            row = json.loads(line)
+            tokens, home = [], -1
+            for token, joined in zip(row["tokens"], row["upos"]):
+                if home < 0 and token.lower() == row["word"].lower():
+                    home = len(tokens)
+                tokens += [(form, upos, {}) for form, upos in bifonia_words(token, joined)]
+            out.append(Sentence(f"{stem}-{n}", tokens, homograph=home, pos=row["pos"], group=(row["word"], row["sense"])))
+    return out
+
+
+def read_bifonia(ds: Dataset) -> List[Sentence]:
+    """The test part of the split rule of `train.data.bifonia_parts`: the benchmark scores it."""
+    from train.data import bifonia_sentences
+
+    return bifonia_sentences(ds)["test"]
+
+
 def _bosque_variety(sent_id: str) -> str:
     # CETEMPúblico ("CP") is European, CETENFolha ("CF") is Brazilian (Bosque README).
     return {"CP": "pt-PT", "CF": "pt-BR"}[sent_id[:2]]
@@ -431,6 +497,21 @@ DATASETS: Dict[str, Dataset] = {d.name: d for d in [
             split="every 10th sentence of annotation_corpus.txt (no split in the corpus)", reader=read_cordial_sin,
             tagset="cordial_sin", every=10,
             urls=("http://teitok.clul.ul.pt/synapse/PDF/annotation_corpus.zip",)),
+    Dataset("bifonia-synth", "", "", "Apache-2.0 (dataset card). The sentences are machine-written, the tags are by Claude Opus 5.5",
+            "", "pt-PT",
+            "Dataset card: labelled European-Portuguese (pt-PT) sentences, written by coding-agent CLIs",
+            split="test file; dev is every 10th row of each (word, sense) group of the train file", reader=read_bifonia,
+            urls=bifonia_urls("bifonia-synth")),
+    Dataset("bifonia-wild", "", "", "CC BY-SA 4.0 (dataset card). The tags are by Claude Opus 5.5",
+            "", "pt-PT+pt-BR",
+            "Dataset card: real sentences from Portuguese Wikipedia and CommonCrawl, mixed European and Brazilian Portuguese",
+            split="20 % of each (word, sense) group by sentence hash (no split in the corpus)", reader=read_bifonia,
+            urls=bifonia_urls("bifonia-wild")),
+    Dataset("bifonia-gold", "", "", "Mixed-source research benchmark (dataset card): Wikipedia CC BY-SA 3.0, OpenSubtitles through OPUS, web excerpts. The tags are by Claude Opus 5.5",
+            "", "pt-PT",
+            "Dataset card: a sense-balanced real-text set of European-Portuguese sentences",
+            split="20 % of each (word, sense) group by sentence hash (no split in the corpus)", reader=read_bifonia,
+            urls=bifonia_urls("bifonia-gold")),
     *[Dataset(name, "", "", license, "", variety, evidence, reader=reader, tagset=tagset, access=access, gap=gap,
               documented=documented, split="all", unavailable=gap if reader is None else "")
       for name, license, variety, evidence, reader, tagset, access, gap, documented in [
