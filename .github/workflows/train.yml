@@ -85,7 +85,7 @@ jobs:
           if [[ "$ARCH" == nupyml-* ]]; then SCRIPT="train.nupyml_taggers --model ${ARCH#nupyml-}"; else SCRIPT="train.sklearn_$ARCH"; fi
           .venv/bin/python -W ignore -m $SCRIPT --out out/$ARCH-$FEATURES --features "$FEATURES" --variant "$VARIANT" $DATA_ARGS --seed "$SEED" $GRID $DIM_ARG $QUANTIZE_ARG $([ -z "$GRID" ] && echo --repeat)
       - name: Upload the model
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ env.ARCH }}-${{ env.SEED }}${{ env.GRID && '-grid' || '' }}-${{ env.VARIANT }}-${{ env.FEATURES }}${{ env.DIM_ARG && format('-dim{0}', inputs.dim) || '' }}${{ env.QUANTIZE_ARG && '-int16' || '' }}
           path: out/${{ env.ARCH }}-${{ env.FEATURES }}
@@ -93,7 +93,7 @@ jobs:
         run: .venv/bin/python -m benchmarks.run --engine onnx --model out/${{ env.ARCH }}-${{ env.FEATURES }}
       - name: Upload the results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: results-${{ env.ARCH }}-${{ env.SEED }}-${{ github.run_id }}
           path: benchmarks/results/*.json
