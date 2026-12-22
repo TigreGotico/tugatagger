@@ -138,11 +138,11 @@ Options: `--device cuda|cpu`, `--epochs`, `--patience`, `--batch` (sentences, de
 `bert.py` fine-tunes `neuralmind/bert-base-portuguese-cased` (BERTimbau) for UPOS on the same pooled data, variants and balance weights. BERTimbau is under the MIT licence, and `tagger.json` records it in `data_terms.base_model`. The data terms of the sources apply to the fine-tuned model as for every other model. Only the first WordPiece piece of a word has a label. The learning rate warms up over the first 10 % of the steps and then falls linearly to 0. A sentence of more than `--max-len` pieces is split into runs of whole words.
 
 ```bash
-uv pip install --prerelease=allow -e ".[onnx,test,train,train-bert,bert]"
+uv pip install --prerelease=allow -e ".[onnx,test,train,train-bert]"
 python -m train.bert --out out/bertimbau --device cuda --fp16 --epochs 4 --patience 2 --time-budget 14400
 ```
 
-Options: `--base` (the Hugging Face repo of the pretrained model), `--epochs` (default 4), `--patience`, `--lr` (default 5e-5), `--batch` (chunks, default 16), `--max-len` (pieces of a chunk, default 256), `--fp16`, `--threads`, `--time-budget` (seconds), `--max-sentences`, plus the data options of the other scripts. The script keeps the epoch with the best macro dev UPOS, exports `model.onnx` (opset 17), saves the tokenizer files in the model directory and writes `tagger.json` with the spec `wordpiece-v1`. It stops when the ONNX labels differ from the torch labels on more than 0.1 % of the words of up to 200 test sentences of each dataset. The engine needs the `bert` extra (`tokenizers`) to load the model.
+Options: `--base` (the Hugging Face repo of the pretrained model), `--epochs` (default 4), `--patience`, `--lr` (default 5e-5), `--batch` (chunks, default 16), `--max-len` (pieces of a chunk, default 256), `--fp16`, `--threads`, `--time-budget` (seconds), `--max-sentences`, plus the data options of the other scripts. The script keeps the epoch with the best macro dev UPOS, exports `model.onnx` (opset 17), saves the tokenizer files in the model directory and writes `tagger.json` with the spec `wordpiece-v1`. It stops when the ONNX labels differ from the torch labels on more than 0.1 % of the words of up to 200 test sentences of each dataset. The engine loads the model with the `onnx` extra only.
 
 ## Train a CRF model
 
@@ -153,6 +153,36 @@ python -m train.crf --features morph-v1 --dim 262144 --device cuda --out out/crf
 ```
 
 Options: `--device cuda|cpu`, `--dim`, `--quantize none|int16` (the emission graph of `export_linear`), `--optimizer adam|adagrad`, `--lr`, `--epochs`, `--patience`, `--batch`, `--time-budget`, `--no-transitions` (zero transitions: a plain linear model, for a comparison) and the data options of the other scripts. `model.onnx` holds the emission graph, and `tagger.json` has `decode`, `transitions`, `start` and `end`, see [docs/onnx.md](../docs/onnx.md). The script stops when the ONNX emissions with Viterbi give a different path from torch on a test sentence.
+
+## Train a nupyml tagger
+
+`nupyml_taggers.py` trains a sequence tagger of [nupyml](https://github.com/TigreGotico/nupyml) (the `train-nupyml` extra) on the hashed ids of `--features` (`window-v1`, `morph-v1` or `lex-v1`) and exports it with `nupyml.export.to_onnx`. Choose the model with `--model`:
+
+| `--model` | Model | `decode` in `tagger.json` | Grid (macro dev UPOS) |
+| :--- | :--- | :--- | :--- |
+| `hashed-linear` | Logistic regression of each token | none (argmax) | `l2` 0.1, 0.3, 1, 3 |
+| `crf` | Linear-chain CRF, AdaGrad | `viterbi` | `l2` 1e-6 to 1e-3 |
+| `perceptron` | Averaged structured perceptron | `viterbi` | 5, 10 or 20 epochs |
+| `memm` | Locally normalised chain | `viterbi-local` | `l2` 0.3, 1, 3 |
+| `hmm` | Bigram HMM | `viterbi` | `alpha` 0.01, 0.1, 1 |
+
+```bash
+python -m train.nupyml_taggers --model crf --features morph-v1 --grid --out out/nupyml-crf-morph-v1
+```
+
+Options: `--dim`, `--grid`, `--quantize none|int16` (not for `hmm`), `--repeat` and the data options of the other scripts. A token with no UPOS is no training row. The weights of `--balance` are sentence weights. The HMM reads slot 0 as the word id, so its graph first selects the word slot and the prefix, suffix and shape slots (and the analysis slots of `w0` in `morph-v1` and `lex-v1`) from the spec rows. `tagger.json` is written before the parity check. The script stops when the ONNX labels, with Viterbi for a chain, differ from `predict` of nupyml on more than 0.1 % of the tokens of up to 200 test sentences of each dataset.
+
+## Quantize a model to int8
+
+`quantize_int8.py` makes an int8 copy of a model directory with onnxruntime dynamic quantization. It needs no other package.
+
+```bash
+python -m train.quantize_int8 MODEL_DIR OUT_DIR
+```
+
+The weights of MatMul, Gemm and LSTM nodes become per-channel int8 with `reduce_range`, a 7-bit weight range. Without it, the U8S8 kernels of an x86 CPU with no VNNI saturate, and a BERTimbau model tags every token as PUNCT. onnxruntime has no dynamic quantizer for GRU, so a GRU node stays float. A Gather node (an embedding table or a hashed weight table) is the second candidate: the script quantizes the model with and without Gather and keeps the variant with the higher tag agreement. It keeps the Gather variant when that model is at most 0.8 times the size of the other and agrees on at least 99.5 % of the tags. A Gather table is stored per tensor as uint8. `--gather yes|no` fixes the choice.
+
+The script copies `tagger.json`, `tokenizer.json` and `tokenizer_config.json`. In `tagger.json` it sets `quantize` to `int8`, lists the quantized op types in `quantize_ops`, sets `reduce_range` to true and names the float folder in `quantized_from`. The keys `decode`, `transitions`, `start` and `end` stay as they are. Then it tags the first 300 sentences of each cached UD test split with both models, and prints the tag agreement for each dataset and overall, the sizes and the words per second. For single-thread speeds, set `OMP_NUM_THREADS=1 TUGATAGGER_ONNX_THREADS=1`. `--sentences` sets the count.
 
 ## Benchmark a model
 
@@ -165,7 +195,7 @@ Each dataset with a train part in the model is in-domain: its benchmark JSON has
 
 ## Train on GitHub
 
-The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. The suffix `-morph` after those trains the morph-v1 features, for example `train-run/mlp-13-grid-full-morph`. The dispatch input `features` does the same. The dispatch inputs `dim` (a power of two, empty for the default) and `quantize` (`none` or `int16`) set the options of the same names. A bad `dim` or `quantize` fails the run. The workflow uploads the model directory as soon as the training ends, before the benchmark, and uploads the result files in a second artifact even when the benchmark fails, so a failed benchmark never loses a trained model. With no `-morph`, the run uses window-v1. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
+The workflow `Train model (no release)` in `.github/workflows/train.yml` runs the steps above. Start it from the Actions tab, or with `gh workflow run train.yml -f arch=mlp -f seed=13 -f balance=sqrt -f grid=true -f exclude=tycho`. It uploads the model directory and the result files as a workflow artifact. The dispatch input `arch` also takes `nupyml-<model>`, for example `nupyml-crf`. A push to a branch named `train-run/<arch>-<seed>`, for example `train-run/mlp-13`, also starts it with that architecture and seed. The suffix `-grid` searches the grid, and the suffix `-full` after it trains the full variant, for example `train-run/mlp-13-grid-full`. The suffix `-morph` after those trains the morph-v1 features, for example `train-run/mlp-13-grid-full-morph`. The dispatch input `features` does the same. The dispatch inputs `dim` (a power of two, empty for the default) and `quantize` (`none` or `int16`) set the options of the same names. A bad `dim` or `quantize` fails the run. The workflow uploads the model directory as soon as the training ends, before the benchmark, and uploads the result files in a second artifact even when the benchmark fails, so a failed benchmark never loses a trained model. With no `-morph`, the run uses window-v1. With no `-full`, the run trains the clean variant. A run with no grid repeats the fit with the same seed. A `train-run/` branch with any other name fails the run. It publishes no package and pushes no commit.
 
 ## Data terms
 

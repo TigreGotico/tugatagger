@@ -4,10 +4,10 @@ import os
 from pathlib import Path
 
 RESULTS = Path(__file__).resolve().parents[2] / "benchmarks" / "results"
-revision = os.environ.get("SAFE_REVISION", "")
-labels = [f"onnx:{revision}" if engine == "onnx" else engine for engine in os.environ.get("ENGINES", "").split()]
+model = os.environ.get("MODEL", "")
+labels = [f"onnx:{model}" if engine == "onnx" else engine for engine in os.environ.get("ENGINES", "").split()]
 
-print(f"### {os.environ.get('MODEL', '')} @ {os.environ.get('REVISION', '')}\n")
+print(f"### {model} @ {os.environ.get('REVISION', '')}\n")
 print("| dataset | engine | tokens | UPOS accuracy | surface accuracy |")
 print("| :--- | :--- | ---: | ---: | ---: |")
 for name in os.environ.get("DATASETS", "").split():

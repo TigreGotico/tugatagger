@@ -17,17 +17,47 @@ from tugatagger.span import tag_surface, tokenize
 
 MODEL_FILES = ("model.onnx", "tagger.json")
 WORDPIECE = "wordpiece-v1"
+DEFAULT_REPO = "TigreGotico/tugatagger-models"
 LOG = logging.getLogger("tugatagger")
 
 
-def viterbi(logits: np.ndarray, transitions: np.ndarray, start: np.ndarray, end: np.ndarray) -> List[int]:
-    """The label path with the highest score: the sum of its logits, transitions, start and end scores."""
-    delta = start + logits[0]
+def resolve_model(model: str) -> Tuple[Optional[str], str]:
+    """(repo id, folder) of a Hugging Face model, or (None, directory) of a local one.
+
+    The first rule that fits wins: an existing local directory; a name with no "/", a folder of
+    DEFAULT_REPO; "<owner>/<repo>/<folder>", a folder of that repo. A name of two parts is an error.
+    """
+    if os.path.isdir(model):
+        return None, model
+    parts = model.split("/")
+    if len(parts) == 1:
+        return DEFAULT_REPO, model
+    if len(parts) >= 3:
+        return "/".join(parts[:2]), "/".join(parts[2:])
+    raise ValueError(f"Model {model!r} is not a local directory, a folder name or '<owner>/<repo>/<folder>'.")
+
+
+def _log_normalise(scores: np.ndarray, axis: int) -> np.ndarray:
+    peak = scores.max(axis=axis, keepdims=True)
+    return scores - (peak + np.log(np.exp(scores - peak).sum(axis=axis, keepdims=True)))
+
+
+def viterbi(logits: np.ndarray, transitions: np.ndarray, start: np.ndarray, end: np.ndarray,
+            local: bool = False) -> List[int]:
+    """The label path with the highest score: the sum of its logits, transitions, start and end scores.
+
+    With `local`, each step is log-normalised over the next label, as in a locally normalised chain (MEMM).
+    """
+    delta = _log_normalise(start + logits[0], 0) if local else start + logits[0]
     back = []
     for row in logits[1:]:
-        step = delta[:, None] + transitions
+        if local:
+            step = delta[:, None] + _log_normalise(transitions + row, 1)
+            delta = step.max(axis=0)
+        else:
+            step = delta[:, None] + transitions
+            delta = step.max(axis=0) + row
         back.append(step.argmax(axis=0))
-        delta = step.max(axis=0) + row
     label = int((delta + end).argmax())
     path = [label]
     for arg in reversed(back):
@@ -38,7 +68,7 @@ def viterbi(logits: np.ndarray, transitions: np.ndarray, start: np.ndarray, end:
 
 class OnnxTagger:
     """Tags every token of a sentence in one ONNX run; the tag is the argmax of the logits, or the Viterbi path
-    when `tagger.json` has `decode: "viterbi"` with `transitions`, `start` and `end`."""
+    when `tagger.json` has `decode: "viterbi"` or `"viterbi-local"` with `transitions`, `start` and `end`."""
 
     def __init__(self, model_path: str, config: dict):
         self.config = config
@@ -62,7 +92,8 @@ class OnnxTagger:
                 LOG.warning("Model features were made with %s %s, %s is installed; tags can differ.",
                             package, trained, installed)
         self.path_scores = None
-        if config.get("decode") == "viterbi":
+        self.local = config.get("decode") == "viterbi-local"
+        if config.get("decode") in ("viterbi", "viterbi-local"):
             self.path_scores = tuple(np.asarray(config[k], np.float32) for k in ("transitions", "start", "end"))
         options = ort.SessionOptions()
         threads = os.environ.get("TUGATAGGER_ONNX_THREADS")
@@ -71,20 +102,25 @@ class OnnxTagger:
         self.session = ort.InferenceSession(model_path, options, providers=["CPUExecutionProvider"])
 
     @classmethod
-    def load(cls, path_or_repo: str, revision: Optional[str] = None) -> "OnnxTagger":
-        """Load a local model directory, or a Hugging Face repo at `revision`."""
-        if os.path.isdir(path_or_repo):
-            paths = {name: os.path.join(path_or_repo, name) for name in MODEL_FILES}
+    def load(cls, model: str, revision: Optional[str] = None) -> "OnnxTagger":
+        """Load a model, see `resolve_model`. `revision` pins a commit of the Hugging Face repo."""
+        repo, folder = resolve_model(model)
+        if repo is None:
+            paths = {name: os.path.join(folder, name) for name in MODEL_FILES}
         else:
             from huggingface_hub import hf_hub_download
-            paths = {name: hf_hub_download(repo_id=path_or_repo, filename=name, revision=revision)
-                     for name in MODEL_FILES}
+
+            def fetch(name):
+                return hf_hub_download(repo_id=repo, filename=f"{folder}/{name}", revision=revision)
+
+            paths = {"tagger.json": fetch("tagger.json")}
         with open(paths["tagger.json"], encoding="utf-8") as f:
             config = json.load(f)
         features = config["features"]
-        if features["name"] == WORDPIECE and not os.path.isdir(path_or_repo):
-            from huggingface_hub import hf_hub_download
-            hf_hub_download(repo_id=path_or_repo, filename=features["params"]["tokenizer"], revision=revision)
+        if repo is not None:
+            if features["name"] == WORDPIECE:
+                fetch(features["params"]["tokenizer"])
+            paths["model.onnx"] = fetch("model.onnx")
         return cls(paths["model.onnx"], config)
 
     def tag(self, sentence: str) -> List[Tuple[str, str]]:
@@ -113,5 +149,5 @@ class OnnxTagger:
         else:
             logits = self.session.run(["logits"], {"features": ids})[0]
         if self.path_scores:
-            return [self.labels[i] for i in viterbi(logits, *self.path_scores)]
+            return [self.labels[i] for i in viterbi(logits, *self.path_scores, local=self.local)]
         return [self.labels[i] for i in logits.argmax(axis=1)]

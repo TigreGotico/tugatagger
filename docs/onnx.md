@@ -15,19 +15,26 @@ The `onnx` engine tags with a trained model in the ONNX format. One model file a
 uv pip install "tugatagger[onnx]"
 ```
 
-The `onnx` extra installs `onnxruntime`, `numpy` and `huggingface_hub`.
+The `onnx` extra installs `onnxruntime`, `numpy` and `huggingface_hub`. It is enough for every published model, the BERTimbau models too: the engine has its own WordPiece encoder.
 
 Set the environment variable `TUGATAGGER_ONNX_THREADS` to a number to set the intra-op and inter-op thread counts of the ONNX session; without it, `onnxruntime` chooses.
 
 ## Load a model
 
-`model` is a local directory or a Hugging Face repo id. Give `revision` with a repo id, so that the files do not change under you.
+`model` names one model. The engine reads it with the first rule that fits:
+
+1. A path that is an existing local directory is a local model.
+2. A name with no `/` is a folder of the repo `TigreGotico/tugatagger-models`.
+3. A name of the form `<owner>/<repo>/<folder>` is a folder of that Hugging Face repo.
+
+Any other name is an error. Each model of a repo is one folder on the `main` branch. Give `revision` with a Hugging Face model, a commit of the repo, so that the files do not change under you.
 
 ```python no-run
 from tugatagger import TugaTagger
 
 local = TugaTagger(engine="onnx", model="path/to/model_dir")
-hub = TugaTagger(engine="onnx", model="<org>/<repo>", revision="<commit sha>")
+default_repo = TugaTagger(engine="onnx", model="linearsvc-morph-v1-clean", revision="<commit sha>")
+other_repo = TugaTagger(engine="onnx", model="<owner>/<repo>/<folder>", revision="<commit sha>")
 print(local.tag("O gato preto pulou o muro."))
 ```
 
@@ -37,38 +44,56 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 ## How `auto` uses ONNX
 
-`auto` loads the `model` argument. Without it, `auto` tries the models in `tugatagger.DEFAULT_MODELS` in order. Each item is a pair of a Hugging Face repo id and a pinned revision. The order is:
+`auto` loads the `model` argument. Without it, `auto` tries the models in `tugatagger.DEFAULT_MODELS` in order. Each item is a pair of a folder name of `TigreGotico/tugatagger-models` and a pinned commit of its `main` branch. The order is:
 
-1. A `morph-v1` model. It loads only when `tugamorph` is installed.
-2. A `window-v1` model. It needs no `tugamorph`.
-3. The Brill tagger, when no model loads and the `brill` extra is installed.
-4. The `rules` engine, when nothing above loads.
+1. `bertimbau-base-ud-equal-int8`, a BERTimbau model of 104 MB with int8 weights. It needs no extra package.
+2. `bertimbau-base-ud-bosque-int8`, a BERTimbau model of 171 MB with int8 weights. It needs no extra package.
+3. `linearsvc-morph-v1-clean`, a `morph-v1` model of 18 MB. It needs `tugamorph`.
+4. `linearsvc-window-v1-clean-2e16-int16`, a `window-v1` model of 2.2 MB. It needs no extra package.
+5. The Brill tagger, when no model loads and the `brill` extra is installed.
+6. The `rules` engine, when nothing above loads.
 
-`auto` uses the first model that loads. `DEFAULT_MODELS` holds one model, a `morph-v1` model, so `auto` uses it when `onnxruntime`, `huggingface_hub` and `tugamorph` are installed. Without them, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning. A `window-v1` model for installs without `tugamorph` is not yet in the list.
+`auto` uses the first model that loads. With the `onnx` extra, the first load of `auto` downloads the 104 MB BERTimbau int8 model. When that model does not load, `auto` downloads the second BERTimbau int8 model, of 171 MB. To avoid this download, name a small model: `TugaTagger("auto", model="linearsvc-window-v1-clean-2e16-int16")`. Without `onnxruntime` and `huggingface_hub`, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning.
+
+`bertimbau-base-ud-equal-int8` trained on the train part of seven UD treebanks (Bosque, GSD, PetroGold, Porttinari, DANTEStocks, PortJur and Alienista), with an equal share of each treebank. On the test parts, its own UPOS scores in `tagger.json` are higher than the Stanza scores of the TugaTagger benchmark on 13 of 14 datasets, on gold tokens. On Bosque it scores 97.40 and Stanza 97.80: the default Stanza model trained on Bosque only. `bertimbau-base-ud-bosque-int8` trained on Bosque after the seven treebanks and scores higher on Bosque. On PPrincipe and PUD, the two test sets that no published model trained on, `bertimbau-base-ud-equal-int8` has the highest mean of the published models (the model card of `TigreGotico/tugatagger-models`). The comparison with Stanza is not like for like.
+
+The int8 MatMul weights of all `-int8` folders use `reduce_range` (the `tagger.json` of each folder records it). A quantization to the full 8-bit range can saturate in onnxruntime on a CPU without the AVX-512 VNNI or AVX-VNNI instructions, and the model then tags most tokens wrong. With `reduce_range`, the weights stay in the range -64 to 64, and the products do not saturate. The linear and nupyml `-int8` folders quantize only the Gather tables and have no MatMul weights in int8.
 
 ### The published models
 
-The repo is `TigreGotico/tugatagger-models`. Each model is a branch, and `DEFAULT_MODELS` pins the commit, not the branch:
+The repo is `TigreGotico/tugatagger-models`. Each model is one folder on the `main` branch, and `DEFAULT_MODELS` pins a commit of `main`:
 
-| Branch | Commit | Size | Features |
-| :--- | :--- | :--- | :--- |
-| `linearsvc-morph-v1-clean` | `031fc40fca9ec54e4e24391e0ec03345f62253a7` | 18 MB | `morph-v1`, needs `tugamorph` |
-| `linearsvc-morph-v1-clean-2e16-int16` | `6fa2ad602467b3e9817757f8bc3e2ba2494391e1` | 2.2 MB | `morph-v1`, int16 weights, needs `tugamorph` |
+| Folder | Architecture | Features | Size |
+| :--- | :--- | :--- | ---: |
+| `linearsvc-morph-v1-clean` | LinearSVC | `morph-v1`, needs `tugamorph` | 18 MB |
+| `linearsvc-morph-v1-clean-2e16-int16` | LinearSVC, int16 weights | `morph-v1`, needs `tugamorph` | 2.2 MB |
+| `linearsvc-window-v1-clean-2e16-int16` | LinearSVC, int16 weights | `window-v1` | 2.2 MB |
+| `linearsvc-window-v1-full-int16` | LinearSVC, int16 weights | `window-v1` | 8.9 MB |
+| `linearsvc-lex-v1-full-int16` | LinearSVC, int16 weights | `lex-v1` | 8.9 MB |
+| `bilstm-morph-v1-clean` | BiLSTM | `chars-morph-v1` | 146 MB |
+| `bilstm-morph-v1-ud` | BiLSTM | `chars-morph-v1` | 146 MB |
+| `bilstm-morph-v1-ud-wd` | BiLSTM | `chars-morph-v1` | 146 MB |
+| `bertimbau-base-ud-equal-int8` | BERTimbau base, int8 MatMul weights per channel, fp32 embeddings | `wordpiece-v1` | 104 MB |
+| `bertimbau-base-ud-bosque-int8` | BERTimbau base, int8 MatMul weights per channel, fp32 embeddings | `wordpiece-v1` | 171 MB |
+| `bertimbau-base-ud-bosque` | BERTimbau base, fp32 | `wordpiece-v1` | 434 MB |
+| `bertimbau-base-bosque` | BERTimbau base | `wordpiece-v1` | 434 MB |
+| `bertimbau-base-ud` | BERTimbau base | `wordpiece-v1` | 434 MB |
 
-`auto` loads the first one. To load the small one, give `model` and `revision`:
+`auto` loads the first model of `DEFAULT_MODELS` that loads, see the order above. To pick another, give its folder name as `model`. Choose a small `int16` model for a small download, and a BiLSTM or BERTimbau model for accuracy. The fp32 BERTimbau models (434 MB) load only by name: `auto` never downloads them. The int8 model runs about 3 times faster than fp32 on one thread. The `tagger.json` of each folder lists its `trained_on` treebanks and its `metrics`.
+
+A folder with the suffix `-int8` is the int8 copy of the float folder with the same name, made with `train/quantize_int8.py`. It loads the same way and is smaller. Its `tagger.json` has `quantize` set to `int8` and the quantized op types in `quantize_ops`.
 
 ```python no-run
 from tugatagger import TugaTagger
 
-tagger = TugaTagger("auto", model="TigreGotico/tugatagger-models",
-                    revision="6fa2ad602467b3e9817757f8bc3e2ba2494391e1")
+tagger = TugaTagger("auto", model="linearsvc-morph-v1-clean-2e16-int16")
 ```
 
 The first load downloads the model to the Hugging Face cache. When the download fails, for example offline, `auto` logs one warning and falls back to Brill or `rules`.
 
 Data terms: the training data includes Mac-Morpho and Tycho Brahe. Tycho Brahe allows academic and pedagogic use only, with no commercial use and no redistribution, and the commercial terms of Mac-Morpho are not verified, so check them before a commercial use. The `data_terms` key of each `tagger.json` lists the terms, and its `non_commercial_note` key names these datasets.
 
-A missing optional package is not an error for a default model. When `onnxruntime` or `tugamorph` is not installed, `auto` logs a debug message and tries the next item. Any other failure logs one warning for that model, and `auto` tries the next item. These causes give a warning:
+A missing optional package is not an error for a default model. When `onnxruntime`, `tokenizers` (for a BERTimbau model) or `tugamorph` is not installed, `auto` logs a debug message and tries the next item. Any other failure logs one warning for that model, and `auto` tries the next item. These causes give a warning:
 
 - A model file is missing or corrupt, `tagger.json` is not valid, or the Hugging Face download fails, for example offline.
 - `tagger.json` names a feature spec that the package does not know, or parameters that the spec does not accept.
@@ -100,7 +125,7 @@ Each cell of `features` is a hashed feature id in `[0, dim)`. Column `k` of `log
 | `metrics` | The scores of the model, for example UPOS accuracy for each test set. |
 | `data_terms` | The licence and the terms of use of the training data. |
 
-| `decode` | Optional. `"viterbi"` makes the engine choose the label path with the highest score, with `transitions` (`[n_labels, n_labels]`, row = previous label), `start` and `end` (`[n_labels]`), all in the order of `labels`. The score of a path is the sum of its logits, its transitions, the start score of its first label and the end score of its last label. Without `decode`, the tag of a token is the argmax of its logits. |
+| `decode` | Optional. `"viterbi"` makes the engine choose the label path with the highest score, with `transitions` (`[n_labels, n_labels]`, row = previous label), `start` and `end` (`[n_labels]`), all in the order of `labels`. The score of a path is the sum of its logits, its transitions, the start score of its first label and the end score of its last label. `"viterbi-local"` is the same with each step normalised over the next label (a locally normalised chain, the MEMM): the score of a step is its transition plus its logits, less the log-sum-exp of that sum over the next label. Without `decode`, the tag of a token is the argmax of its logits. |
 
 The engine reads `labels`, `features`, `decode` and the path scores. The other keys are for people who choose a model.
 
@@ -175,7 +200,7 @@ These specs are for recurrent models. They give named arrays, not one `features`
 
 ### `wordpiece-v1`
 
-This spec is for BERT models. The model directory holds the tokenizer as `tokenizer.json` (`params.tokenizer` names the file), and `params.max_positions` is the position limit of the model. The engine reads the file with the `tokenizers` package, which the `bert` extra installs (`uv pip install "tugatagger[bert]"`); without it, loading the model raises an error that names the extra. The model has two int64 inputs `input_ids` and `attention_mask`, each `[batch, n_pieces]`, and gives `logits` `[batch, n_pieces, n_labels]`. The engine cuts a sentence into chunks of whole words that fit in `max_positions` pieces with [CLS] and [SEP], runs one chunk at a time, and takes the logits of the first piece of each word. A word with no piece becomes [UNK]. Loading from a Hugging Face repo downloads `tokenizer.json` with the model.
+This spec is for BERT models. The model directory holds the tokenizer as `tokenizer.json` (`params.tokenizer` names the file), and `params.max_positions` is the position limit of the model. The engine reads the file with its own WordPiece encoder (`tugatagger/wordpiece.py`), so the `onnx` extra is enough. The encoder supports the `BertNormalizer`, `BertPreTokenizer` and `WordPiece` components and raises `ValueError` for any other; it gives the same ids as the `tokenizers` package on every word form of the UD Portuguese treebanks. The model has two int64 inputs `input_ids` and `attention_mask`, each `[batch, n_pieces]`, and gives `logits` `[batch, n_pieces, n_labels]`. The engine cuts a sentence into chunks of whole words that fit in `max_positions` pieces with [CLS] and [SEP], runs one chunk at a time, and takes the logits of the first piece of each word. A word with no piece becomes [UNK]. Loading from a Hugging Face repo downloads `tokenizer.json` with the model.
 
 ### Hashing
 

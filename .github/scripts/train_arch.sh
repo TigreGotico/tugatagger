@@ -6,13 +6,13 @@
 set -eu
 branch="$1"; arch="$2"; seed="$3"; grid="${4:-false}"; variant="${5:-clean}"; features="${6:-window-v1}"; dim="${7:-}"; quantize="${8:-none}"
 if [[ "$branch" == train-run/* ]]; then
-  if [[ "$branch" =~ ^train-run/(logreg|linearsvc|mlp)-([0-9]+)(-grid)?(-full)?(-morph)?$ ]]; then
+  if [[ "$branch" =~ ^train-run/(logreg|linearsvc|mlp|nupyml-hashed-linear|nupyml-crf|nupyml-perceptron|nupyml-memm|nupyml-hmm)-([0-9]+)(-grid)?(-full)?(-morph)?$ ]]; then
     arch="${BASH_REMATCH[1]}"; seed="${BASH_REMATCH[2]}"
     grid=$([[ -n "${BASH_REMATCH[3]}" ]] && echo true || echo false)
     variant=$([[ -n "${BASH_REMATCH[4]}" ]] && echo full || echo clean)
     features=$([[ -n "${BASH_REMATCH[5]}" ]] && echo morph-v1 || echo window-v1)
   else
-    echo "::error::The branch '$branch' must be named train-run/<arch>-<seed>, with an optional -grid and then an optional -full and then an optional -morph suffix, with arch logreg, linearsvc or mlp and a whole-number seed." >&2
+    echo "::error::The branch '$branch' must be named train-run/<arch>-<seed>, with an optional -grid and then an optional -full and then an optional -morph suffix, with arch logreg, linearsvc, mlp or nupyml-<model> (hashed-linear, crf, perceptron, memm, hmm) and a whole-number seed." >&2
     exit 1
   fi
 fi

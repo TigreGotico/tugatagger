@@ -12,7 +12,7 @@ on:
       arch:
         description: Training architecture
         type: choice
-        options: [logreg, linearsvc, mlp]
+        options: [logreg, linearsvc, mlp, nupyml-hashed-linear, nupyml-crf, nupyml-perceptron, nupyml-memm, nupyml-hmm]
         default: logreg
       exclude:
         description: Datasets to leave out of training, separated by spaces (default none)
@@ -67,7 +67,7 @@ jobs:
       - name: Install
         run: |
           uv venv
-          uv pip install --prerelease=allow -e ".[onnx,test,train,brill,lexicon,tugamorph]"
+          uv pip install --prerelease=allow -e ".[onnx,test,train,train-nupyml,brill,lexicon,tugamorph]"
       - name: Choose the architecture and seed
         env:
           INPUT_ARCH: ${{ inputs.arch }}
@@ -81,7 +81,9 @@ jobs:
       - name: Check the training data
         run: .venv/bin/python -m train.data --variant "$VARIANT" $DATA_ARGS
       - name: Train (a run with no grid repeats the fit with the same seed)
-        run: .venv/bin/python -W ignore -m train.sklearn_${{ env.ARCH }} --out out/${{ env.ARCH }}-${{ env.FEATURES }} --features "$FEATURES" --variant "$VARIANT" $DATA_ARGS --seed "$SEED" $GRID $DIM_ARG $QUANTIZE_ARG $([ -z "$GRID" ] && echo --repeat)
+        run: |
+          if [[ "$ARCH" == nupyml-* ]]; then SCRIPT="train.nupyml_taggers --model ${ARCH#nupyml-}"; else SCRIPT="train.sklearn_$ARCH"; fi
+          .venv/bin/python -W ignore -m $SCRIPT --out out/$ARCH-$FEATURES --features "$FEATURES" --variant "$VARIANT" $DATA_ARGS --seed "$SEED" $GRID $DIM_ARG $QUANTIZE_ARG $([ -z "$GRID" ] && echo --repeat)
       - name: Upload the model
         uses: actions/upload-artifact@v4
         with:

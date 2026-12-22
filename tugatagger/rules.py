@@ -12,10 +12,14 @@ from tugatagger import _data
 from tugatagger._data import (_CLOSED, _CLOSED_VERB_ALT, _CONTRACTIONS, _ENCLITICS,
                               _RULES_EXTRA, _SUBJECT_PRONOUNS, _SUFFIX_CAT_TO_POS, _SUFFIX_RULES,
                               _TENSE_MOOD_TO_POS)
-from tugatagger.span import ADDRESS, Span, tokenize
+from tugatagger.span import ADDRESS, CURRENCY, SOCIAL, Span, tokenize
 from tugatagger.tagsets import verb_feats
 
 _ADDRESS = re.compile(ADDRESS)
+_SOCIAL = re.compile(SOCIAL)
+_SYMBOL = re.compile(CURRENCY + r"|(?:[:;=]-?[()DPp]|,\)|=>)")
+_HOUR = re.compile(r"\d+h(?:\d+)?(?:min)?")
+_CONJUNCTIONS = ("e", "ou")
 _RULES_CLOSED = {**_CLOSED, **_RULES_EXTRA}
 _SENTENCE_END = frozenset(".!?")
 # tugamorph reads a plural noun as a 2nd person present verb ("pessoas").
@@ -103,6 +107,18 @@ def _mid_sentence_capital(word: str, initial: bool) -> bool:
 
 def _read(word: str, initial: bool) -> Span:
     lower = word.lower()
+    if _SOCIAL.fullmatch(word):
+        return Span(word, 0, 0, "PROPN", source="closed")
+    if _SYMBOL.fullmatch(word):
+        return Span(word, 0, 0, "SYM", source="closed")
+    if _HOUR.fullmatch(word):
+        return Span(word, 0, 0, "NOUN", source="closed")
+    if "/" in word:
+        parts = lower.split("/")
+        if all(part in _CONJUNCTIONS for part in parts):
+            return Span(word, 0, 0, "CCONJ", source="closed")
+        if lower in ("c/", "p/"):
+            return Span(word, 0, 0, "ADP", source="closed")
     if not word[0].isalnum() and not (len(word) > 1 and word[0] == "-" and word[1].isalpha()):
         return Span(word, 0, 0, "PUNCT", source="closed")
     if _ADDRESS.fullmatch(word):

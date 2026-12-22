@@ -19,10 +19,14 @@ __all__ = ["Span", "TugaTagger", "get_verb_tense"]
 
 LOG = logging.getLogger("tugatagger")
 
-# The models that `auto` tries in order, as (Hugging Face repo id, pinned commit): a morph-v1 model (needs
-# tugamorph). A window-v1 model for installs without tugamorph follows.
+# The models that `auto` tries in order, as (folder of TigreGotico/tugatagger-models, pinned commit of its main
+# branch): two BERTimbau int8 models (104 MB, then 171 MB), a morph-v1 model (needs tugamorph), then a window-v1 model.
+_MODELS_COMMIT = "a1f5c845e91182a577bad405d61fe810307c4055"
 DEFAULT_MODELS: List[Tuple[str, str]] = [
-    ("TigreGotico/tugatagger-models", "031fc40fca9ec54e4e24391e0ec03345f62253a7"),
+    ("bertimbau-base-ud-equal-int8", _MODELS_COMMIT),
+    ("bertimbau-base-ud-bosque-int8", _MODELS_COMMIT),
+    ("linearsvc-morph-v1-clean", _MODELS_COMMIT),
+    ("linearsvc-window-v1-clean-2e16-int16", _MODELS_COMMIT),
 ]
 
 
@@ -31,7 +35,7 @@ class TugaTagger:
     A unified interface for Portuguese Part-of-Speech (POS) tagging.
 
     Supports multiple backends: spaCy, Stanza, Brill-style, and lexicon taggers.
-    The 'auto' mode uses the first ONNX model that loads (morph-v1, then window-v1), else the
+    The 'auto' mode uses the first ONNX model that loads (BERTimbau, morph-v1, then window-v1), else the
     Brill tagger when the `brill` extra is installed, else the rules engine.
     """
 
@@ -43,7 +47,7 @@ class TugaTagger:
 
         Parameters:
             engine (str): Tagging engine to use: "onnx", "spacy", "stanza", "brill", "lexicon", "rules", "dummy", or "auto".
-                - "onnx": load the ONNX model `model` (a directory or a Hugging Face repo id) in strict mode.
+                - "onnx": load the ONNX model `model` (a local directory, a folder name of TigreGotico/tugatagger-models, or "<owner>/<repo>/<folder>") in strict mode.
                 - "spacy": preload the spaCy model in strict mode.
                 - "stanza": preload the Stanza neural pipeline in strict mode.
                 - "brill": preload the Brill tagger in strict mode.
@@ -52,8 +56,8 @@ class TugaTagger:
                 - "auto": load `model`, else the first of DEFAULT_MODELS that loads, as ONNX; else Brill; else "rules". See docs/onnx.md.
             spacy_model (str): Name of the spaCy Portuguese model to load when using spaCy (default "pt_core_news_lg").
             stanza_lang (str): Language code for the Stanza pipeline (default "pt").
-            model (str): ONNX model directory or Hugging Face repo id.
-            revision (str): Hugging Face revision of `model`.
+            model (str): ONNX model: a local directory, a folder name of TigreGotico/tugatagger-models, or "<owner>/<repo>/<folder>".
+            revision (str): Commit of the Hugging Face repo of `model`.
 
         Notes:
             Load failures for a backend will be propagated when that backend is loaded in strict mode.
@@ -87,7 +91,7 @@ class TugaTagger:
     def load_onnx_or_rules(self, models: List[Tuple[str, Optional[str]]], explicit: bool = False):
         """Load the first of `models` that loads; with none, leave `auto` on its Brill and rules fallback.
 
-        A missing optional package (`onnxruntime`, or `tugamorph` for a morph-v1 model) is a debug
+        A missing optional package (`onnxruntime` or `tugamorph` for a morph-v1 model) is a debug
         message for a default model. Any other failure, and every failure of an `explicit` model,
         logs one warning for that model.
         """
