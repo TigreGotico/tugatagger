@@ -1,5 +1,13 @@
 # Changelog
 
+## [3.20.0a1](https://github.com/TigreGotico/tugatagger/tree/3.20.0a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.19.1a1...3.20.0a1)
+
+**Merged pull requests:**
+
+- feat\(benchmarks\): read the real CINTIL-UPos, LX-Definitions and CINTIL corpus files [\#135](https://github.com/TigreGotico/tugatagger/pull/135) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.19.1a1](https://github.com/TigreGotico/tugatagger/tree/3.19.1a1) (2026-12-15)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.19.0a1...3.19.1a1)
@@ -396,17 +404,9 @@
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.4a1...0.6.4a2)
 
-**Merged pull requests:**
-
-- docs: examples match executed output, pages follow the docs standard [\#56](https://github.com/TigreGotico/tugatagger/pull/56) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.6.4a1](https://github.com/TigreGotico/tugatagger/tree/0.6.4a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.3a1...0.6.4a1)
-
-**Merged pull requests:**
-
-- fix: auto falls back to the rules engine, dummy splits punctuation [\#54](https://github.com/TigreGotico/tugatagger/pull/54) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.6.3a1](https://github.com/TigreGotico/tugatagger/tree/0.6.3a1) (2026-12-04)
 
