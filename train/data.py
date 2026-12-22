@@ -10,6 +10,7 @@ Each dataset gives a train, a dev and a test part:
 - A corpus that `benchmarks/run.py` scores on every n-th sentence uses the same rule for
   test (sentence index % n == 0), index % n == n // 2 for dev, and the rest for train.
 - A corpus that the benchmark scores whole (split "all") is test only.
+- A corpus behind a registration or a click-through licence (`access`) is test only.
 
 The leak guard drops from train and dev every sentence whose `sentence_key` is in the test
 part of any dataset, and an assertion checks that none is left. Train also drops each
@@ -104,16 +105,16 @@ def parts(ds: Dataset) -> Dict[str, List[Example]]:
             carved = slice_every(out["train"], DEV_EVERY)
             out["train"], out["dev"] = carved["train"] + carved["test"], carved["dev"]
         return {"train": [], "dev": [], **out}
-    sentences = examples(ds.reader(ds))
-    if ds.every == 1:
-        return {"train": [], "dev": [], "test": sentences}
-    return slice_every(sentences, ds.every)
+    if ds.every == 1 or ds.access:
+        return {"train": [], "dev": [], "test": examples(load(ds))}
+    return slice_every(examples(ds.reader(ds)), ds.every)
 
 
 def trainable() -> List[str]:
     """Datasets with a train part: the default sources."""
     return [name for name, ds in DATASETS.items()
-            if name not in SAME_CORPUS and (ds.reader is None and "train" in UD_PARTS.get(name, ()) or ds.every > 1)]
+            if name not in SAME_CORPUS and not ds.access
+            and (ds.reader is None and "train" in UD_PARTS.get(name, ()) or ds.every > 1)]
 
 
 def token_counts(exs: List[Example]) -> Tuple[int, int]:

@@ -145,7 +145,7 @@ def test_same_corpus_test_bans_only_while_its_treebank_is_out():
     assert guard(pooled, ["gsd"]).rows["bosque"]["train_sentences"] == 0
 
 
-@pytest.mark.parametrize("name", [n for n, d in DATASETS.items() if d.reader and d.every > 1])
+@pytest.mark.parametrize("name", [n for n, d in DATASETS.items() if d.reader and d.every > 1 and not d.access])
 def test_test_part_is_the_benchmark_test_rule(name, monkeypatch):
     """parts() test equals what benchmarks.datasets.load scores, and the three parts cover the corpus once."""
     sentences = [Sentence(str(i), [(f"w{i}", "NOUN", {})]) for i in range(95)]
@@ -155,6 +155,19 @@ def test_test_part_is_the_benchmark_test_rule(name, monkeypatch):
     assert [w for w, _ in got["test"]] == [[t[0] for t in s.tokens] for s in load(ds)]
     assert sorted(w[0] for p in got.values() for w, _ in p) == sorted(f"w{i}" for i in range(95))
     assert len(got["dev"]) == len(range(ds.every // 2, 95, ds.every))
+
+
+def test_a_gated_corpus_is_test_only(monkeypatch, tmp_path):
+    """The CINTIL corpora behind a click-through licence give no training data, and the test part is the scored sample."""
+    gated = [n for n, d in DATASETS.items() if d.access]
+    assert {"cintil-definitions", "cintil-upos", "cintil-corpus"} <= set(gated)
+    assert not set(gated) & set(train_data.trainable())
+    sentences = [Sentence(str(i), [(f"w{i}", "NOUN", {})]) for i in range(95)]
+    ds = Dataset(**{**DATASETS["cintil-upos"].__dict__, "reader": lambda _: sentences})
+    monkeypatch.setenv(ds.env_var, str(tmp_path))
+    got = parts(ds)
+    assert got["train"] == got["dev"] == []
+    assert [w for w, _ in got["test"]] == [[f"w{i}"] for i in range(0, 95, 10)]
 
 
 def test_ud_treebank_with_no_dev_carves_dev_from_train(monkeypatch):
