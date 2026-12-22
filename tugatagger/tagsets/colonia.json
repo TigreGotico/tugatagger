@@ -1,0 +1,90 @@
+{
+ "tagset": "colonia",
+ "name": "Colonia TreeTagger tags to UD UPOS",
+ "sources": {
+  "tags": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+ },
+ "split": "A tag with '+' (PREP+DET, V+P) joins two words in one token",
+ "punctuation": {
+  "rule": "VIRG (commas) and SENT (punctuation) are PUNCT",
+  "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+ },
+ "rows": [
+  {
+   "tag": "ADJ",
+   "upos": "ADJ",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+  },
+  {
+   "tag": "ADV",
+   "upos": "ADV",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+  },
+  {
+   "tag": "DET",
+   "upos": "DET",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+  },
+  {
+   "tag": "CARD",
+   "upos": "NUM",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)",
+   "note": "Table 3 gives 'primeiro' as the example of CARD"
+  },
+  {
+   "tag": "NOM",
+   "upos": "NOUN",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)",
+   "note": "Table 3 has no proper noun tag"
+  },
+  {
+   "tag": "P",
+   "upos": "PRON",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+  },
+  {
+   "tag": "PREP",
+   "upos": "ADP",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+  },
+  {
+   "tag": "V",
+   "upos": [
+    "VERB",
+    "AUX"
+   ],
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)",
+   "note": "Table 3 does not mark auxiliaries"
+  },
+  {
+   "tag": "I",
+   "upos": "INTJ",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+  },
+  {
+   "tag": "VIRG",
+   "upos": "PUNCT",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+  },
+  {
+   "tag": "SENT",
+   "upos": "PUNCT",
+   "source": "colonia_treetagger/zampieri_becker2013_table3_tagset_excerpt.txt, Table 3 (Tagset)"
+  }
+ ],
+ "gaps": [
+  {
+   "tag": "PREP+DET, V+P and every tag with +",
+   "reason": "One token holds two UD words, so no single UPOS fits"
+  },
+  {
+   "tag": "conjunctions and any tag outside Table 3",
+   "reason": "Table 3 lists no conjunction tag. A tag it does not list has no UPOS"
+  }
+ ],
+ "lossy": [
+  "UPOS only: the TreeTagger tags carry no features.",
+  "V converts to a set of accepted UPOS values and the first value is the default on conversion to UD.",
+  "Proper nouns are tagged NOM, so UD to Colonia cannot return PROPN."
+ ]
+}

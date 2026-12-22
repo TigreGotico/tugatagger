@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>tugatagger: Portuguese part-of-speech tagger in the browser</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>tugatagger</h1>
+    <p class="lead">Universal POS tags for European and Brazilian Portuguese. The model runs in your browser; the text stays on your machine.</p>
+
+    <section aria-label="Input">
+      <div class="row">
+        <label for="lang">Demo sentences</label>
+        <select id="lang">
+          <option value="pt-PT">pt-PT</option>
+          <option value="pt-BR">pt-BR</option>
+        </select>
+        <span id="demos" class="demos"></span>
+      </div>
+      <label for="text" class="sr-only">Text</label>
+      <textarea id="text" rows="3" spellcheck="false" lang="pt"></textarea>
+
+      <div class="row">
+        <label for="model">Model</label>
+        <select id="model"></select>
+        <button id="tag" type="button">Tag</button>
+      </div>
+      <p id="model-note" class="note"></p>
+      <p id="status" class="status" role="status" aria-live="polite"></p>
+    </section>
+
+    <section aria-label="Result">
+      <div id="chips" class="chips"></div>
+      <p id="stats" class="stats"></p>
+      <table id="table" hidden>
+        <thead><tr><th>#</th><th>Token</th><th>UPOS</th><th>Words</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+
+    <section class="note">
+      <p>Models that need <code>tugamorph</code> (<code>morph-v1</code>, <code>chars-morph-v1</code>, nupyml) run Python in your browser with Pyodide. The page loads the Python runtime and installs <code>tugatagger</code> and <code>tugamorph</code> from PyPI when you pick one of them. The model <code>lex-v1</code> needs <code>tugalex</code> datasets from Hugging Face and runs in Python only.</p>
+      <p>A contraction such as "do" is two syntactic words ("de o"), and a clitic such as "Vi-o" is two ("Vi o"). The model tags the words; a token shows the tag of its first word.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>tugatagger <span id="version"></span>, models revision <code id="revision"></code>.
+      Source: <a href="https://github.com/TigreGotico/tugatagger">github.com/TigreGotico/tugatagger</a>.
+      Models: <a href="https://huggingface.co/TigreGotico/tugatagger-models">TigreGotico/tugatagger-models</a>.</p>
+    <p>Some models are trained on data with non-commercial terms. Check the terms of the corpora in the model card before you use a model in a product.</p>
+  </footer>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
