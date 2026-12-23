@@ -3,9 +3,11 @@
     python -m train.label_batch gold    --model claude-opus-5-5 --out out/label/gold-opus [--sentences 400]
     python -m train.label_batch submit  --model claude-opus-5-5 --out out/label/bifonia --input train.jsonl test.jsonl
     python -m train.label_batch collect --out out/label/gold-opus
+    python -m train.label_batch check   --input benchmarks/results/label-batch-gold.json
 
 `export` writes each input file again with the labels: `python -m train.label_batch export --out DIR --input FILE...`.
-`gold` sends UD test sentences, so `collect` scores the labels against the gold tags.
+`gold` sends UD test sentences, so `collect` scores the labels against the gold tags and writes the
+scores and the tags to `gold.json`. `check` reads such a file and scores its tags again.
 `submit` sends the `sentence` field of each JSON line. A line with the fields `word`, `sense`
 and `pos` (a bifonia row: the sentence was written to use that word in that sense) also sends
 them, as a note on the line. `collect` waits for the batches, writes `labels.jsonl` (one row
@@ -13,7 +15,7 @@ for each sentence: tokens, one tag for each token, and `flag` when the model rep
 sentence does not use the word as the note says) and prints the token usage. A surface token of several syntactic words gets the tags of its
 words joined by `+` (`do` is `ADP+DET`, `tornou-se` is `VERB+PRON`).
 
-Needs the `anthropic` package and a key in ANTHROPIC_API_KEY.
+`gold`, `submit` and `collect` need the `anthropic` package and a key in ANTHROPIC_API_KEY.
 """
 import argparse
 import hashlib
@@ -22,11 +24,7 @@ import time
 from pathlib import Path
 from typing import Dict, Iterable, List, Tuple
 
-import anthropic
-from anthropic.types.message_create_params import MessageCreateParamsNonStreaming
-from anthropic.types.messages.batch_create_params import Request
-
-from benchmarks.datasets import DATASETS, _fetch
+from benchmarks.datasets import DATASETS, UD_RELEASE, _fetch
 from tugatagger.span import tokenize
 
 UPOS = ("ADJ", "ADP", "ADV", "AUX", "CCONJ", "DET", "INTJ", "NOUN", "NUM", "PART", "PRON", "PROPN", "PUNCT",
@@ -95,8 +93,19 @@ def surface_gold(name: str) -> List[Tuple[List[str], List[str]]]:
     return [(t, g) for t, g in out if not any(" " in token for token in t)]
 
 
+def gold_sample(count: int) -> Tuple[Dict[str, List[str]], Dict[str, List[str]]]:
+    """The tokens and the gold tags of `count` UD test sentences, the same number from each of GOLD_SETS."""
+    sentences, gold = {}, {}
+    each = count // len(GOLD_SETS)
+    for name in GOLD_SETS:
+        rows = surface_gold(name)
+        for index, (tokens, tags) in enumerate(rows[::max(1, len(rows) // each)][:each]):
+            sentences[f"{name}:{index}"], gold[f"{name}:{index}"] = tokens, tags
+    return sentences, gold
+
+
 def build_requests(model: str, effort: str, sentences: Dict[str, List[str]], notes: Dict[str, str]
-                   ) -> Tuple[List[Request], Dict[str, List[str]]]:
+                   ) -> Tuple[List[dict], Dict[str, List[str]]]:
     """The requests, and for each request id the sentence keys of its lines, in order."""
     requests, lines = [], {}
     for part in chunks(sorted(sentences), PER_REQUEST):
@@ -104,12 +113,12 @@ def build_requests(model: str, effort: str, sentences: Dict[str, List[str]], not
                          for n, key in enumerate(part, 1))
         custom_id = hashlib.sha1(text.encode("utf-8")).hexdigest()[:32]
         lines[custom_id] = part
-        requests.append(Request(
-            custom_id=custom_id,
-            params=MessageCreateParamsNonStreaming(
-                model=model, max_tokens=16000, output_config={"effort": effort},
-                system=[{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
-                messages=[{"role": "user", "content": text}])))
+        requests.append({
+            "custom_id": custom_id,
+            "params": {
+                "model": model, "max_tokens": 16000, "output_config": {"effort": effort},
+                "system": [{"type": "text", "text": SYSTEM, "cache_control": {"type": "ephemeral"}}],
+                "messages": [{"role": "user", "content": text}]}})
     return requests, lines
 
 
@@ -175,24 +184,48 @@ def collect(client, out: Path, poll: int) -> None:
     print("requests:", results)
     print("usage:", usage)
     if run["gold"]:
-        score({key: tags for key, (tags, _) in labels.items()}, run["gold"])
+        tags = {key: tags for key, (tags, _) in labels.items()}
+        result = {"model": run["model"], "batches": run["batches"], "ud_release": UD_RELEASE,
+                  "sentences": len(sentences), "labelled": len(tags), "usage": usage, **score(tags, run["gold"]),
+                  "tags": {key: " ".join(tags[key]) for key in run["gold"] if key in tags}}
+        (out / "gold.json").write_text(json.dumps(result, indent=1) + "\n", encoding="utf-8")
 
 
-def score(labels: Dict[str, List[str]], gold: Dict[str, List[str]]) -> None:
+def check(path: Path) -> None:
+    """Score the tags of a `gold.json` file again and compare the scores with those of the file."""
+    result = json.loads(path.read_text(encoding="utf-8"))
+    assert result["ud_release"] == UD_RELEASE, (result["ud_release"], UD_RELEASE)
+    gold = gold_sample(result["sentences"])[1]
+    scores = score({key: tags.split() for key, tags in result["tags"].items()}, gold)
+    assert scores == {key: result[key] for key in scores}, path
+    print(f"{path}: the scores match its tags")
+
+
+def score(labels: Dict[str, List[str]], gold: Dict[str, List[str]]) -> dict:
+    """The share of surface tokens whose tag is the gold tag, in all and for each treebank, and the differences."""
     by_set: Dict[str, List[int]] = {}
     wrong: Dict[str, int] = {}
-    for key, tags in labels.items():
+    for key in gold:
+        if key not in labels:
+            continue
+        assert len(labels[key]) == len(gold[key]), key
         right = by_set.setdefault(key.split(":")[0], [0, 0])
-        right[0] += sum(a == b for a, b in zip(tags, gold[key]))
-        right[1] += len(tags)
-        for a, b in zip(tags, gold[key]):
+        right[0] += sum(a == b for a, b in zip(labels[key], gold[key]))
+        right[1] += len(gold[key])
+        for a, b in zip(labels[key], gold[key]):
             if a != b:
                 wrong[f"gold {b} label {a}"] = wrong.get(f"gold {b} label {a}", 0) + 1
-    print("most frequent differences:", sorted(wrong.items(), key=lambda kv: -kv[1])[:25])
-    for name, (right, total) in sorted(by_set.items()):
-        print(f"{name}\ttokens {total}\tsurface UPOS accuracy {100 * right / total:.2f}")
-    right, total = (sum(v[i] for v in by_set.values()) for i in (0, 1))
-    print(f"all\ttokens {total}\tsurface UPOS accuracy {100 * right / total:.2f}")
+
+    def share(right, total):
+        return {"tokens": total, "correct": right, "accuracy": round(100 * right / total, 2)}
+
+    result = {"all": share(*(sum(v[i] for v in by_set.values()) for i in (0, 1))),
+              "treebanks": {name: share(*v) for name, v in by_set.items()},
+              "differences": dict(sorted(wrong.items(), key=lambda kv: (-kv[1], kv[0])))}
+    for name, row in [*result["treebanks"].items(), ("all", result["all"])]:
+        print(f"{name}\ttokens {row['tokens']}\tsurface UPOS accuracy {row['accuracy']:.2f}")
+    print("most frequent differences:", list(result["differences"].items())[:25])
+    return result
 
 
 def export(out: Path, inputs: List[Path]) -> None:
@@ -218,11 +251,11 @@ def export(out: Path, inputs: List[Path]) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=("gold", "submit", "collect", "export"))
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("command", choices=("gold", "submit", "collect", "check", "export"))
+    parser.add_argument("--out", type=Path, help="the folder of the run")
     parser.add_argument("--model", default="claude-opus-5-5")
     parser.add_argument("--effort", default="low", choices=("low", "medium", "high"))
-    parser.add_argument("--input", nargs="+", type=Path, help="JSON lines files with a `sentence` field")
+    parser.add_argument("--input", nargs="+", type=Path, help="submit, export: JSON lines files with a `sentence` field; check: a gold.json file")
     parser.add_argument("--sentences", type=int, default=400, help="gold: sentences in all, spread over the treebanks")
     parser.add_argument("--limit", type=int, help="submit: only the first N sentences")
     parser.add_argument("--every", type=int, default=1, help="submit: every n-th sentence")
@@ -231,16 +264,15 @@ def main():
     args = parser.parse_args()
     if args.command == "export":
         return export(args.out, args.input)
+    if args.command == "check":
+        return check(args.input[0])
+    import anthropic
+
     client = anthropic.Anthropic()
     if args.command == "collect":
         collect(client, args.out, args.poll)
     elif args.command == "gold":
-        sentences, gold = {}, {}
-        for name in GOLD_SETS:
-            rows = surface_gold(name)
-            step = max(1, len(rows) // (args.sentences // len(GOLD_SETS)))
-            for index, (tokens, tags) in enumerate(rows[::step][: args.sentences // len(GOLD_SETS)]):
-                sentences[f"{name}:{index}"], gold[f"{name}:{index}"] = tokens, tags
+        sentences, gold = gold_sample(args.sentences)
         submit(client, args.out, args.model, args.effort, sentences, gold)
     else:
         rows = {}
