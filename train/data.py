@@ -12,8 +12,8 @@ Each dataset gives a train, a dev and a test part:
 - A corpus that the benchmark scores whole (split "all") is test only.
 - The three bifonia sets group their rows by (word, sense). `bifonia-synth` has a train and a test
   file: dev is every 10th row of each group of the train file. `bifonia-wild` and `bifonia-gold`
-  have one file: each group, ordered by `sentence_hash`, gives 20 % to test, 10 % to dev and the rest
-  to train (see `bifonia_split`).
+  have one file: each group, ordered by `sentence_hash`, gives about 20 % to test, 10 % to dev and
+  the rest to train, and at least one row to test (see `bifonia_split`).
 - A corpus behind a registration or a click-through licence (`access`) is test only.
 
 The leak guard drops from train and dev every sentence whose `sentence_key` is in the test

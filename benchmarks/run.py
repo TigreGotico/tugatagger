@@ -31,6 +31,7 @@ from benchmarks.datasets import DATASETS, UD_RELEASE, load, load_surface
 from train.data import BIFONIA, in_domain
 
 RESULTS = Path(__file__).parent / "results"
+NAMES = [name for name in DATASETS if name not in BIFONIA]  # benchmarks.bifonia writes the files of the bifonia sets
 OPTIONAL = ("tugamorph", "tugalex")
 FEATURES = ("Mood", "Tense", "VerbForm", "Person", "Number", "Gender")
 VERBAL_UPOS = {"VERB", "AUX"}
@@ -344,8 +345,7 @@ def write(name, scores, model=None, surface=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    names = [name for name in DATASETS if name not in BIFONIA]  # benchmarks.bifonia writes the files of the bifonia sets
-    parser.add_argument("--dataset", nargs="*", default=names, choices=names)
+    parser.add_argument("--dataset", nargs="*", default=NAMES, choices=NAMES)
     parser.add_argument("--engine", nargs="*", choices=list(ENGINES), help="default: every engine; onnx only with --model")
     parser.add_argument("--worker")
     parser.add_argument("--model", help="model directory for the onnx engine")
