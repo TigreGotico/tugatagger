@@ -476,7 +476,7 @@ def bifonia_rows(ds: Dataset) -> List[Sentence]:
 
 
 def read_bifonia(ds: Dataset) -> List[Sentence]:
-    """The test part of the split rule of `train.data.bifonia_parts`: the benchmark scores it."""
+    """The test part of the split rule of `train.data.bifonia_split`: the benchmark scores it."""
     from train.data import bifonia_sentences
 
     return bifonia_sentences(ds)["test"]

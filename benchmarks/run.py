@@ -28,7 +28,7 @@ from collections import Counter
 from pathlib import Path
 
 from benchmarks.datasets import DATASETS, UD_RELEASE, load, load_surface
-from train.data import in_domain
+from train.data import BIFONIA, in_domain
 
 RESULTS = Path(__file__).parent / "results"
 OPTIONAL = ("tugamorph", "tugalex")
@@ -319,9 +319,6 @@ def write(name, scores, model=None, surface=None):
                  "feats": feats_result(s["all"][7]),
                  "per_tag": per_tag(s["all"][8])}
         for engine, s in scores.items()})
-    for engine, s in scores.items():
-        if homograph_result(s["all"][9]):
-            result["engines"][engine]["homograph"] = homograph_result(s["all"][9])
     for engine, (tokens, correct, unaligned) in (surface or {}).items():
         result["engines"][engine].update(surface_tokens=tokens, surface_accuracy=round(100 * correct / tokens, 2),
                                          surface_unaligned_tokens=unaligned)
@@ -347,7 +344,8 @@ def write(name, scores, model=None, surface=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", nargs="*", default=list(DATASETS), choices=list(DATASETS))
+    names = [name for name in DATASETS if name not in BIFONIA]  # benchmarks.bifonia writes the files of the bifonia sets
+    parser.add_argument("--dataset", nargs="*", default=names, choices=names)
     parser.add_argument("--engine", nargs="*", choices=list(ENGINES), help="default: every engine; onnx only with --model")
     parser.add_argument("--worker")
     parser.add_argument("--model", help="model directory for the onnx engine")

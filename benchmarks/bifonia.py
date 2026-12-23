@@ -5,12 +5,13 @@
 
 `run` scores one system after the other, each in its own process, and writes
 `benchmarks/results/bifonia/<system>.json` when the system is done. `report` makes the table
-`docs/bifonia-baseline.md` and the figure `docs/img/bifonia-homograph.png` from those files.
+`benchmarks/results/bifonia/table.md`, the files `benchmarks/results/bifonia-*.json` and the figure
+`docs/img/bifonia-homograph.png` from those files. `sample` writes the row ids of the synth sample.
 
 The sets are `bifonia-synth` (its test part), `bifonia-wild` and `bifonia-gold`. For the last two the
-test part and the whole set are scored from the same pass. A system that runs below SLOW tokens per
-second (the speed table of `benchmarks/results/models.json`) scores a fixed sample of SAMPLE rows of
-the synth test part, the same rows for each such system, drawn per (word, sense) group with a seeded generator.
+test part and the whole set are scored from the same pass. Every system scores the same sample of about
+SAMPLE rows of the synth test part, drawn per (word, sense) group with a seeded generator. A system that runs
+at SLOW tokens per second or more (the speed table of `benchmarks/results/models.json`) also scores the whole part.
 The homograph score is defined in `benchmarks.run.homograph_hit`.
 """
 import argparse
@@ -19,9 +20,9 @@ import importlib.metadata
 import json
 import os
 import random
-import shutil
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -33,24 +34,15 @@ RESULTS = Path(__file__).parent / "results" / "bifonia"
 MODELS = Path(__file__).parent / "results" / "models.json"
 MODELS_REPO = "TigreGotico/tugatagger-models"
 SETS = ("bifonia-synth", "bifonia-wild", "bifonia-gold")
-SLOW = 1000  # tokens per second: a slower system scores a sample of the synth test part
+SLOW = 1000  # tokens per second: a slower system scores only the sample of the synth test part
 SAMPLE = 5000
 SEED = 13
-CAP = "/home/miro/AgentWorkspaces/tools/cap"
-SAFE_RM = "/home/miro/AgentWorkspaces/tools/safe_rm.sh"
-FLOOR = 61e9  # bytes that must stay free on /home
-SCRATCH = Path.home() / "tmp" / "bifonia-models"
 ENGINE_OF = {"rules": "rules+tugamorph+lexicon", "brill": "brill", "spacy": "spacy", "stanza": "stanza"}
 
 
 def speed(system):
     key = "onnx:" + system[5:] if system.startswith("onnx:") else ENGINE_OF[system]
     return json.loads(MODELS.read_text(encoding="utf-8"))["models"][key]["tokens_per_second"]
-
-
-def model_bytes(system):
-    key = "onnx:" + system[5:] if system.startswith("onnx:") else ENGINE_OF[system]
-    return json.loads(MODELS.read_text(encoding="utf-8"))["models"][key]["size_bytes"] if system.startswith("onnx:") else 0
 
 
 def sample(sentences):
@@ -111,7 +103,8 @@ def provenance(system, revision, stats):
             "tugatagger": version("tugatagger")}
 
 
-def build(system):
+def build(system, models):
+    """The tagger and the revision of its model. An ONNX model is downloaded to the folder `models`."""
     from tugatagger import TugaTagger
 
     if system.startswith("onnx:"):
@@ -119,7 +112,7 @@ def build(system):
 
         folder = system[5:]
         revision = HfApi().model_info(MODELS_REPO).sha
-        root = snapshot_download(MODELS_REPO, allow_patterns=[f"{folder}/*"], revision=revision, local_dir=SCRATCH / system[5:])
+        root = snapshot_download(MODELS_REPO, allow_patterns=[f"{folder}/*"], revision=revision, local_dir=models)
         return TugaTagger(engine="onnx", model=str(Path(root) / folder)), revision
     kind, blocked = ENGINES[ENGINE_OF[system]]
     for module in blocked:
@@ -128,9 +121,21 @@ def build(system):
 
 
 def run_one(system):
-    """The synth sample is scored for every system, the whole synth test part only for a system that is not slow."""
+    """Score one system and write its result file."""
     start = time.time()
-    tagger, revision = build(system)
+    with tempfile.TemporaryDirectory() as models:
+        tagger, revision = build(system, models)
+        result = score_sets(system, tagger)
+    result["provenance"] = provenance(system, revision, result["sets"])
+    result["seconds"] = round(time.time() - start)
+    RESULTS.mkdir(parents=True, exist_ok=True)
+    path = RESULTS / f"{system.replace(':', '-')}.json"
+    path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"{system}: {result['seconds']} s -> {path}")
+
+
+def score_sets(system, tagger):
+    """The synth sample is scored for every system, the whole synth test part only for a system that is not slow."""
     slow = system != "rules" and speed(system) < SLOW
     result = {"system": system, "sampled_synth": slow, "sets": {}, "threads": os.environ.get("TUGATAGGER_ONNX_THREADS")}
     for name in SETS:
@@ -147,27 +152,16 @@ def run_one(system):
         every = sorted((s for rows in parts.values() for s in rows), key=lambda s: s.sent_id)
         totals = score(tagger, every, part_of.get)
         result["sets"][name] = {"test": part_stats(totals["test"]), "all": part_stats(totals["all"])}
-    result["provenance"] = provenance(system, revision, result["sets"])
-    result["seconds"] = round(time.time() - start)
-    RESULTS.mkdir(parents=True, exist_ok=True)
-    path = RESULTS / f"{system.replace(':', '-')}.json"
-    path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"{system}: {result['seconds']} s -> {path}")
+    return result
 
 
 def run_queue(systems):
     env = {**os.environ, "OMP_NUM_THREADS": "3", "MKL_NUM_THREADS": "3", "TUGATAGGER_ONNX_THREADS": "3",
-           "CUDA_VISIBLE_DEVICES": "", "CAP_CPU": "300", "CAP_MEM": "10G", "CAP_TIME": "14400"}
+           "CUDA_VISIBLE_DEVICES": ""}
     done = 0
     for system in systems:
-        size = model_bytes(system)
-        if shutil.disk_usage("/home").free - size < FLOOR:
-            print(f"{system}: skipped, less than {FLOOR / 1e9:.0f} GB would stay free")
-            continue
-        cmd = [CAP, "nice", "-n", "10", sys.executable, "-m", "benchmarks.bifonia", "worker", "--system", system]
+        cmd = [sys.executable, "-m", "benchmarks.bifonia", "worker", "--system", system]
         done += subprocess.run(cmd, env=env).returncode == 0
-        if system.startswith("onnx:"):
-            subprocess.run([SAFE_RM, "--why", "scored model copy", "--force-recent", str(SCRATCH / system[5:])], check=True)
     print(f"{len(systems)} systems in, {done} result files out")
 
 
