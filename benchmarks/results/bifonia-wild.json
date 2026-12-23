@@ -1,7 +1,7 @@
 {
  "dataset": "bifonia-wild",
  "license": "CC BY-SA 4.0 (dataset card). The tags are by Claude Opus 5.5",
- "split": "20 % of each (word, sense) group by sentence hash (no split in the corpus)",
+ "split": "about 20 % of each (word, sense) group by sentence hash (no split in the corpus)",
  "variety": "pt-PT+pt-BR",
  "variety_evidence": "Dataset card: real sentences from Portuguese Wikipedia and CommonCrawl, mixed European and Brazilian Portuguese",
  "urls": [

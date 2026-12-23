@@ -53,7 +53,7 @@ def draw(fig, theme, data):
                 color=theme["series"][k], label=name)
     ax.set_yticks(range(len(systems)), systems, fontsize=7)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("Homograph score (%). synth: the same 5,004 test rows for every system")
+    ax.set_xlabel("Homograph score (%). synth: the same 4,842 homograph rows for every system")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.06), ncols=3, fontsize=8)
     ax.set_title("Tag of the homograph in the pos of its row, by system and set")
 

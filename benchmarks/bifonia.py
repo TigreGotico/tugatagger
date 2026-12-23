@@ -27,7 +27,7 @@ import time
 from pathlib import Path
 
 from benchmarks.datasets import BIFONIA_FILES, DATASETS, _download
-from benchmarks.run import ENGINES, homograph_result, score
+from benchmarks.run import ENGINES, homograph_result, score, versions
 from train.data import bifonia_sentences
 
 RESULTS = Path(__file__).parent / "results" / "bifonia"
@@ -41,7 +41,7 @@ ENGINE_OF = {"rules": "rules+tugamorph+lexicon", "brill": "brill", "spacy": "spa
 
 
 def speed(system):
-    key = "onnx:" + system[5:] if system.startswith("onnx:") else ENGINE_OF[system]
+    key = ENGINE_OF.get(system, system)
     return json.loads(MODELS.read_text(encoding="utf-8"))["models"][key]["tokens_per_second"]
 
 
@@ -100,7 +100,7 @@ def provenance(system, revision, stats):
         model = {"repo": "brill-postagger pt model", "revision": None}
     package = {"spacy": "spacy", "stanza": "stanza", "brill": "brill-postagger"}.get(system, "onnxruntime" if model else "tugatagger")
     return {"datasets": sets, "tagger_package": {"name": package, "version": version(package)}, "model": model,
-            "tugatagger": version("tugatagger")}
+            **{package: versions()[package] for package in ("tugatagger", "tugamorph", "tugalex")}}
 
 
 def build(system, models):
@@ -136,7 +136,7 @@ def run_one(system):
 
 def score_sets(system, tagger):
     """The synth sample is scored for every system, the whole synth test part only for a system that is not slow."""
-    slow = system != "rules" and speed(system) < SLOW
+    slow = speed(system) < SLOW
     result = {"system": system, "sampled_synth": slow, "sets": {}, "threads": os.environ.get("TUGATAGGER_ONNX_THREADS")}
     for name in SETS:
         parts = bifonia_sentences(DATASETS[name])
@@ -163,6 +163,8 @@ def run_queue(systems):
         cmd = [sys.executable, "-m", "benchmarks.bifonia", "worker", "--system", system]
         done += subprocess.run(cmd, env=env).returncode == 0
     print(f"{len(systems)} systems in, {done} result files out")
+    if done < len(systems):
+        sys.exit(1)
 
 
 def main():

@@ -1,9 +1,9 @@
 {
  "dataset": "bifonia-gold",
  "license": "Mixed-source research benchmark (dataset card): Wikipedia CC BY-SA 3.0, OpenSubtitles through OPUS, web excerpts. The tags are by Claude Opus 5.5",
- "split": "20 % of each (word, sense) group by sentence hash (no split in the corpus)",
- "variety": "pt-PT",
- "variety_evidence": "Dataset card: a sense-balanced real-text set of European-Portuguese sentences",
+ "split": "about 20 % of each (word, sense) group by sentence hash (no split in the corpus)",
+ "variety": "pt-PT+pt-BR",
+ "variety_evidence": "Dataset card: a sense-balanced real-text set of European-Portuguese sentences. Some Wikipedia sentences have Brazilian spellings (equipe, gol)",
  "urls": [
   "https://huggingface.co/datasets/TigreGotico/bifonia-pt-homographs-gold/resolve/21704900bec6d8426a2a819a3e84638acbc43274/upos/gold.jsonl"
  ],
