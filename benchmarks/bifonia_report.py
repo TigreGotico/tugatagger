@@ -1,10 +1,12 @@
 """Make benchmarks/results/bifonia/table.md and docs/img/bifonia-homograph.png from the result files of `benchmarks.bifonia`."""
 import json
 import sys
+from collections import Counter
 from pathlib import Path
 
-from benchmarks.datasets import DATASETS
 from benchmarks.bifonia import RESULTS, SETS
+from benchmarks.datasets import DATASETS
+from train.data import bifonia_sentences
 
 ROOT = Path(__file__).parent.parent
 IMG = ROOT / "docs" / "img"
@@ -57,14 +59,20 @@ def draw(fig, theme, data):
 
 
 def dataset_files(results):
-    """benchmarks/results/<set>.json: the license, split and variety of each set, and the scores of the test part.
+    """benchmarks/results/<set>.json: the license, split and variety of each set, and the scores of each system.
 
+    `homograph_pos` counts the homograph rows of the test part (and of the synth sample) by the `pos` of the row.
     The key is `systems`, not `engines`: benchmarks.report reads `engines` for the dataset table of the docs.
     """
     for name in SETS:
         ds = DATASETS[name]
+        parts = {"test": bifonia_sentences(ds)["test"]}
+        if name == "bifonia-synth":
+            ids = set(json.loads((RESULTS / "sample-synth-test.json").read_text(encoding="utf-8"))["ids"])
+            parts["sample"] = [s for s in parts["test"] if s.sent_id in ids]
+        pos = {part: dict(sorted(Counter(s.pos for s in rows if s.homograph >= 0).items())) for part, rows in parts.items()}
         out = {"dataset": name, "license": ds.license, "split": ds.split, "variety": ds.variety,
-               "variety_evidence": ds.variety_evidence, "urls": list(ds.urls),
+               "variety_evidence": ds.variety_evidence, "urls": list(ds.urls), "homograph_pos": pos,
                "systems": {r["system"]: r["sets"][name] for r in results}}
         (ROOT / "benchmarks" / "results" / f"{name}.json").write_text(
             json.dumps(out, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

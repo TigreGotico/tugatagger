@@ -7,6 +7,16 @@
  "urls": [
   "https://huggingface.co/datasets/TigreGotico/bifonia-pt-homographs-wild/resolve/4ce2b845620a707fe3c6ffd540d431e0ea2f455e/upos/test.jsonl"
  ],
+ "homograph_pos": {
+  "test": {
+   "ADJ": 57,
+   "ADJ|NOUN": 4,
+   "ADP": 72,
+   "NOUN": 1140,
+   "NOUN|VERB": 29,
+   "VERB": 31
+  }
+ },
  "systems": {
   "onnx:bertimbau-base-bosque": {
    "test": {

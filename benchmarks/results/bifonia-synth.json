@@ -8,6 +8,26 @@
   "https://huggingface.co/datasets/TigreGotico/bifonia-pt-homographs/resolve/c7dd294c6f6f26645044844df3173e9d812f9f8b/upos/train.jsonl",
   "https://huggingface.co/datasets/TigreGotico/bifonia-pt-homographs/resolve/c7dd294c6f6f26645044844df3173e9d812f9f8b/upos/test.jsonl"
  ],
+ "homograph_pos": {
+  "test": {
+   "ADJ": 402,
+   "ADJ|NOUN": 187,
+   "ADP": 489,
+   "ADV": 21,
+   "NOUN": 14964,
+   "NOUN|VERB": 68,
+   "VERB": 13912
+  },
+  "sample": {
+   "ADJ": 65,
+   "ADJ|NOUN": 30,
+   "ADP": 79,
+   "ADV": 3,
+   "NOUN": 2421,
+   "NOUN|VERB": 11,
+   "VERB": 2233
+  }
+ },
  "systems": {
   "onnx:bertimbau-base-bosque": {
    "sample": {

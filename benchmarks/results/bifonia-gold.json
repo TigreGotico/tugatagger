@@ -7,6 +7,15 @@
  "urls": [
   "https://huggingface.co/datasets/TigreGotico/bifonia-pt-homographs-gold/resolve/21704900bec6d8426a2a819a3e84638acbc43274/upos/gold.jsonl"
  ],
+ "homograph_pos": {
+  "test": {
+   "ADJ": 2,
+   "ADJ|NOUN": 5,
+   "NOUN": 393,
+   "NOUN|VERB": 19,
+   "VERB": 26
+  }
+ },
  "systems": {
   "onnx:bertimbau-base-bosque": {
    "test": {
