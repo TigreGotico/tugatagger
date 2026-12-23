@@ -46,15 +46,18 @@ The tokens are the tokens of the `rules` engine, so the two engines split a sent
 
 `auto` loads the `model` argument. Without it, `auto` tries the models in `tugatagger.DEFAULT_MODELS` in order. Each item is a pair of a folder name of `TigreGotico/tugatagger-models` and a pinned commit of its `main` branch. The order is:
 
-1. `bertimbau-base-ud-bosque-int8`, a BERTimbau model of 171 MB with int8 weights. It needs no extra package.
-2. `linearsvc-morph-v1-clean`, a `morph-v1` model of 18 MB. It needs `tugamorph`.
-3. `linearsvc-window-v1-clean-2e16-int16`, a `window-v1` model of 2.2 MB. It needs no extra package.
-4. The Brill tagger, when no model loads and the `brill` extra is installed.
-5. The `rules` engine, when nothing above loads.
+1. `bertimbau-base-ud-equal-int8`, a BERTimbau model of 104 MB with int8 weights. It needs no extra package.
+2. `bertimbau-base-ud-bosque-int8`, a BERTimbau model of 171 MB with int8 weights. It needs no extra package.
+3. `linearsvc-morph-v1-clean`, a `morph-v1` model of 18 MB. It needs `tugamorph`.
+4. `linearsvc-window-v1-clean-2e16-int16`, a `window-v1` model of 2.2 MB. It needs no extra package.
+5. The Brill tagger, when no model loads and the `brill` extra is installed.
+6. The `rules` engine, when nothing above loads.
 
-`auto` uses the first model that loads. With the `onnx` extra, the first load of `auto` downloads the 171 MB BERTimbau int8 model. To avoid this download, name a small model: `TugaTagger("auto", model="linearsvc-window-v1-clean-2e16-int16")`. Without `onnxruntime` and `huggingface_hub`, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning.
+`auto` uses the first model that loads. With the `onnx` extra, the first load of `auto` downloads the 104 MB BERTimbau int8 model. When that model does not load, `auto` downloads the second BERTimbau int8 model, of 171 MB. To avoid this download, name a small model: `TugaTagger("auto", model="linearsvc-window-v1-clean-2e16-int16")`. Without `onnxruntime` and `huggingface_hub`, `auto` uses Brill when the `brill` extra is installed, else the `rules` engine, with no warning.
 
-In the TugaTagger benchmark (the `benchmark.yml` workflow), `bertimbau-base-ud-bosque-int8` scores a higher UPOS accuracy than Stanza on all 14 datasets on gold tokens, and on all 10 datasets that have a raw-text score. The comparison is not like for like. The BERTimbau model trained on the train part of seven UD treebanks (Bosque, GSD, PetroGold, Porttinari, DANTEStocks, PortJur and Alienista), and the default Stanza model trained on Bosque only.
+`bertimbau-base-ud-equal-int8` trained on the train part of seven UD treebanks (Bosque, GSD, PetroGold, Porttinari, DANTEStocks, PortJur and Alienista), with an equal share of each treebank. On the test parts, its own UPOS scores in `tagger.json` are higher than the Stanza scores of the TugaTagger benchmark on 13 of 14 datasets, on gold tokens. On Bosque it scores 97.40 and Stanza 97.80: the default Stanza model trained on Bosque only. `bertimbau-base-ud-bosque-int8` trained on Bosque after the seven treebanks and scores higher on Bosque. On PPrincipe and PUD, the two test sets that no published model trained on, `bertimbau-base-ud-equal-int8` has the highest mean of the published models (the model card of `TigreGotico/tugatagger-models`). The comparison with Stanza is not like for like.
+
+The int8 MatMul weights of all `-int8` folders use `reduce_range` (the `tagger.json` of each folder records it). A quantization to the full 8-bit range can saturate in onnxruntime on a CPU without the AVX-512 VNNI or AVX-VNNI instructions, and the model then tags most tokens wrong. With `reduce_range`, the weights stay in the range -64 to 64, and the products do not saturate. The linear and nupyml `-int8` folders quantize only the Gather tables and have no MatMul weights in int8.
 
 ### The published models
 
@@ -70,6 +73,7 @@ The repo is `TigreGotico/tugatagger-models`. Each model is one folder on the `ma
 | `bilstm-morph-v1-clean` | BiLSTM | `chars-morph-v1` | 146 MB |
 | `bilstm-morph-v1-ud` | BiLSTM | `chars-morph-v1` | 146 MB |
 | `bilstm-morph-v1-ud-wd` | BiLSTM | `chars-morph-v1` | 146 MB |
+| `bertimbau-base-ud-equal-int8` | BERTimbau base, int8 MatMul weights per channel, fp32 embeddings | `wordpiece-v1` | 104 MB |
 | `bertimbau-base-ud-bosque-int8` | BERTimbau base, int8 MatMul weights per channel, fp32 embeddings | `wordpiece-v1` | 171 MB |
 | `bertimbau-base-ud-bosque` | BERTimbau base, fp32 | `wordpiece-v1` | 434 MB |
 | `bertimbau-base-bosque` | BERTimbau base | `wordpiece-v1` | 434 MB |

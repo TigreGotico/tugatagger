@@ -1,5 +1,77 @@
 # Changelog
 
+## [3.20.0a1](https://github.com/TigreGotico/tugatagger/tree/3.20.0a1) (2026-12-22)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.19.1a1...3.20.0a1)
+
+**Merged pull requests:**
+
+- feat\(benchmarks\): read the real CINTIL-UPos, LX-Definitions and CINTIL corpus files [\#135](https://github.com/TigreGotico/tugatagger/pull/135) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.19.1a1](https://github.com/TigreGotico/tugatagger/tree/3.19.1a1) (2026-12-15)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.19.0a1...3.19.1a1)
+
+**Merged pull requests:**
+
+- fix: make bertimbau-base-ud-equal-int8 the first default again \(reduce\_range pin\) [\#170](https://github.com/TigreGotico/tugatagger/pull/170) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.19.0a1](https://github.com/TigreGotico/tugatagger/tree/3.19.0a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.18.1a1...3.19.0a1)
+
+**Merged pull requests:**
+
+- feat\(space\): run the tugamorph models in the browser with Pyodide [\#166](https://github.com/TigreGotico/tugatagger/pull/166) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.18.1a1](https://github.com/TigreGotico/tugatagger/tree/3.18.1a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.18.0a1...3.18.1a1)
+
+**Merged pull requests:**
+
+- fix: make bertimbau-base-ud-bosque-int8 the first default again [\#167](https://github.com/TigreGotico/tugatagger/pull/167) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.18.0a1](https://github.com/TigreGotico/tugatagger/tree/3.18.0a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.17.1a2...3.18.0a1)
+
+**Merged pull requests:**
+
+- feat: make bertimbau-base-ud-equal-int8 the first default model [\#164](https://github.com/TigreGotico/tugatagger/pull/164) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.17.1a2](https://github.com/TigreGotico/tugatagger/tree/3.17.1a2) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.17.1a1...3.17.1a2)
+
+**Merged pull requests:**
+
+- docs: model card with two figures and a compact table [\#161](https://github.com/TigreGotico/tugatagger/pull/161) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.17.1a1](https://github.com/TigreGotico/tugatagger/tree/3.17.1a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.17.0a1...3.17.1a1)
+
+**Merged pull requests:**
+
+- fix\(space\): bundle the page into one index.html for a private static Space [\#160](https://github.com/TigreGotico/tugatagger/pull/160) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.17.0a1](https://github.com/TigreGotico/tugatagger/tree/3.17.0a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.16.0a1...3.17.0a1)
+
+**Merged pull requests:**
+
+- feat: static browser demo of the ONNX models \(space/\) [\#158](https://github.com/TigreGotico/tugatagger/pull/158) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
+## [3.16.0a1](https://github.com/TigreGotico/tugatagger/tree/3.16.0a1) (2026-12-14)
+
+[Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.15.0a1...3.16.0a1)
+
+**Merged pull requests:**
+
+- feat: generate the tugatagger-models model card from tagger.json [\#156](https://github.com/TigreGotico/tugatagger/pull/156) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [3.15.0a1](https://github.com/TigreGotico/tugatagger/tree/3.15.0a1) (2026-12-07)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/3.14.0a1...3.15.0a1)
@@ -332,73 +404,37 @@
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.4a1...0.6.4a2)
 
-**Merged pull requests:**
-
-- docs: examples match executed output, pages follow the docs standard [\#56](https://github.com/TigreGotico/tugatagger/pull/56) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.6.4a1](https://github.com/TigreGotico/tugatagger/tree/0.6.4a1) (2026-12-05)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.3a1...0.6.4a1)
-
-**Merged pull requests:**
-
-- fix: auto falls back to the rules engine, dummy splits punctuation [\#54](https://github.com/TigreGotico/tugatagger/pull/54) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.6.3a1](https://github.com/TigreGotico/tugatagger/tree/0.6.3a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.2a2...0.6.3a1)
 
-**Merged pull requests:**
-
-- fix: a capitalised ambiguous word keeps PROPN [\#49](https://github.com/TigreGotico/tugatagger/pull/49) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.6.2a2](https://github.com/TigreGotico/tugatagger/tree/0.6.2a2) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.2a1...0.6.2a2)
-
-**Merged pull requests:**
-
-- refactor: read ambiguous-word UPOS from an own data file, not tugalex homographs [\#45](https://github.com/TigreGotico/tugatagger/pull/45) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.6.2a1](https://github.com/TigreGotico/tugatagger/tree/0.6.2a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.1a1...0.6.2a1)
 
-**Merged pull requests:**
-
-- fix: bare noun before a finite verb, benchmark tagset and status data [\#43](https://github.com/TigreGotico/tugatagger/pull/43) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.6.1a1](https://github.com/TigreGotico/tugatagger/tree/0.6.1a1) (2026-12-04)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.6.0a1...0.6.1a1)
-
-**Merged pull requests:**
-
-- fix\(rules\): noun after demonstrative or suffix verb, bare first-person verb [\#41](https://github.com/TigreGotico/tugatagger/pull/41) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.6.0a1](https://github.com/TigreGotico/tugatagger/tree/0.6.0a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.5.0a1...0.6.0a1)
 
-**Merged pull requests:**
-
-- feat: readers for the gated Portuguese POS corpora, CORDIAL-SIN score, verb-only FEATS tables [\#37](https://github.com/TigreGotico/tugatagger/pull/37) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.5.0a1](https://github.com/TigreGotico/tugatagger/tree/0.5.0a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.4.0a1...0.5.0a1)
 
-**Merged pull requests:**
-
-- feat: UD FEATS from tugamorph and a FEATS score in the benchmark [\#34](https://github.com/TigreGotico/tugatagger/pull/34) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
-
 ## [0.4.0a1](https://github.com/TigreGotico/tugatagger/tree/0.4.0a1) (2026-12-03)
 
 [Full Changelog](https://github.com/TigreGotico/tugatagger/compare/0.3.0a1...0.4.0a1)
-
-**Merged pull requests:**
-
-- feat: tagset converters and non-UD corpora in the benchmark [\#31](https://github.com/TigreGotico/tugatagger/pull/31) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
 
 ## [0.3.0a1](https://github.com/TigreGotico/tugatagger/tree/0.3.0a1) (2026-12-03)
 

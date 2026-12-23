@@ -14,6 +14,7 @@ Each dataset gives a train, a dev and a test part:
   file: dev is every 10th row of each group of the train file. `bifonia-wild` and `bifonia-gold`
   have one file: each group, ordered by `sentence_hash`, gives 20 % to test, 10 % to dev and the rest
   to train (see `bifonia_split`).
+- A corpus behind a registration or a click-through licence (`access`) is test only.
 
 The leak guard drops from train and dev every sentence whose `sentence_key` is in the test
 part of any dataset, and an assertion checks that none is left. Train also drops each
@@ -146,16 +147,16 @@ def parts(ds: Dataset) -> Dict[str, List[Example]]:
         return {"train": [], "dev": [], **out}
     if ds.name in BIFONIA:
         return {part: examples(rows) for part, rows in bifonia_sentences(ds).items()}
-    sentences = examples(ds.reader(ds))
-    if ds.every == 1:
-        return {"train": [], "dev": [], "test": sentences}
-    return slice_every(sentences, ds.every)
+    if ds.every == 1 or ds.access:
+        return {"train": [], "dev": [], "test": examples(load(ds))}
+    return slice_every(examples(ds.reader(ds)), ds.every)
 
 
 def trainable() -> List[str]:
     """Datasets with a train part: the default sources."""
     return [name for name, ds in DATASETS.items()
-            if name not in SAME_CORPUS and (ds.reader is None and "train" in UD_PARTS.get(name, ()) or ds.every > 1)]
+            if name not in SAME_CORPUS and not ds.access
+            and (ds.reader is None and "train" in UD_PARTS.get(name, ()) or ds.every > 1)]
 
 
 def token_counts(exs: List[Example]) -> Tuple[int, int]:

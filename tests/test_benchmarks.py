@@ -184,7 +184,7 @@ def test_every_dataset_has_a_reader_or_names_why_not():
         assert ds.reader or ds.repo or ds.unavailable
     assert {n for n, d in DATASETS.items() if d.status == "format undocumented"} == {"c-oral-rom"}
     assert {n for n, d in DATASETS.items() if d.status == "reader unverified"} == {
-        "cintil-upos", "cintil-corpus", "cetempublico", "cetenfolha", "colonia"}
+        "cetempublico", "cetenfolha", "colonia"}
 
 
 def _gated(monkeypatch, tmp_path, name, files, encoding="utf-8"):
@@ -192,32 +192,63 @@ def _gated(monkeypatch, tmp_path, name, files, encoding="utf-8"):
     for filename, text in files.items():
         (tmp_path / filename).write_text(text, encoding=encoding)
     monkeypatch.setenv(ds.env_var, str(tmp_path))
-    return datasets.load(ds)
+    return ds.reader(ds)
 
 
 def test_cintil_definitions_reader(monkeypatch, tmp_path):
-    # Tags and attributes follow the sample in the CINTIL-Definitions format notes. The words are invented.
-    xml = ('<corpus><s id="s1"><tok base="o" class="word" ctag="DA" id="t1" msd="ms" sp="y">O</tok>'
+    # Layout of LX-Definitions: LT4ELAna XML, one `<tok>` per word, `_` on the contraction head, `#` and a hyphen on a clitic, `*` marks on punctuation. The words are invented.
+    xml = ('<LT4ELAna><par id="p1"><s id="s1"><tok base="o" class="word" ctag="DA" id="t1" msd="ms" sp="y">O</tok>'
            '<markedTerm id="z1"><tok base="gato" class="word" ctag="CN" id="t2" msd="ms">gato</tok></markedTerm>'
-           '<tok class="punctuation" ctag="PNT" id="t3">.</tok></s>'
-           '<s id="s2"><tok base="ana" class="word" ctag="PNM" id="t4">Ana</tok></s></corpus>')
+           '<tok base="de_" class="word" ctag="PREP" id="t3">de_</tok><tok base="o" class="word" ctag="DA" id="t4">o</tok>'
+           '<tok class="punctuation" ctag="PNT" id="t5">.</tok></s>'
+           '<s id="s2" rend="P"><tok base="ana" class="word" ctag="PNM" id="t6">Ana</tok>'
+           '<tok base="encontrar" class="word" ctag="V" id="t7">encontrá#</tok><tok base="o" class="word" ctag="CL" id="t8">-lo</tok>'
+           '<tok class="punctuation" ctag="PNT" id="t9">\\*&quot;</tok><tok class="punctuation" ctag="PNT" id="t10">*?</tok>'
+           '<tok class="word" ctag="PP" id="t11">xyz</tok><tok class="word" ctag="CL" id="t12">_</tok></s></par></LT4ELAna>')
     sentences = _gated(monkeypatch, tmp_path, "cintil-definitions", {"a.xml": xml, "a.dtd": "<!ELEMENT s ANY>"})
     assert [s.sent_id for s in sentences] == ["a-s1", "a-s2"]
-    assert [(t[0], t[1]) for t in sentences[0].tokens] == [("O", "DET"), ("gato", "NOUN"), (".", "PUNCT")]
-    assert sentences[0].tags == ("DA", "CN", "PNT") and sentences[1].tokens[0][:2] == ("Ana", "PROPN")
+    assert [t[:2] for t in sentences[0].tokens] == [("O", "DET"), ("gato", "NOUN"), ("de", "ADP"), ("o", "DET"), (".", "PUNCT")]
+    assert sentences[0].tags == ("DA", "CN", "PREP", "DA", "PNT")
+    assert [t[:2] for t in sentences[1].tokens] == [
+        ("Ana", "PROPN"), ("encontrá", "VERB"), ("lo", "PRON"), ('"', "PUNCT"), ("?", "PUNCT"), ("xyz", None), ("_", None)]
+    assert sentences[1].tags[-1] == "_"
 
 
 def test_cintil_corpus_reader(monkeypatch, tmp_path):
-    text = '<text id="1">\n<s>\nA\to\tDA#fs\t-\ncasa\tcasa\tCN#fs\t-\nem\tem\tLPREP1#-\t-\n</s>\n<s>\nRui\trui\tPNM#-\tPER\n</s>\n</text>\n'
-    sentences = _gated(monkeypatch, tmp_path, "cintil-corpus", {"written.xml": text})
-    assert [[t[:2] for t in s.tokens] for s in sentences] == [
-        [("A", "DET"), ("casa", "NOUN"), ("em", "ADP")], [("Rui", "PROPN")]]
+    # Layout of the CINTIL .col files: Latin-1, CRLF, token, lemma, POS#inflection, entity tag. The words are invented.
+    written = ('<?xml version="1.0"?>\r\n<cintil>\r\n<excerpt id="1">\r\n<header>\r\n<genre>News</genre>\r\n</header>\r\n<text>\r\n'
+               '<s id="1" paragraph="1" excerpt="1">\r\nA\t==\tDA#fs\tO\r\ncasa\t==\tCN#fs\tO\r\nde_\t==\tPREP\tO\r\n'
+               'o\t==\tDA#ms\tO\r\nRui\t==\tPNM\tB-PER\r\n,*\t==\tPNT\tO\r\n</s></p>\r\n'
+               '<s id="2" paragraph="2" excerpt="1">\r\n\\*(\t==\tPNT\tO\r\nAh\t==\tITJ\tO\r\n'
+               'não\tNÃO\tADV\tO\r\nvê#\tVER\tINF#ninf\tO\r\n-lo\to\tCL#gm3\tO\r\n\\*o*\t==\tPNT\tO\r\n\\*\t==\tPNT\tO\r\n_\t==\tCL#gm3\tO\r\ntê#-CL-ia\tTER\tV#c-3s\tO\r\n</s></p>\r\n</text>\r\n</excerpt>\r\n</cintil>\r\n')
+    spoken = ('<cintil>\r\n<excerpt id="7">\r\n<header>\r\n<Participants>\r\nBEN, Ana, (woman)\r\n</Participants>\r\n</header>\r\n<text>\r\n'
+              '<p id="9"><s id="5" paragraph="9" excerpt="7">\r\n*BEN:\t==\tNONL\r\nmas\t==\tCJ\tO\r\n'
+              '<\t==\tNONL\r\neh\t==\tFRAG\tO\r\nJoão\t==\tPNM\tB-PER\r\n</s></p>\r\n//\r\n</text>\r\n</excerpt>\r\n</cintil>\r\n')
+    sentences = _gated(monkeypatch, tmp_path, "cintil-corpus", {"CINTIL-SPOKEN_x.col": spoken, "v2_CINTIL-WRITTEN_x.col": written}, encoding="latin-1")
+    assert [s.sent_id for s in sentences] == ["spoken-5", "written-1", "written-2"]
+    assert [t[:2] for t in sentences[0].tokens] == [("mas", ["CCONJ", "SCONJ"]), ("eh", None), ("João", "PROPN")]
+    assert sentences[0].tags == ("CJ", "FRAG", "PNM")
+    assert [t[:2] for t in sentences[1].tokens] == [
+        ("A", "DET"), ("casa", "NOUN"), ("de", "ADP"), ("o", "DET"), ("Rui", "PROPN"), (",", "PUNCT")]
+    assert [t[:2] for t in sentences[2].tokens] == [("(", "PUNCT"), ("Ah", "INTJ"), ("não", "ADV"), ("vê", "VERB"), ("lo", "PRON"),
+        ("o", "PUNCT"), ("*", "PUNCT"), ("_", None), ("têia", None)]
 
 
-def test_cintil_upos_reader_reads_conllu(monkeypatch, tmp_path):
-    conllu = "# sent_id = u1\n1\tRui\tRui\tPROPN\t_\t_\t2\tnsubj\t_\t_\n2\tvai\tir\tVERB\t_\tMood=Ind\t0\troot\t_\t_\n\n"
-    sentences = _gated(monkeypatch, tmp_path, "cintil-upos", {"a.conllu": conllu})
-    assert sentences[0].tokens == [("Rui", "PROPN", {}), ("vai", "VERB", {"Mood": "Ind"})]
+def test_cintil_upos_reader_reads_the_contracted_tsv(monkeypatch, tmp_path):
+    # Layout of cintil-upos-contracted.tsv: token TAB tag, a blank line after each sentence, "ADP+DET" for a contraction. The words are invented.
+    tsv = "O\tDET\ngato\tNOUN\nno\tADP+DET\nvê#\tVERB\n-lo\tPRON\n_\tPUNCT\ntê#-CL-ia\tVERB\n.\tPUNCT\n\nque\tINT\ndá-lhe\tPRON+PRON\n\n"
+    expanded = "O\tDET\nem_\tADP\no\tDET\n\n"
+    sentences = _gated(monkeypatch, tmp_path, "cintil-upos", {"cintil-upos-contracted.tsv": tsv, "cintil-upos.tsv": expanded})
+    assert len(sentences) == 2
+    assert sentences[0].tokens == [("O", "DET", {}), ("gato", "NOUN", {}), ("no", "ADP", {}), ("vê", "VERB", {}), ("lo", "PRON", {}),
+                                    ("_", None, {}), ("têia", None, {}), (".", "PUNCT", {})]
+    assert sentences[0].tags == ("DET", "NOUN", "ADP+DET", "VERB", "PRON", "PUNCT", "VERB", "PUNCT")
+    assert sentences[1].tokens == [("que", None, {}), ("dá-lhe", "PRON", {})]
+    assert datasets.load(_ds("cintil-upos")) == sentences[:1]
+
+
+def test_cintil_gated_corpora_subsample_to_about_100k_tokens():
+    assert [DATASETS[n].every for n in ("cintil-definitions", "cintil-upos", "cintil-corpus")] == [3, 10, 10]
 
 
 def test_palavras_reader_for_cetempublico_and_cetenfolha(monkeypatch, tmp_path):
