@@ -41,7 +41,7 @@ jobs:
       SPEED: ${{ inputs.speed }}
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Remove the committed results of these datasets
         # Every later step then sees only the rows of this run.
         run: for name in $DATASETS; do rm -f "benchmarks/results/$name.json"; done
