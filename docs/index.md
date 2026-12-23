@@ -35,4 +35,5 @@ This output is from an install with the `brill` extra or with tugamorph. A bare 
 | [ONNX models](onnx.md) | The `onnx` engine, the model contract and the feature specs. |
 | [Advanced](advanced.md) | How to choose an engine, how `auto` falls back and how to add a backend. |
 | [Benchmarks](benchmarks.md) | UPOS accuracy of every engine on the open Portuguese treebanks. |
+| [Homograph benchmark](bifonia.md) | How often each tagger gives the correct tag to a word with two pronunciations. |
 | [Tagset converters](tagsets.md) | Conversion between eight native Portuguese tagsets and UD. |

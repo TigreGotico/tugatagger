@@ -713,7 +713,7 @@ Add one `Dataset` entry to `benchmarks/datasets.py`. For a UD treebank the entry
 
 ---
 
-[← Advanced](advanced.md) · [Home](index.md) · [Tagset converters →](tagsets.md)
+[← Advanced](advanced.md) · [Home](index.md) · [Homograph benchmark →](bifonia.md)
 """
 
 

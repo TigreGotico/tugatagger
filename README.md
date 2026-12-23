@@ -51,6 +51,7 @@ The default engine is `auto`. It uses the published ONNX model of `TigreGotico/t
 | [ONNX models](docs/onnx.md) | The `onnx` engine, the model contract and the feature specs. |
 | [Advanced](docs/advanced.md) | How to choose an engine, how `auto` falls back, and how to add a backend. |
 | [Benchmarks](docs/benchmarks.md) | UPOS accuracy of every engine on the Portuguese treebanks. |
+| [Homograph benchmark](docs/bifonia.md) | How often each tagger gives the correct tag to a word with two pronunciations. |
 | [Tagset converters](docs/tagsets.md) | Conversion between native tagsets and UD. |
 
 ## Related projects
