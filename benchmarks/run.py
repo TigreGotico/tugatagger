@@ -28,9 +28,10 @@ from collections import Counter
 from pathlib import Path
 
 from benchmarks.datasets import DATASETS, UD_RELEASE, load, load_surface
-from train.data import in_domain
+from train.data import BIFONIA, in_domain
 
 RESULTS = Path(__file__).parent / "results"
+NAMES = [name for name in DATASETS if name not in BIFONIA]  # benchmarks.bifonia writes the files of the bifonia sets
 OPTIONAL = ("tugamorph", "tugalex")
 FEATURES = ("Mood", "Tense", "VerbForm", "Person", "Number", "Gender")
 VERBAL_UPOS = {"VERB", "AUX"}
@@ -120,12 +121,23 @@ def feats_stats(stats, gold_upos, gold_feats, pred):
             stats[f"t:{name}={pred_feats[name]}"] += gold_feats.get(name) == pred_feats[name]
 
 
+# One tag counts for both: the datasets label a proper noun or an auxiliary by the reading of the homograph.
+HOMOGRAPH_TAG = {"PROPN": "NOUN", "AUX": "VERB"}
+
+
+def homograph_hit(upos, pos):
+    """True when the tag of the homograph is in `pos` (`A|B` accepts both), with NOUN = PROPN and VERB = AUX."""
+    fold = lambda tag: HOMOGRAPH_TAG.get(tag, tag)
+    return fold(upos) in {fold(p) for p in pos.split("|")}
+
+
 def score(tagger, sentences, variety_of):
-    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded, excluded by tag, open by tag, FEATS counts, UPOS counts]}.
+    """Return {variety or "all": [sentences, scored tokens, correct, unaligned, excluded, excluded by tag, open by tag, FEATS counts, UPOS counts, homograph counts]}.
 
     A gold token with no UPOS (a tag the tagset documentation does not cover) is excluded.
     "open by tag" counts the scored tokens whose gold UPOS is a list of accepted values.
-    "UPOS counts" holds "n:<UPOS>" (scored tokens) and "c:<UPOS>" (correct). A token with a list of accepted values
+    "homograph counts" holds, for the bifonia rows, "rows" and "hit" (all rows), "first_*" (the homograph is the first word) and
+    "other_*", and "unaligned" (counted as a miss). "UPOS counts" holds "n:<UPOS>" (scored tokens) and "c:<UPOS>" (correct). A token with a list of accepted values
     counts under the predicted UPOS when it is accepted, else under the first listed value.
     """
     totals = {}
@@ -138,7 +150,7 @@ def score(tagger, sentences, variety_of):
         excluded = Counter(n for n, gold in zip(native, sent.tokens) if gold[1] is None)
         lenient = Counter(n for n, gold in zip(native, sent.tokens) if isinstance(gold[1], list))
         for key in keys:
-            row = totals.setdefault(key, [0, 0, 0, 0, 0, Counter(), Counter(), Counter(), Counter()])
+            row = totals.setdefault(key, [0, 0, 0, 0, 0, Counter(), Counter(), Counter(), Counter(), Counter()])
             row[5].update(excluded)
             row[6].update(lenient)
             row[0] += 1
@@ -146,6 +158,11 @@ def score(tagger, sentences, variety_of):
             row[2] += sum(accepts(gold[1], pred and pred[0]) for pred, gold in scored)
             row[3] += sum(pred is None for pred, _ in scored)
             row[4] += len(forms) - len(scored)
+            if sent.homograph >= 0:
+                pred = tags[sent.homograph]
+                where = "first" if sent.homograph == 0 else "other"
+                hit = pred is not None and homograph_hit(pred[0], sent.pos)
+                row[9].update({"rows": 1, "hit": hit, f"{where}_rows": 1, f"{where}_hit": hit, "unaligned": pred is None})
             for pred, gold in scored:
                 feats_stats(row[7], gold[1], gold[2], pred)
                 hit = accepts(gold[1], pred and pred[0])
@@ -207,6 +224,18 @@ def feats_result(stats):
         "verb_features": {f: share(stats[f"vc:{f}"], stats[f"vn:{f}"]) for f in FEATURES},
         "values": {v: {"gold": stats[f"g:{v}"], "predicted": stats[f"p:{v}"], "correct": stats[f"t:{v}"]}
                    for v in values}}
+
+
+def homograph_result(counts):
+    """The homograph score of an engine, or None for a dataset with no homograph rows."""
+    counts = Counter(counts)
+    if not counts["rows"]:
+        return None
+    pct = lambda hit, rows: round(100 * hit / rows, 2) if rows else None
+    return {"rows": counts["rows"], "accuracy": pct(counts["hit"], counts["rows"]),
+            "first_rows": counts["first_rows"], "first_accuracy": pct(counts["first_hit"], counts["first_rows"]),
+            "other_rows": counts["other_rows"], "other_accuracy": pct(counts["other_hit"], counts["other_rows"]),
+            "unaligned_rows": counts["unaligned"]}
 
 
 def per_tag(counts):
@@ -316,7 +345,7 @@ def write(name, scores, model=None, surface=None):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--dataset", nargs="*", default=list(DATASETS), choices=list(DATASETS))
+    parser.add_argument("--dataset", nargs="*", default=NAMES, choices=NAMES)
     parser.add_argument("--engine", nargs="*", choices=list(ENGINES), help="default: every engine; onnx only with --model")
     parser.add_argument("--worker")
     parser.add_argument("--model", help="model directory for the onnx engine")

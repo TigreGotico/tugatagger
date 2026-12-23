@@ -11,6 +11,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from benchmarks.datasets import DATASETS
+from train.data import BIFONIA
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = ROOT / "benchmarks" / "results"
@@ -40,7 +41,7 @@ def read_models():
 
 def read_results():
     return [json.loads((RESULTS / f"{name}.json").read_text(encoding="utf-8"))
-            for name in DATASETS if (RESULTS / f"{name}.json").exists()]
+            for name in DATASETS if name not in BIFONIA and (RESULTS / f"{name}.json").exists()]
 
 
 def scored(results):
@@ -712,7 +713,7 @@ Add one `Dataset` entry to `benchmarks/datasets.py`. For a UD treebank the entry
 
 ---
 
-[← Advanced](advanced.md) · [Home](index.md) · [Tagset converters →](tagsets.md)
+[← Advanced](advanced.md) · [Home](index.md) · [Homograph benchmark →](bifonia.md)
 """
 
 

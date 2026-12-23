@@ -66,4 +66,4 @@ print(verb_feats("participle", None, "fpl"))
 4. Add tests with example tags that the documentation prints.
 
 ---
-[← Benchmarks](benchmarks.md) · [Home](index.md)
+[← Homograph benchmark](bifonia.md) · [Home](index.md)
